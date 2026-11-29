@@ -1,0 +1,896 @@
+<title>Encounter Space</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400&family=Nanum+Pen+Script&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap">
+<style>
+/* A webpage that dissolves into a pale colour field you can walk through. One light look, matching the references. */
+:root {
+  color-scheme: light;
+  --ground: #eeece8;
+  --text: #2b2a27;
+  --soft: #6f6c66;
+  --glass: rgba(255, 255, 255, .64);
+  --glass-edge: rgba(255, 255, 255, .8);
+  --paper: #f7f4eb;
+  --ink: #23358f;
+  --page: #fbfaf7;
+  --rule: #dcd9d1;
+  --sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --read: "Newsreader", Georgia, serif;
+  --hand: "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
+}
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--ground); color: var(--text); font-family: var(--sans); }
+#space { position: fixed; inset: 0; overflow: hidden; background: var(--ground); }
+body.out #space, body.out #space * { cursor: none; }
+body.out #space { touch-action: none; }
+#bg { position: absolute; inset: -6%; width: 112%; height: 112%; filter: blur(16px); }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+
+#page { position: absolute; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--page); overflow: hidden; transform-origin: 50% 50%; }
+body.out #page { pointer-events: none; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: #eceef0; font-size: 12.5px; color: #4b4f55; }
+.bar i { font-style: normal; color: #868b92; letter-spacing: 8px; }
+.bar span { flex: 1; min-width: 0; padding: 6px 14px; background: #fff; border-radius: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#reader { overflow-y: auto; overflow-x: hidden; color: #1d1c1a; font-family: var(--read); }
+.col { max-width: 640px; margin-inline: auto; padding: 44px 24px 130px; box-sizing: border-box; }
+.mast { font: 400 13px/1 var(--sans); padding-bottom: 12px; border-bottom: 1px solid var(--rule); margin-bottom: 34px; }
+.col h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.06; font-weight: 300; margin: 0 0 10px; text-wrap: balance; }
+.by { font-size: 15px; color: var(--soft); margin: 0 0 30px; }
+.col p.b { font-size: 20px; line-height: 1.52; margin: 0 0 20px; font-weight: 300; }
+.hint { font: 400 14px/1.5 var(--sans); color: var(--soft); border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 34px; }
+.hint kbd { font: 400 13px var(--sans); background: #eceae5; padding: 2px 8px; border-radius: 999px; }
+
+.card { position: absolute; left: 0; top: 0; width: 680px; box-sizing: border-box; will-change: filter, opacity, transform; }
+.note { padding: 44px 48px; border-radius: 46px; background: var(--glass); box-shadow: inset 0 0 0 2px var(--glass-edge); display: grid; gap: 12px; }
+.src { font-size: 25px; color: var(--soft); }
+.note h2 { margin: 0; font: 300 54px/1.08 var(--read); text-wrap: balance; }
+.note p { margin: 0; font: 300 37px/1.34 var(--read); }
+.why { font-family: var(--hand); font-size: 47px; line-height: 1; color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity .8s ease .25s, transform .8s ease .25s; min-height: 47px; }
+.card.met .why, .card.near .why { opacity: 1; transform: none; }
+.slip { padding: 34px 40px; background: var(--paper); color: var(--ink); transform-origin: center; display: grid; gap: 12px; rotate: -1.3deg; }
+.slip b { font: 400 70px/1 var(--hand); }
+.slip .asked { font: 400 27px/1.3 var(--read); color: #55523f; }
+.slip.kept { width: 520px; rotate: 1.1deg; padding: 28px 34px; }
+.slip.kept b { font-size: 52px; }
+.ghost { padding: 40px 46px; border-radius: 46px; border: 3px dashed rgba(35, 53, 143, .25); color: var(--soft); }
+.ghost p { margin: 0; font: 400 52px/1.05 var(--hand); color: rgba(35, 53, 143, .55); }
+.hub { padding: 38px 44px; border-radius: 999px; background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .75); text-align: center; display: grid; gap: 8px; width: 600px; }
+.hub .src { font-size: 23px; letter-spacing: .04em; }
+.hub h2 { margin: 0; font: 300 50px/1.1 var(--read); }
+.hub p { margin: 0; font: 300 31px/1.35 var(--read); }
+.sheet { padding: 48px 54px; background: var(--page); border-radius: 22px; color: #1d1c1a; }
+.sheet p { margin: 0; font: 300 37px/1.42 var(--read); }
+.traces { display: grid; gap: 10px; margin-top: 6px; }
+.traces:empty { display: none; }
+.trace { font: 400 40px/1.05 var(--hand); color: #7a3f6e; }
+.trace small { display: block; font: 400 22px/1.3 var(--sans); color: var(--soft); margin-bottom: 2px; }
+
+#edges { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 70% 74% at var(--ex, 50%) var(--ey, 50%), rgba(238, 236, 232, 0) 52%, rgba(238, 236, 232, .82) 100%); }
+.lane { position: absolute; font-size: 14px; color: var(--text); pointer-events: none; opacity: 0; transition: opacity .5s ease; white-space: nowrap; }
+#laneL { left: max(22px, env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%; }
+#laneR { right: max(22px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; }
+.mark { position: absolute; left: 0; top: 0; font: 400 13px var(--sans); color: var(--soft); pointer-events: none; opacity: 0; white-space: nowrap; transition: opacity .6s ease; }
+.mark::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .55; margin-right: 7px; vertical-align: 1px; }
+#whisper { position: absolute; left: 0; right: 0; top: calc(50% + 19vh); text-align: center; font-size: 18px; font-weight: 300; pointer-events: none; opacity: 0; transition: opacity .9s ease; padding-inline: 20px; }
+#whisper small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--soft); }
+#carry { position: absolute; left: 50%; top: calc(50% + 19vh + 58px); translate: -50% 0; width: min(440px, calc(100vw - 40px)); opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+#carry.on { opacity: 1; pointer-events: auto; }
+#carry input, #trace input { width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; padding: 12px 20px; font: 300 16px var(--sans); color: var(--text); background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 8px 30px rgba(0, 0, 0, .05); outline: none; }
+#carry input:focus, #trace input:focus { box-shadow: inset 0 0 0 1.5px var(--ink), 0 8px 30px rgba(0, 0, 0, .06); }
+body.out #carry, body.out #carry *, body.out #trace, body.out #trace * { cursor: text; }
+#trace { position: absolute; left: 50%; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(460px, calc(100vw - 40px)); opacity: 0; pointer-events: none; transition: opacity .6s ease .6s; text-align: center; }
+#trace.on { opacity: 1; pointer-events: auto; }
+#trace label { display: block; font: 400 24px var(--hand); color: var(--ink); margin-bottom: 6px; }
+#status { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); font-size: 12.5px; color: var(--soft); pointer-events: none; opacity: 0; transition: opacity .6s ease; max-width: 50vw; }
+#toast { position: absolute; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); text-align: center; font-family: var(--hand); font-size: 26px; color: var(--ink); pointer-events: none; opacity: 0; transition: opacity .8s ease; padding-inline: 20px; }
+#toast.on { opacity: 1; }
+
+#summary { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto; box-sizing: border-box; padding: 22px 24px 18px; border-radius: 28px; background: rgba(251, 250, 247, .96); box-shadow: 0 20px 60px rgba(0, 0, 0, .12); display: none; z-index: 6; }
+#summary.on { display: block; }
+#summary h3 { margin: 0 0 4px; font: 400 30px/1 var(--hand); color: var(--ink); }
+#summary .line { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
+#summary canvas { width: 100%; height: 150px; display: block; border-radius: 16px; background: #eeece8; margin-bottom: 12px; }
+#summary ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#summary li { font: 300 16px/1.35 var(--read); }
+#summary li a { color: var(--ink); }
+#summary li span { display: block; font: 400 12.5px var(--sans); color: var(--soft); }
+#summary button { margin-top: 14px; border: 0; background: #eceae5; border-radius: 999px; padding: 8px 14px; font: 400 13px var(--sans); color: var(--text); cursor: pointer; }
+
+#key { position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 8px; border: 0; border-radius: 999px; font: 400 13.5px var(--sans); color: var(--text); background: rgba(236, 234, 229, .92); cursor: pointer; z-index: 5; }
+#key kbd { font: 400 13px var(--sans); background: #fff; padding: 4px 9px; border-radius: 999px; }
+#key:focus-visible, #summary button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.card .open { font: 400 23px var(--sans); color: var(--soft); opacity: 0; transition: opacity .6s ease .4s; }
+.card.met .open { opacity: 1; }
+body.out #space .card.met, body.out #space .card.met * { cursor: pointer; }
+.card.met.note:hover, .card.met.hub:hover { box-shadow: inset 0 0 0 3px rgba(35, 53, 143, .35); }
+#detail { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); width: min(400px, calc(100vw - 32px)); box-sizing: border-box; overflow-y: auto; padding: 26px 26px 22px; border-radius: 28px; background: rgba(251, 250, 247, .97); box-shadow: 0 24px 70px rgba(0, 0, 0, .14); z-index: 7; display: grid; align-content: start; gap: 14px; }
+body.out #detail, body.out #detail * { cursor: auto; }
+body.out #detail a, body.out #detail button { cursor: pointer; }
+#detail .dsrc { font-size: 13px; color: var(--soft); margin: 0; }
+#detail h2 { margin: 0; font: 300 30px/1.12 var(--read); text-wrap: balance; }
+#detail .dbody { margin: 0; font: 300 18px/1.5 var(--read); color: #1d1c1a; }
+#detail .dwhy { margin: 0; font: 400 24px/1.1 var(--hand); color: var(--ink); }
+#dLink { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #fff; font: 400 14px var(--sans); text-decoration: none; }
+#dLink:focus-visible, #detail button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#detail h4 { margin: 6px 0 0; font: 400 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+#dStrands { display: flex; flex-wrap: wrap; gap: 6px; }
+#dStrands span { font: 400 13px var(--sans); padding: 4px 10px; border-radius: 999px; background: #eceae5; }
+#dNear { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#dNear button { width: 100%; text-align: left; border: 0; background: none; padding: 7px 0; font: 300 16px/1.3 var(--read); color: var(--text); border-bottom: 1px solid var(--rule); }
+#dNear button:hover { color: var(--ink); }
+#dNear small { display: block; font: 400 12px var(--sans); color: var(--soft); }
+#dTraces { display: grid; gap: 8px; }
+#dTraces div { font: 400 22px/1.1 var(--hand); color: #7a3f6e; }
+#dTraces small { display: block; font: 400 12px var(--sans); color: var(--soft); }
+#dClose { position: sticky; top: 0; justify-self: end; border: 0; background: #eceae5; border-radius: 999px; padding: 6px 12px; font: 400 13px var(--sans); color: var(--text); margin-bottom: -38px; z-index: 1; }
+@media (max-width: 640px) { #detail { top: auto; left: 12px; right: 12px; width: auto; max-height: 62vh; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } }
+
+#stick { position: absolute; left: 0; top: 0; width: 260px; height: 260px; pointer-events: none; opacity: 0; z-index: 100; overflow: visible; will-change: transform; }
+
+@media (max-width: 640px) {
+  #whisper { top: calc(50% + 13vh); }
+  #carry { top: calc(50% + 13vh + 56px); }
+  #key span { display: none; }
+  #key { padding: 6px; }
+  #status { display: none; }
+}
+</style>
+
+<main id="space">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="lines" aria-hidden="true"></canvas>
+  <div id="world">
+    <section id="page" aria-label="The webpage you were reading">
+      <div class="bar"><i aria-hidden="true">&#8592;&#8594;</i><span>squareandstreet.example/what-cambridgeport-used-to-make</span></div>
+      <div id="reader">
+        <article class="col">
+          <div class="mast">Square &amp; Street</div>
+          <h1 id="pageTitle"></h1>
+          <p class="by" id="pageBy"></p>
+          <div id="pageBody"></div>
+          <p class="hint">Press <kbd>E</kbd>, or swipe sideways with two fingers, to step off the page and walk around what it touches.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+  <div id="edges"></div>
+  <div class="lane" id="laneL">toward you</div>
+  <div class="lane" id="laneR">toward others</div>
+  <div id="marks"></div>
+  <div id="whisper">where would you like to go?<small id="whisperHow">move with two fingers, drag, or use the arrow keys</small></div>
+  <form id="carry" autocomplete="off"><input id="carryIn" maxlength="140" placeholder="what are you carrying today? (optional)" aria-label="A question you are carrying"></form>
+  <form id="trace" autocomplete="off"><label for="traceIn">leave a line here for whoever comes next</label><input id="traceIn" maxlength="140" placeholder="press enter to leave it"></form>
+  <div id="status" aria-live="polite"></div>
+  <div id="toast" aria-live="polite"></div>
+  <section id="summary" aria-label="What came back with you">
+    <h3>what came back with you</h3>
+    <p class="line" id="sumLine"></p>
+    <canvas id="sumMap" aria-hidden="true"></canvas>
+    <ul id="sumList"></ul>
+    <button type="button" id="sumClose">close</button>
+  </section>
+  <aside id="detail" hidden aria-label="About this thing">
+    <button type="button" id="dClose">close</button>
+    <p class="dsrc" id="dSrc"></p>
+    <h2 id="dTitle"></h2>
+    <p class="dbody" id="dBody"></p>
+    <p class="dwhy" id="dWhy"></p>
+    <a id="dLink" target="_blank" rel="noopener">read the original <span aria-hidden="true">&#8599;</span></a>
+    <div id="dStrandWrap"><h4>on these strands</h4><div id="dStrands"></div></div>
+    <div id="dNearWrap"><h4>walk on to</h4><ul id="dNear"></ul></div>
+    <div id="dTraceWrap"><h4>lines other walkers left here</h4><div id="dTraces"></div></div>
+  </aside>
+  <button id="key" type="button"><kbd>E</kbd><span id="keyText">encounter</span></button>
+  <svg id="stick" viewBox="0 0 260 260" aria-hidden="true">
+    <defs>
+      <filter id="goo" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7"></feGaussianBlur>
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix>
+        <feGaussianBlur stdDeviation="1"></feGaussianBlur>
+      </filter>
+      <radialGradient id="core">
+        <stop offset="0" stop-color="#cfcecb"></stop>
+        <stop offset=".5" stop-color="#d5d4d1"></stop>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <g filter="url(#goo)" fill="#ffffff" opacity=".92">
+      <circle id="sTail2" cx="130" cy="130" r="13"></circle>
+      <circle id="sTail1" cx="130" cy="130" r="21"></circle>
+      <circle id="sBody" cx="130" cy="130" r="33"></circle>
+      <circle id="sLobe" cx="130" cy="130" r="20"></circle>
+    </g>
+    <circle id="sKnob" cx="130" cy="130" r="28" fill="url(#core)"></circle>
+  </svg>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const wrap = (d, P) => (((d + P / 2) % P) + P) % P - P / 2;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const coarse = matchMedia("(pointer: coarse)").matches;
+if (coarse) $("whisperHow").textContent = "drag to move";
+
+/* ---------- The page you start on ---------- */
+const PAGE = {
+  title: "What Cambridgeport Used to Make",
+  by: "A short essay on a neighborhood's kitchens. Written for this prototype; what it touches is real, and sourced in the space around it.",
+  body: [
+    "Walk down Massachusetts Avenue past Central Square and the brick blocks give little away. Labs and offices fill buildings that, for much of the last century, made sweets. From 1927 to 2003, a factory on Massachusetts Avenue turned out NECCO wafers, and a few streets toward the river a bakery had already given the country the Fig Newton.",
+    "Most of the area's food history is a history of making things for other people: candy shipped across the country, a cookie named after a neighboring town, a marshmallow spread first stirred up in a Somerville kitchen and sold door to door before a Lynn company bought the formula.",
+    "The area also taught people how to cook at home. Across the river, a cooking school's textbook made the level measuring cup a habit. On Irving Street, Julia Child's kitchen became so familiar from television that the Smithsonian took the whole room.",
+    "None of this is hidden. It just isn't on the way to anywhere you were going.",
+  ],
+};
+
+/* ---------- The world ----------
+   Only the horizontal carries meaning:
+   left  = toward you    (what you carry and what you keep; it fills as you walk)
+   right = toward others (things other people made, and the lines visitors leave)
+   Up and down are just room to wander. Things gather around the strands they share,
+   and a thing on two strands sits between them: the overlap is a place you can walk to. */
+const HUBS = [
+  { id: "h-home", strand: "home", x: 1500, y: -800, title: "Home kitchens", body: "A Somerville stove, a cooking school's textbook, a kitchen on Irving Street." },
+  { id: "h-tv", strand: "tv", x: 2900, y: -350, title: "Channel 2", body: "Boston's public station, WGBH, put two Cambridge cooks on the air in the 1960s." },
+  { id: "h-measure", strand: "measure", x: 1600, y: 1000, title: "The written recipe", body: "Level cups, chips in the dough, dumplings by another name." },
+  { id: "h-sugar", strand: "sugar", x: 2300, y: -2300, title: "Sugar", body: "Wafers, figs, fluff, cream pie, beans, and a flood." },
+  { id: "h-factories", strand: "factories", x: 4100, y: -2100, title: "Made for other people", body: "Candy works, a biscuit bakery, a fish market." },
+  { id: "h-harbor", strand: "harbor", x: 4100, y: 1000, title: "The harbor", body: "Oysters, fish by the pound, and molasses off the ships." },
+  { id: "h-together", strand: "together", x: 2800, y: 2500, title: "Eating together", body: "Long tables, market stalls, a small café, food handed on." },
+];
+/* "why" is the reason a thing is where it is, said plainly. Things the page mentions say so; the rest name the strands they sit between. */
+const ITEMS = [
+  { id: "necco", kind: "note", src: "Massachusetts Avenue, 1927 to 2003", title: "The wafer factory", body: "The New England Confectionery Company made NECCO wafers in this Cambridge factory. Its water tower was painted as a roll of wafers.", why: "the page you were reading mentions this", strands: ["sugar", "factories"], link: "https://en.wikipedia.org/wiki/New_England_Confectionery_Company_Factory", landmark: "the wafer factory" },
+  { id: "fig", kind: "note", src: "Cambridgeport, 1891", title: "Named after the next town over", body: "The Kennedy Biscuit Company began mass-producing the Fig Newton here and named it for Newton, Massachusetts. The bakery is apartments now.", why: "the page you were reading mentions this", strands: ["sugar", "factories"], link: "https://en.wikipedia.org/wiki/F._A._Kennedy_Steam_Bakery" },
+  { id: "fluff", kind: "note", src: "Somerville, around 1917", title: "Marshmallow Fluff", body: "Archibald Query made it in his kitchen and sold it door to door, then sold the formula to two candy makers from Lynn.", why: "the page you were reading mentions this", strands: ["sugar", "home", "factories"], link: "https://en.wikipedia.org/wiki/Archibald_Query" },
+  { id: "farmer", kind: "note", src: "Boston Cooking-School Cook Book, 1896", title: "The level cup", body: "Fannie Farmer's cookbook helped make exact, level measurements the American habit.", why: "the page you were reading mentions this", strands: ["measure", "home"], link: "https://en.wikipedia.org/wiki/Fannie_Farmer" },
+  { id: "julia", kind: "note", src: "103 Irving Street, 1961 to 2001", title: "Julia Child's kitchen", body: "When she moved to California, the whole room went to the Smithsonian's National Museum of American History.", why: "the page you were reading mentions this", strands: ["measure", "tv", "home"], link: "https://en.wikipedia.org/wiki/Julia_Child%27s_kitchen", landmark: "Julia Child's kitchen" },
+  { id: "chen", kind: "note", src: "Concord Avenue, 1958", title: "Joyce Chen's restaurant", body: "She called her pan-fried dumplings \"Peking ravioli\" so new customers would try them. Her TV show was taped at WGBH, on the French Chef set.", strands: ["tv", "measure", "together"], link: "https://en.wikipedia.org/wiki/Joyce_Chen_(chef)" },
+  { id: "tollhouse", kind: "note", src: "Toll House Inn, Whitman, around 1938", title: "The first chocolate chip cookie", body: "Ruth Wakefield, who ran the inn's kitchen, added chopped chocolate to a cookie dough.", strands: ["sugar", "measure"], link: "https://en.wikipedia.org/wiki/Ruth_Graves_Wakefield" },
+  { id: "haymarket", kind: "note", src: "Blackstone Street, Boston", title: "Haymarket", body: "Pushcarts and stalls near Faneuil Hall every Friday and Saturday. Its roots go back to about 1820.", strands: ["together", "harbor"], link: "https://en.wikipedia.org/wiki/Haymarket_(Boston)", landmark: "Haymarket" },
+  { id: "oyster", kind: "note", src: "Union Street, 1826", title: "Union Oyster House", body: "Known as the oldest restaurant in the country to have stayed open continuously.", strands: ["together", "harbor"], link: "https://en.wikipedia.org/wiki/Union_Oyster_House" },
+  { id: "parker", kind: "note", src: "Parker House hotel, Boston", title: "A pie from a hotel kitchen", body: "Its chef is traditionally credited with the Boston cream pie, around 1856. The Parker House roll came later.", strands: ["sugar", "together"], link: "https://en.wikipedia.org/wiki/Omni_Parker_House" },
+  { id: "durgin", kind: "note", src: "Faneuil Hall Marketplace", title: "Durgin-Park", body: "Strangers shared long tables and the waitstaff were famously gruff. It closed in January 2019.", strands: ["together"], link: "https://en.wikipedia.org/wiki/Durgin-Park" },
+  { id: "molasses", kind: "note", src: "North End, 15 January 1919", title: "The Great Molasses Flood", body: "A storage tank burst and a wave of molasses swept through the neighborhood, killing 21 people.", strands: ["sugar", "harbor"], link: "https://en.wikipedia.org/wiki/Great_Molasses_Flood" },
+  { id: "beans", kind: "note", src: "Boston baked beans", title: "Why it's called Beantown", body: "Rum distilling made molasses plentiful here, and it became the usual sweetener in the city's baked beans.", strands: ["sugar", "harbor", "home"], link: "https://en.wikipedia.org/wiki/Boston_baked_beans" },
+  { id: "pamplona", kind: "note", src: "Bow Street, Harvard Square, 1959", title: "Café Pamplona", body: "Josefina Yanguas opened this small café, a place people came to sit and talk.", strands: ["together"], link: "https://en.wikipedia.org/wiki/Caf%C3%A9_Pamplona" },
+  { id: "legal", kind: "note", src: "Inman Square, 1950", title: "A fish market first", body: "Legal Sea Foods began as George Berkowitz's fish market. The first restaurant opened beside it in 1968.", strands: ["harbor", "factories"], link: "https://en.wikipedia.org/wiki/Legal_Sea_Foods" },
+  { id: "toscanini", kind: "note", src: "Main Street, Central Square, 1981", title: "Toscanini's", body: "An ice cream shop run by Gus and Mimi Rancatore, still scooping in Central Square.", strands: ["sugar", "together"], link: "https://en.wikipedia.org/wiki/Toscanini%27s" },
+  { id: "freefood", kind: "note", src: "Cambridge, 1981", title: "Food For Free", body: "A Cambridge group that rescues good food that would be thrown away and gets it to people who need it.", strands: ["together"], link: "https://foodforfree.org/" },
+];
+/* Where a thing sits: between the strands it belongs to, then nudged apart so nothing overlaps. */
+const hubOf = Object.fromEntries(HUBS.map(h => [h.strand, h]));
+ITEMS.forEach((it, i) => {
+  const hs = it.strands.map(s => hubOf[s]);
+  const mx = hs.reduce((a, h) => a + h.x, 0) / hs.length, my = hs.reduce((a, h) => a + h.y, 0) / hs.length;
+  const ang = i * 2.39996, r = hs.length > 1 ? 120 : 620;
+  it.x = mx + Math.cos(ang) * r; it.y = my + Math.sin(ang) * r;
+});
+(function relax() {
+  const all = [...ITEMS, ...HUBS];
+  for (let n = 0; n < 220; n++) {
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const a = all[i], b = all[j], dx = b.x - a.x, dy = b.y - a.y;
+      const ox = 760 - Math.abs(dx), oy = 560 - Math.abs(dy);
+      if (ox > 0 && oy > 0) {
+        const wa = HUBS.includes(a) ? 0 : 1, wb = HUBS.includes(b) ? 0 : 1, wsum = wa + wb || 1;
+        if (ox < oy) { const p = ox * Math.sign(dx || 1) * .5; a.x -= p * wa / wsum * 2; b.x += p * wb / wsum * 2; }
+        else { const p = oy * Math.sign(dy || 1) * .5; a.y -= p * wa / wsum * 2; b.y += p * wb / wsum * 2; }
+      }
+    }
+    /* Everything made by others stays on the right, clear of the page, inside one lap of the world */
+    for (const it of ITEMS) { it.x = clamp(it.x, 1000, 4500); it.y = clamp(it.y, -3500, 3500); }
+  }
+})();
+for (const it of ITEMS) {
+  if (!it.why) {
+    const names = it.strands.map(s => hubOf[s].title.toLowerCase());
+    it.why = names.length === 1 ? "on the strand of " + names[0] : "where " + names.slice(0, -1).join(", ") + " crosses " + names[names.length - 1];
+  }
+}
+const BLOBS = [
+  ...HUBS.map((h, i) => [h.x, h.y, ...[[118, 232, 70], [104, 224, 176], [198, 242, 120], [143, 188, 255], [200, 166, 255], [122, 210, 232], [170, 236, 110]][i], 1150]),
+  [-1500, -200, 255, 170, 90, 1150], [-2600, 320, 255, 160, 195, 1250], [-3800, -300, 255, 214, 100, 1250], [-2400, -2600, 255, 196, 150, 1250], [-2600, 2500, 255, 186, 120, 1250],
+];
+const LANES = [{ d: [-1, 0], c: [255, 176, 110] }, { d: [1, 0], c: [122, 232, 80] }];
+const PX = 9400, PY = 7600;
+/* DRAG: negative means you travel the way your fingers go. */
+const DRAG = -1, FULL_FLOW = 1000, KNOB_FACTOR = 1, WAKE_LIFE = 6, KEY_SPEED = 620;
+const HOLD_GAP = 75, HOLD_MIN = 200, HOLD_MAX = 560, HOLD_FULL = 260, HOLD_LIMIT = 12000;
+
+/* ---------- Page text ---------- */
+$("pageTitle").textContent = PAGE.title;
+$("pageBy").textContent = PAGE.by;
+for (const t of PAGE.body) { const p = document.createElement("p"); p.className = "b"; p.textContent = t; $("pageBody").append(p); }
+
+const world = $("world"), pageEl = $("page"), bg = $("bg"), bctx = bg.getContext("2d"), lines = $("lines"), lctx = lines.getContext("2d");
+let W = innerWidth, H = innerHeight, Zm = .5, DPR = 1;
+function resize() {
+  W = innerWidth; H = innerHeight; Zm = W < 720 ? .42 : .5; DPR = Math.min(2, devicePixelRatio || 1);
+  bg.width = Math.max(40, Math.round(W / 12)); bg.height = Math.max(30, Math.round(H / 12));
+  lines.width = Math.round(W * DPR); lines.height = Math.round(H * DPR);
+  pageEl.style.width = W + "px"; pageEl.style.height = H + "px";
+  pageEl.style.left = -W / 2 + "px"; pageEl.style.top = -H / 2 + "px";
+}
+addEventListener("resize", resize); resize();
+
+/* ---------- Cards ---------- */
+const CARDS = [];
+function buildCard(c) {
+  const el = document.createElement("div"); el.className = "card";
+  const add = (tag, cls, text, parent = el) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; parent.append(n); return n; };
+  if (c.kind === "note") { el.classList.add("note"); add("span", "src", c.src); add("h2", "", c.title); add("p", "", c.body); c.whyEl = add("span", "why", c.why); c.tracesEl = add("div", "traces", ""); add("span", "open", c.link ? "click to open · read the original \u2197" : "click to open"); }
+  if (c.kind === "hub") { el.classList.add("hub"); add("span", "src", "where strands cross"); add("h2", "", c.title); add("p", "", c.body); c.whyEl = add("span", "why", c.why || ""); c.tracesEl = add("div", "traces", ""); add("span", "open", "click to see what shares this strand"); }
+  if (c.kind === "slip") { el.classList.add("slip"); add("b", "", c.q); add("span", "asked", c.asked); }
+  if (c.kind === "kept") { el.classList.add("slip", "kept"); add("b", "", c.title); add("span", "asked", c.asked); }
+  if (c.kind === "ghost") { el.classList.add("ghost"); add("p", "", c.body); }
+  if (c.kind === "sheet") { el.classList.add("sheet"); add("p", "", c.body); }
+  world.append(el);
+  Object.assign(c, { el, r: 0, lastR: -1, vis: true, skip: false, seen: false, sx: 1e9, sy: 1e9, bloom: 0, trip: false });
+  CARDS.push(c);
+  return c;
+}
+ITEMS.forEach(buildCard);
+for (const h of HUBS) {
+  h.kind = "hub"; h.members = ITEMS.filter(i => (i.strands || []).includes(h.strand));
+  h.why = h.members.length + " things share this strand";
+  buildCard(h);
+}
+/* Each thing names where its strands cross. */
+const STRAND_NAME = Object.fromEntries(HUBS.map(h => [h.strand, h.title.toLowerCase()]));
+const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+/* Left lane: what you carry and keep, filled as you walk. */
+const LEFT0 = { x: -1150, y: 0 };
+let ghost = buildCard({ id: "ghost", x: LEFT0.x, y: LEFT0.y, kind: "ghost", body: "nothing here yet. what you carry, and what you keep, gathers on this side." });
+let carrySlip = null, keptCount = 0;
+function placeKept(c) {
+  if (keptCount >= 5) return;
+  keptCount++;
+  const x = LEFT0.x - 620 * keptCount, y = keptCount % 2 ? 330 : -330;
+  buildCard({ id: "kept-" + c.id, x, y, kind: "kept", title: c.title, asked: "you met this " + c.lane + ". it came back with you." });
+  if (ghost) { ghost.el.remove(); CARDS.splice(CARDS.indexOf(ghost), 1); ghost = null; }
+}
+for (const c of ITEMS) c.lane = "toward others";
+for (const h of HUBS) h.lane = "where strands cross";
+
+/* Landmarks: a few things you can always steer by. */
+const MARKS = CARDS.filter(c => c.landmark).map(c => { const m = document.createElement("div"); m.className = "mark"; m.textContent = c.landmark; $("marks").append(m); return { c, el: m }; });
+
+/* ---------- Shared traces and paths (db) ---------- */
+let db = null, canWrite = null, traces = [], walks = [], myWalk = [], tracesLeft = 0, dbState = "none";
+function ago(t) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 90) return "just now"; if (s < 3600) return Math.round(s / 60) + " minutes ago";
+  if (s < 86400) return Math.round(s / 3600) + " hours ago"; const d = Math.round(s / 86400); return d === 1 ? "yesterday" : d + " days ago";
+}
+function renderTraces() {
+  const by = {};
+  for (const t of traces) (by[t.item] ||= []).push(t);
+  for (const c of CARDS) {
+    if (!c.tracesEl) continue;
+    c.tracesEl.textContent = "";
+    for (const t of (by[c.id] || []).slice(0, 2)) {
+      const d = document.createElement("div"); d.className = "trace";
+      const s = document.createElement("small"); s.textContent = "someone, " + ago(t.at);
+      d.append(s, document.createTextNode(t.text));
+      c.tracesEl.append(d);
+    }
+    c.traced = (by[c.id] || []).length;
+  }
+}
+function setStatus(t) { $("status").textContent = t; }
+(async () => {
+  if (!window.claude || !claude.use) { dbState = "off"; return; }
+  try {
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    db = d;
+    if (u) { try { canWrite = await u.can("data.write"); } catch { canWrite = null; } }
+    if (!db) { dbState = "off"; return; }
+    dbState = "loading"; setStatus("finding other walkers' traces…");
+    let answered = false;
+    const timer = setTimeout(() => { if (!answered) setStatus("other walkers' traces can't be reached right now"); }, 10000);
+    db.collection("traces").orderBy("at", "desc").limit(300).onSnapshot(snap => {
+      traces = snap.docs.map(d => d.data()).filter(t => t && typeof t.text === "string" && typeof t.item === "string" && typeof t.at === "number");
+      renderTraces();
+      if (!snap.metadata.fromCache) { answered = true; clearTimeout(timer); dbState = "live"; setStatus(traces.length ? traces.length + " lines left by other walkers" : "no one has left a line yet"); }
+    }, () => { answered = true; clearTimeout(timer); dbState = "off"; setStatus("other walkers' traces can't be reached right now"); });
+    db.collection("walks").orderBy("at", "desc").limit(30).onSnapshot(snap => {
+      walks = snap.docs.map(d => d.data()).filter(w => w && Array.isArray(w.pts)).map(w => w.pts.filter(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1])));
+    }, () => {});
+  } catch { dbState = "off"; }
+})();
+async function leaveTrace(card, text) {
+  if (!db || canWrite === false) return false;
+  try { await db.collection("traces").add({ item: card.id, text: text.slice(0, 140), at: Date.now() }); return true; }
+  catch { canWrite = false; return false; }
+}
+async function saveWalk() {
+  if (!db || canWrite === false || myWalk.length < 4) return;
+  const pts = myWalk.slice(-240).map(p => [Math.round(p[0]), Math.round(p[1])]);
+  try { await db.collection("walks").add({ pts, at: Date.now() }); } catch { canWrite = false; }
+}
+
+/* ---------- What you carry (sample) ---------- */
+let sample = null;
+(async () => { if (window.claude && claude.use) { try { sample = await claude.use("sample"); } catch { sample = null; } } })();
+const linkedTo = new Set();
+function keywordMatch(q) {
+  const words = q.toLowerCase().match(/[a-z]{4,}/g) || [];
+  return ITEMS.filter(i => i.kind === "note").map(i => {
+    const hay = (i.title + " " + i.body + " " + i.src + " " + (i.strands || []).join(" ")).toLowerCase();
+    const hit = words.find(w => hay.includes(w));
+    return { i, hit };
+  }).filter(o => o.hit).slice(0, 3).map(o => ({ id: o.i.id, why: "shares a word with what you're carrying: " + o.hit }));
+}
+async function carry(q) {
+  q = q.trim().slice(0, 140); if (!q) return;
+  if (carrySlip) { carrySlip.el.remove(); CARDS.splice(CARDS.indexOf(carrySlip), 1); }
+  carrySlip = buildCard({ id: "carry", x: LEFT0.x, y: LEFT0.y, kind: "slip", q, asked: "you brought this in with you, " + new Date().toLocaleDateString(undefined, { day: "numeric", month: "long" }) + "." });
+  if (ghost) { ghost.el.remove(); CARDS.splice(CARDS.indexOf(ghost), 1); ghost = null; }
+  $("carryIn").blur(); $("carry").classList.remove("on");
+  toast("you're carrying it. walk anywhere.");
+  for (const id of linkedTo) { const c = byId[id]; if (c) { c.whyEl.textContent = c.why; c.el.classList.remove("near"); } }
+  linkedTo.clear();
+  let picks = [];
+  if (sample) {
+    const list = ITEMS.filter(i => i.kind === "note").map(i => ({ id: i.id, title: i.title, about: i.body }));
+    const prompt = "A person walking through a small map of Cambridge and Boston food history is carrying this question:\n\n\"" + q + "\"\n\nHere are the things on the map:\n" + JSON.stringify(list) + "\n\nPick at most 3 things that genuinely connect to the question, even sideways. If nothing fits, return an empty array. Reply with only a JSON array of objects {\"id\": string, \"why\": string}, where why is under 10 words, lowercase, plain, written like a note in the margin (for example: \"another kitchen that outlived its cook\").";
+    try {
+      const out = await sample.json(prompt, { modelTier: "quick" });
+      if (Array.isArray(out)) picks = out.filter(o => o && byId[o.id] && typeof o.why === "string").slice(0, 3).map(o => ({ id: o.id, why: o.why.slice(0, 80) }));
+    } catch (e) { picks = keywordMatch(q); }
+  } else picks = keywordMatch(q);
+  for (const p of picks) { const c = byId[p.id]; c.whyEl.textContent = "near what you're carrying: " + p.why; c.el.classList.add("near"); linkedTo.add(p.id); }
+  if (picks.length) toast(picks.length === 1 ? "one thing out there is near your question" : picks.length + " things out there are near your question");
+}
+$("carry").addEventListener("submit", e => { e.preventDefault(); carry($("carryIn").value); });
+
+/* ---------- State ---------- */
+let mode = false, k = 0, stickK = 0, moved = false, enteredByPress = false, pressAt = 0, lateral = 0, lateralAt = 0, enteredAt = 0;
+const cam = { x: 0, y: 0 }, flow = { x: 0, y: 0 }, wheel = { x: 0, y: 0 }, ptr = { x: W / 2, y: H / 2 }, head = { x: 0, y: 1 };
+const knob = { x: 0, y: 0, vx: 0, vy: 0 };
+const drops = [{ x: ptr.x, y: ptr.y, vx: 0, vy: 0, k: 260, d: 22 }, { x: ptr.x, y: ptr.y, vx: 0, vy: 0, k: 130, d: 15 }, { x: ptr.x, y: ptr.y, vx: 0, vy: 0, k: 80, d: 11 }];
+let headK = 0, jt = 0, met = null, metAt = 0, metDir = { x: 0, y: 0 }, relaxed = false, wake = [], lastStamp = { x: 0, y: 0 }, touching = false, touchX = 0, touchY = 0, stickT = 0, hold = null;
+const stroke = { last: 0, n: 0, x: 0, y: 0, peak: 0, peakAt: 0, lastMag: 0, lifted: false, done: true };
+const keys = new Set();
+let walkMet = [];
+
+let toastTimer;
+function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("on"), 3800); }
+
+function enter() {
+  if (mode) return;
+  mode = true; moved = false; lateral = 0; hold = null; stroke.done = true; stroke.n = 0; enteredAt = performance.now();
+  for (const n of drops) { n.x = ptr.x; n.y = ptr.y; n.vx = n.vy = 0; }
+  wake = []; lastStamp.x = cam.x; lastStamp.y = cam.y; myWalk = [[0, 0]]; walkMet = []; tracesLeft = 0;
+  CARDS.forEach(c => { c.trip = false; c.skip = false; });
+  document.body.classList.add("out"); $("keyText").textContent = "back to page";
+  $("whisper").style.opacity = 1; $("toast").classList.remove("on"); $("summary").classList.remove("on");
+  if (!carrySlip) $("carry").classList.add("on");
+  $("status").style.opacity = dbState === "none" ? 0 : 1;
+}
+function exit() {
+  if (!mode) return;
+  mode = false; met = null; hold = null; closeDetail(); flow.x = flow.y = 0; wheel.x = wheel.y = 0; keys.clear();
+  document.body.classList.remove("out"); $("keyText").textContent = "encounter";
+  $("whisper").style.opacity = 0; $("carry").classList.remove("on"); $("trace").classList.remove("on"); $("status").style.opacity = 0;
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  showSummary(); saveWalk();
+}
+function isTyping(t) { return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); }
+const KEYMAP = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] };
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (isTyping(e.target)) { e.target.blur(); return; } if (!$("detail").hidden) { closeDetail(); return; } exit(); return; }
+  if (isTyping(e.target)) return;
+  if (mode && e.key === "Enter" && met && (met.kind === "note" || met.kind === "hub")) { e.preventDefault(); openDetail(met); return; }
+  const kk = e.key.toLowerCase();
+  if (mode && KEYMAP[kk]) { e.preventDefault(); keys.add(kk); return; }
+  if (kk !== "e" || e.altKey || e.ctrlKey && e.metaKey) return;
+  e.preventDefault(); if (e.repeat) return;
+  if (!mode) { enter(); enteredByPress = !(e.metaKey || e.ctrlKey); pressAt = performance.now(); }
+  else { exit(); enteredByPress = false; }
+});
+addEventListener("keyup", e => {
+  const kk = e.key.toLowerCase(); keys.delete(kk);
+  if (kk !== "e") return;
+  /* Holding E springs back on release, unless you started typing what you carry. */
+  if (enteredByPress && performance.now() - pressAt > 450 && !isTyping(document.activeElement)) exit();
+  enteredByPress = false;
+});
+addEventListener("blur", () => { enteredByPress = false; keys.clear(); });
+$("key").addEventListener("click", e => { mode ? exit() : enter(); e.currentTarget.blur(); });
+$("sumClose").addEventListener("click", () => $("summary").classList.remove("on"));
+
+const isUi = t => t && t.closest && t.closest("input, button, a, form, #summary, #detail");
+let dragging = false;
+addEventListener("pointermove", e => {
+  if (hold && Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 1.5) hold = null;
+  ptr.x = e.clientX; ptr.y = e.clientY;
+  if (mode && (touching || dragging)) { wheel.x += (touchX - e.clientX) * 1.8 * DRAG; wheel.y += (touchY - e.clientY) * 1.8 * DRAG; touchX = e.clientX; touchY = e.clientY; }
+}, { passive: true });
+addEventListener("pointerdown", e => {
+  ptr.x = e.clientX; ptr.y = e.clientY;
+  if (isUi(e.target)) return;
+  if (e.pointerType !== "mouse") { touching = true; touchX = e.clientX; touchY = e.clientY; }
+  else if (mode && e.button === 0) { dragging = true; touchX = e.clientX; touchY = e.clientY; if (document.activeElement && isTyping(document.activeElement)) document.activeElement.blur(); }
+});
+addEventListener("pointerup", e => { if (e.pointerType !== "mouse") touching = false; else dragging = false; });
+addEventListener("pointercancel", () => { touching = false; dragging = false; });
+
+addEventListener("wheel", e => {
+  if (e.target.closest && e.target.closest("#summary, #detail")) return;
+  const unit = e.deltaMode === 1 ? 18 : 1;
+  const dx = e.deltaX * unit, dy = e.deltaY * unit;
+  if (mode) {
+    e.preventDefault();
+    const now = performance.now(), mag = Math.hypot(dx, dy);
+    if (!mag) { stroke.lifted = true; hold = null; return; }
+    if (hold && mag < 2.5) return;
+    hold = null;
+    if (stroke.done || now - stroke.last > 140) { stroke.n = 0; stroke.x = 0; stroke.y = 0; stroke.peak = 0; stroke.lifted = false; stroke.done = false; }
+    stroke.n++; stroke.x += dx * DRAG; stroke.y += dy * DRAG; stroke.last = now; stroke.lastMag = mag;
+    if (mag >= stroke.peak) { stroke.peak = mag; stroke.peakAt = now; }
+    wheel.x += dx * DRAG; wheel.y += dy * DRAG; return;
+  }
+  if (Math.abs(dx) > Math.abs(dy) * 1.5) {
+    e.preventDefault(); lateral = clamp(lateral + dx, -400, 400); lateralAt = performance.now();
+    if (Math.abs(lateral) > 340) enter();
+  }
+}, { passive: false });
+
+/* ---------- Leaving a trace ---------- */
+$("trace").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = $("traceIn").value.trim(); if (!v || !met) return;
+  const c = met;
+  $("traceIn").value = ""; $("traceIn").blur(); $("trace").classList.remove("on");
+  const ok = await leaveTrace(c, v);
+  if (ok) { tracesLeft++; c.leftTrace = true; toast("left. the next walker will find it here."); }
+  else toast("this view can't leave lines. ask for contributor access to add yours.");
+});
+function showTraceBox(c) {
+  const can = db && canWrite !== false && dbState !== "off" && !c.leftTrace && c.kind !== "sheet";
+  $("trace").classList.toggle("on", !!can);
+}
+
+/* ---------- Meeting, and opening what you met ---------- */
+function meet(c, ux = 0, uy = 0) {
+  if (met && met !== c) met.skip = true;
+  met = c; hold = null; metAt = performance.now(); relaxed = false; metDir.x = ux; metDir.y = uy;
+  c.seen = true; c.el.classList.add("met");
+  if (!c.trip) { c.trip = true; walkMet.push(c); if (c.kind === "note" || c.kind === "hub") placeKept(c); }
+  showTraceBox(c);
+}
+function closeDetail() { const d = $("detail"); if (!d.hidden) { d.hidden = true; } }
+function openDetail(c) {
+  if (!(c.kind === "note" || c.kind === "hub")) return;
+  $("dSrc").textContent = c.kind === "hub" ? "where strands cross" : c.src;
+  $("dTitle").textContent = c.title;
+  $("dBody").textContent = c.body;
+  $("dWhy").textContent = c.whyEl ? c.whyEl.textContent : "";
+  const link = $("dLink");
+  if (c.link && c.link.startsWith("https://")) { link.href = c.link; link.hidden = false; } else { link.removeAttribute("href"); link.hidden = true; }
+  const strands = c.kind === "hub" ? [c.strand] : (c.strands || []);
+  const st = $("dStrands"); st.textContent = "";
+  for (const s of strands) { const sp = document.createElement("span"); sp.textContent = hubOf[s].title.toLowerCase(); st.append(sp); }
+  $("dStrandWrap").hidden = !strands.length;
+  /* Walk on: the crossings this thing sits on, then its neighbours on those strands */
+  const near = [];
+  if (c.kind === "note") for (const s of strands) near.push(hubOf[s]);
+  for (const s of strands) for (const m of hubOf[s].members) if (m !== c && !near.includes(m)) near.push(m);
+  const ul = $("dNear"); ul.textContent = "";
+  for (const n of near.slice(0, 7)) {
+    const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
+    b.append(document.createTextNode(n.title));
+    const sm = document.createElement("small"); sm.textContent = n.kind === "hub" ? "where strands cross" : n.src; b.append(sm);
+    b.addEventListener("click", () => { closeDetail(); meet(n, 0, 0); });
+    li.append(b); ul.append(li);
+  }
+  $("dNearWrap").hidden = !near.length;
+  const tl = $("dTraces"); tl.textContent = "";
+  const mine = traces.filter(t => t.item === c.id).slice(0, 8);
+  for (const t of mine) { const d = document.createElement("div"); const sm = document.createElement("small"); sm.textContent = "someone, " + ago(t.at); d.append(sm, document.createTextNode(t.text)); tl.append(d); }
+  $("dTraceWrap").hidden = !mine.length;
+  $("detail").hidden = false; $("detail").scrollTop = 0;
+}
+$("dClose").addEventListener("click", closeDetail);
+/* Clicking a thing in focus opens it. A drag that moves more than a few pixels is walking, not a click. */
+let downX = 0, downY = 0;
+addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; }, true);
+world.addEventListener("click", e => {
+  if (!mode || Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+  const el = e.target.closest && e.target.closest(".card"); if (!el) return;
+  const c = CARDS.find(x => x.el === el); if (!c || !(c.kind === "note" || c.kind === "hub")) return;
+  if (c !== met && c.r < .8) return;
+  if (c !== met) meet(c, 0, 0);
+  openDetail(c);
+});
+
+/* ---------- Summary when you come back ---------- */
+function showSummary() {
+  const things = walkMet.filter(c => c.kind === "note" || c.kind === "hub");
+  if (!things.length && myWalk.length < 4) return;
+  const strands = new Set(things.flatMap(c => c.strands || (c.strand ? [c.strand] : [])));
+  const mins = Math.max(1, Math.round((performance.now() - enteredAt) / 60000));
+  $("sumLine").textContent = `${mins} minute${mins > 1 ? "s" : ""} off the page · ${things.length} thing${things.length === 1 ? "" : "s"} met · ${strands.size} strand${strands.size === 1 ? "" : "s"} crossed` + (tracesLeft ? ` · ${tracesLeft} line${tracesLeft > 1 ? "s" : ""} left behind` : "");
+  const ul = $("sumList"); ul.textContent = "";
+  for (const c of things) {
+    const li = document.createElement("li");
+    if (c.link && c.link.startsWith("https://")) { const a = document.createElement("a"); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = c.title; li.append(a); }
+    else li.append(document.createTextNode(c.title));
+    const s = document.createElement("span"); s.textContent = c.lane + (c.src ? " · " + c.src : ""); li.append(s);
+    ul.append(li);
+  }
+  if (!things.length) { const li = document.createElement("li"); li.textContent = "nothing stopped you this time. slow down near something to meet it."; ul.append(li); }
+  $("summary").classList.add("on");
+  requestAnimationFrame(drawSumMap);
+}
+function drawSumMap() {
+  const cv = $("sumMap"), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  const g = cv.getContext("2d"); g.scale(d, d); g.clearRect(0, 0, r.width, r.height);
+  const pts = myWalk.slice(); for (const c of walkMet) pts.push([c.x, c.y]);
+  if (pts.length < 2) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const pad = 18, s = Math.min((r.width - pad * 2) / Math.max(400, x1 - x0), (r.height - pad * 2) / Math.max(400, y1 - y0));
+  const ox = (r.width - (x1 - x0) * s) / 2 - x0 * s, oy = (r.height - (y1 - y0) * s) / 2 - y0 * s;
+  g.lineWidth = 2; g.strokeStyle = "rgba(35,53,143,.55)"; g.lineJoin = g.lineCap = "round"; g.beginPath();
+  myWalk.forEach(([x, y], i) => { const X = x * s + ox, Y = y * s + oy; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+  g.fillStyle = "#23358f"; g.beginPath(); g.arc(ox, oy, 4, 0, 7); g.fill();
+  g.fillStyle = "rgba(250,150,220,.9)";
+  for (const c of walkMet) { g.beginPath(); g.arc(c.x * s + ox, c.y * s + oy, 6, 0, 7); g.fill(); }
+  g.fillStyle = "#6f6c66"; g.font = "12px Hanken Grotesk, sans-serif"; g.fillText("the page", ox + 8, oy - 6);
+}
+
+/* ---------- Motion ---------- */
+function laneColor(ux, uy) {
+  let r = 0, g = 0, b = 0, w = 0;
+  for (const l of LANES) { const a = Math.pow(Math.max(0, ux * l.d[0] + uy * l.d[1]), 1.6); r += l.c[0] * a; g += l.c[1] * a; b += l.c[2] * a; w += a; }
+  return w ? [r / w, g / w, b / w] : [238, 236, 232];
+}
+function stepStick(dt, ux, uy) {
+  const shown = Math.pow(jt, .62) * 46 * KNOB_FACTOR;
+  const steps = Math.max(1, Math.ceil(dt / .012)), h = dt / steps;
+  for (let s = 0; s < steps; s++) {
+    knob.vx += ((ux * shown - knob.x) * 210 - knob.vx * 15) * h; knob.vy += ((uy * shown - knob.y) * 210 - knob.vy * 15) * h;
+    knob.x += knob.vx * h; knob.y += knob.vy * h;
+    drops.forEach((n, i) => {
+      const tx = i ? drops[i - 1].x : ptr.x, ty = i ? drops[i - 1].y : ptr.y;
+      n.vx += ((tx - n.x) * n.k - n.vx * n.d) * h; n.vy += ((ty - n.y) * n.k - n.vy * n.d) * h;
+      n.x += n.vx * h; n.y += n.vy * h;
+      const ox = n.x - tx, oy = n.y - ty, od = Math.hypot(ox, oy), lim = i ? 34 : 26;
+      if (od > lim) { n.x = tx + ox / od * lim; n.y = ty + oy / od * lim; }
+    });
+  }
+  stickT = Math.min(1, Math.hypot(knob.x, knob.y) / 46);
+}
+
+function step(dt) {
+  k += ((mode ? 1 : 0) - k) * (1 - Math.exp(-dt * (reduce ? 30 : 3.2)));
+  stickK += ((mode ? 1 : 0) - stickK) * (1 - Math.exp(-dt * 10));
+  if (!mode && lateral && performance.now() - lateralAt > 140) lateral *= Math.exp(-dt * 9);
+
+  const live = mode && k > .7;
+  /* Arrow keys and WASD walk too. */
+  if (live && keys.size) {
+    let kx = 0, ky = 0; for (const kk of keys) { kx += KEYMAP[kk][0]; ky += KEYMAP[kk][1]; }
+    const n = Math.hypot(kx, ky); if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; hold = null; }
+  }
+  const take = 1 - Math.exp(-dt * 15);
+  let rx = live ? wheel.x * take : 0, ry = live ? wheel.y * take : 0;
+  wheel.x = live ? wheel.x - rx : 0; wheel.y = live ? wheel.y - ry : 0;
+  const clockMs = performance.now();
+  if (live && !stroke.done && clockMs - stroke.last > HOLD_GAP) {
+    stroke.done = true;
+    const coasting = stroke.last - stroke.peakAt > 320 && stroke.peak > 5 * stroke.lastMag;
+    const dist = Math.hypot(stroke.x, stroke.y);
+    if (!met && !stroke.lifted && !coasting && stroke.n >= 4 && dist > 36) {
+      hold = { x: stroke.x / dist, y: stroke.y / dist, speed: mix(HOLD_MIN, HOLD_MAX, Math.min(1, dist / HOLD_FULL)), at: clockMs };
+    }
+  }
+  if (hold && clockMs - hold.at > HOLD_LIMIT) hold = null;
+  if (hold && live && !met) { rx += hold.x * hold.speed * dt; ry += hold.y * hold.speed * dt; }
+  const lag = Math.min(1, dt * 13);
+  flow.x += (rx / Math.max(dt, .001) - flow.x) * lag; flow.y += (ry / Math.max(dt, .001) - flow.y) * lag;
+  const fl = Math.hypot(flow.x, flow.y);
+  jt = Math.min(1, fl / FULL_FLOW);
+  const ux = fl > .5 ? flow.x / fl : 0, uy = fl > .5 ? flow.y / fl : 0;
+  stepStick(dt, ux, uy);
+
+  if (jt > .07 && k > .7) {
+    head.x += (ux - head.x) * Math.min(1, dt * 6); head.y += (uy - head.y) * Math.min(1, dt * 6);
+    const h = Math.hypot(head.x, head.y) || 1; head.x /= h; head.y /= h;
+    headK += (1 - headK) * Math.min(1, dt * 5);
+    if (!moved) { moved = true; $("whisper").style.opacity = 0; if (!isTyping(document.activeElement)) $("carry").classList.remove("on"); }
+  } else headK *= Math.exp(-dt * .55);
+
+  /* Travel */
+  const typingTrace = document.activeElement === $("traceIn");
+  if (live) {
+    if (met) {
+      const dx = wrap(met.x - cam.x, PX), dy = wrap(met.y - cam.y, PY);
+      cam.x += dx * (1 - Math.exp(-dt * 3)); cam.y += dy * (1 - Math.exp(-dt * 3));
+      if (jt < .12) relaxed = true;
+      const turned = jt > .3 && ux * metDir.x + uy * metDir.y < .72;
+      const pushedAgain = relaxed && jt > .3;
+      const timedOut = !typingTrace && $("detail").hidden && performance.now() - metAt > 11000;
+      if (turned || pushedAgain || timedOut) { met.skip = true; met = null; closeDetail(); $("trace").classList.remove("on"); if (typingTrace) $("traceIn").blur(); }
+    } else { cam.x += rx; cam.y += ry; }
+    if (Math.hypot(cam.x - myWalk[myWalk.length - 1][0], cam.y - myWalk[myWalk.length - 1][1]) > 110) myWalk.push([cam.x, cam.y]);
+  }
+  if (!mode) { const f = 1 - Math.exp(-dt * (reduce ? 30 : 4.6)); cam.x -= cam.x * f; cam.y -= cam.y * f; if (k < .02) wake = []; }
+
+  /* Only the direction you choose comes clear */
+  const z = mix(1, Zm, k), vw = W / z / 2 + 460, vh = H / z / 2 + 460;
+  for (const c of CARDS) {
+    const dx = wrap(c.x - cam.x, PX), dy = wrap(c.y - cam.y, PY), d = Math.hypot(dx, dy);
+    const sx = cam.x + dx, sy = cam.y + dy;
+    const vis = k > .03 && Math.abs(dx) < vw && Math.abs(dy) < vh;
+    if (vis !== c.vis) { c.vis = vis; c.el.style.visibility = vis ? "visible" : "hidden"; }
+    if (d > 620) c.skip = false;
+    if (!vis) { c.r = 0; continue; }
+    const a = d > 1 ? (dx * head.x + dy * head.y) / d : 1;
+    const along = smooth(.8, .975, a) * headK * (1 - smooth(1500, 2500, d));
+    const near = 1 - smooth(300, 620, d);
+    const target = Math.max(along, near);
+    c.r += (target - c.r) * Math.min(1, dt * 5);
+    if (mode && !met && !c.skip && k > .8 && d < 340 && fl > 30 && c.kind !== "ghost") {
+      meet(c, ux, uy);
+    }
+    if (Math.abs(sx - c.sx) > .4 || Math.abs(sy - c.sy) > .4 || Math.abs(c.r - c.lastR) > .006) {
+      c.sx = sx; c.sy = sy; c.lastR = c.r;
+      const s = mix(.93, 1, c.r);
+      c.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${s})`;
+      c.el.style.opacity = mix(.38, 1, c.r) * smooth(.05, .5, k);
+      c.el.style.filter = c.r > .985 ? "none" : `blur(${(Math.pow(1 - c.r, 1.2) * 46).toFixed(1)}px)`;
+    }
+  }
+
+  const clock = performance.now() / 1000;
+  wake = wake.filter(p => clock - p.t < WAKE_LIFE);
+  if (mode && k > .7 && Math.hypot(cam.x - lastStamp.x, cam.y - lastStamp.y) > 70) {
+    const n = Math.hypot(cam.x, cam.y) || 1;
+    wake.push({ x: cam.x, y: cam.y, t: clock, c: laneColor(cam.x / n, cam.y / n) });
+    lastStamp.x = cam.x; lastStamp.y = cam.y;
+  }
+  for (const c of CARDS) c.bloom += ((c.seen ? 1 : 0) - c.bloom) * Math.min(1, dt * 1.1);
+}
+
+/* Strands, other walkers' paths, and your own, drawn crisp over the colour field */
+function drawLines(z) {
+  lctx.setTransform(DPR, 0, 0, DPR, 0, 0); lctx.clearRect(0, 0, W, H);
+  if (k < .05) return;
+  const X = x => W / 2 + wrap(x - cam.x, PX) * z, Y = y => H / 2 + wrap(y - cam.y, PY) * z;
+  const a = smooth(.3, 1, k);
+  lctx.lineCap = lctx.lineJoin = "round";
+  /* Other walkers' paths: worn a little more each time someone passes */
+  lctx.strokeStyle = `rgba(122, 63, 110, ${.07 * a})`; lctx.lineWidth = 9 * z * 2;
+  for (const pts of walks) {
+    lctx.beginPath(); let px = null, py = null;
+    for (const [x, y] of pts) { const sx = X(x), sy = Y(y); if (px === null || Math.abs(sx - px) > W * .8 || Math.abs(sy - py) > H * .8) lctx.moveTo(sx, sy); else lctx.lineTo(sx, sy); px = sx; py = sy; }
+    lctx.stroke();
+  }
+  /* Strands: from each crossing to the things that share it */
+  lctx.setLineDash([2, 9]); lctx.lineWidth = 1.4;
+  for (const h of HUBS) {
+    const hx = X(h.x), hy = Y(h.y);
+    for (const m of h.members) {
+      const mx = hx + wrap(m.x - h.x, PX) * z, my = hy + wrap(m.y - h.y, PY) * z;
+      if (Math.max(hx, mx) < -50 || Math.min(hx, mx) > W + 50 || Math.max(hy, my) < -50 || Math.min(hy, my) > H + 50) continue;
+      lctx.strokeStyle = `rgba(35, 53, 143, ${(linkedTo.has(m.id) ? .4 : .2) * a})`;
+      lctx.beginPath(); lctx.moveTo(hx, hy); lctx.lineTo(mx, my); lctx.stroke();
+    }
+  }
+  /* A thread from what you carry to what is near it */
+  if (carrySlip && linkedTo.size) {
+    lctx.setLineDash([]); lctx.lineWidth = 1.6; lctx.strokeStyle = `rgba(35, 53, 143, ${.35 * a})`;
+    const cx = X(carrySlip.x), cy = Y(carrySlip.y);
+    for (const id of linkedTo) { const m = byId[id]; const mx = cx + wrap(m.x - carrySlip.x, PX) * z, my = cy + wrap(m.y - carrySlip.y, PY) * z; lctx.beginPath(); lctx.moveTo(cx, cy); lctx.quadraticCurveTo((cx + mx) / 2, Math.min(cy, my) - 80 * z, mx, my); lctx.stroke(); }
+  }
+  lctx.setLineDash([]);
+  /* Your own path this walk */
+  if (mode && myWalk.length > 1) {
+    lctx.strokeStyle = `rgba(35, 53, 143, ${.16 * a})`; lctx.lineWidth = 3;
+    lctx.beginPath(); myWalk.forEach(([x, y], i) => { const sx = X(x), sy = Y(y); i ? lctx.lineTo(sx, sy) : lctx.moveTo(sx, sy); }); lctx.lineTo(W / 2, H / 2); lctx.stroke();
+  }
+}
+
+function render() {
+  const z = mix(1, Zm, k);
+  const push = lateral * -.35;
+  world.style.transform = `translate(${W / 2 - cam.x * z + push}px, ${H / 2 - cam.y * z}px) scale(${z})`;
+
+  const d = Math.hypot(cam.x, cam.y), s = mix(1, .72, k);
+  pageEl.style.transform = `scale(${s})`;
+  pageEl.style.borderRadius = 46 * k + "px";
+  pageEl.style.boxShadow = k > .01 || lateral ? `0 0 ${180 * Math.max(k, .3)}px ${70 * k}px rgba(255,255,255,${.55 * k})` : "none";
+  pageEl.style.filter = k > .02 ? `blur(${(k * 3 + Math.min(d / 90, 26) * k).toFixed(1)}px)` : "none";
+  pageEl.style.opacity = mix(1, .86 - Math.min(d / 3000, .5), k);
+
+  const glow = Math.max(k, Math.min(Math.abs(lateral) / 340, 1) * .8);
+  const bw = bg.width, bh = bg.height, q = bw / W;
+  bctx.fillStyle = "#eeece8"; bctx.fillRect(0, 0, bw, bh);
+  if (glow > .01) {
+    for (const [x, y, r, g, b, rad] of BLOBS) {
+      const sx = (W / 2 + wrap(x - cam.x * .75, PX) * Zm) * q, sy = (H / 2 + wrap(y - cam.y * .75, PY) * Zm) * q, sr = rad * Zm * q * 1.25;
+      if (sx < -sr || sx > bw + sr || sy < -sr || sy > bh + sr) continue;
+      const gr = bctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      gr.addColorStop(0, `rgba(${r},${g},${b},${.92 * glow})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      bctx.fillStyle = gr; bctx.fillRect(0, 0, bw, bh);
+    }
+    if (headK > .02) {
+      const [r, g, b] = laneColor(head.x, head.y), m = Math.min(W, H) * .5;
+      const sx = (W / 2 + head.x * m) * q, sy = (H / 2 + head.y * m) * q, sr = m * q * 1.15;
+      const gr = bctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      gr.addColorStop(0, `rgba(${r | 0},${g | 0},${b | 0},${.8 * headK * glow})`); gr.addColorStop(1, `rgba(${r | 0},${g | 0},${b | 0},0)`);
+      bctx.fillStyle = gr; bctx.fillRect(0, 0, bw, bh);
+    }
+    const soft = (sx, sy, sr, rgb, a) => {
+      if (sx < -sr || sx > bw + sr || sy < -sr || sy > bh + sr) return;
+      const gr = bctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+      bctx.fillStyle = gr; bctx.fillRect(0, 0, bw, bh);
+    };
+    const clock = performance.now() / 1000;
+    for (const p of wake) soft((W / 2 + (p.x - cam.x) * z) * q, (H / 2 + (p.y - cam.y) * z) * q, 240 * z * q, p.c.map(v => v | 0).join(","), .3 * (1 - (clock - p.t) / WAKE_LIFE) * glow);
+    for (const c of CARDS) {
+      const cx = (W / 2 + wrap(c.x - cam.x, PX) * z) * q, cy = (H / 2 + wrap(c.y - cam.y, PY) * z) * q;
+      if (c.bloom > .01) soft(cx, cy, 620 * z * q, "250,188,238", .72 * c.bloom * glow);
+      /* Places other walkers stopped carry a faint warmth, never a number */
+      if (c.traced) soft(cx, cy, 480 * z * q, "236,170,120", Math.min(.32, .12 + c.traced * .05) * glow);
+    }
+  }
+  drawLines(z);
+
+  const edges = $("edges");
+  edges.style.opacity = k;
+  edges.style.setProperty("--ex", 50 + head.x * headK * 16 + "%");
+  edges.style.setProperty("--ey", 50 + head.y * headK * 16 + "%");
+
+  const showLabels = mode && k > .55 && !met;
+  [["laneL", -1, 0], ["laneR", 1, 0]].forEach(([id, ax, ay]) => {
+    const al = Math.max(0, head.x * ax + head.y * ay);
+    $(id).style.opacity = showLabels ? (moved ? (headK > .1 ? .25 + al * al * .75 : .55) : .72) : 0;
+  });
+
+  /* Landmarks you can steer by: when one is out of sight, it waits at the edge in its direction */
+  for (const { c, el } of MARKS) {
+    const dx = wrap(c.x - cam.x, PX) * z, dy = wrap(c.y - cam.y, PY) * z;
+    const off = Math.abs(dx) > W / 2 - 40 || Math.abs(dy) > H / 2 - 40;
+    const show = mode && k > .6 && off && Math.hypot(dx, dy) < 2600 * z && !met;
+    if (show) {
+      const t = Math.min((W / 2 - 70) / Math.abs(dx || 1e-6), (H / 2 - 50) / Math.abs(dy || 1e-6));
+      const x = W / 2 + dx * t, y = H / 2 + dy * t, w = el.offsetWidth;
+      el.style.transform = `translate(${clamp(x - w / 2, 14, W - w - 14)}px, ${clamp(y - 8, 56, H - 70)}px)`;
+    }
+    el.style.opacity = show ? .85 : 0;
+  }
+
+  const stick = $("stick");
+  stick.style.opacity = $("detail").hidden ? stickK : 0;
+  stick.style.transform = `translate(${ptr.x - 130}px, ${ptr.y - 130}px) scale(${mix(.2, 1, stickK)})`;
+  const at = (id, x, y, r) => { const c = $(id); c.setAttribute("cx", x.toFixed(2)); c.setAttribute("cy", y.toFixed(2)); if (r) c.setAttribute("r", r.toFixed(2)); };
+  const rel = n => [130 + n.x - ptr.x, 130 + n.y - ptr.y];
+  const [b0, b1] = rel(drops[0]), [t10, t11] = rel(drops[1]), [t20, t21] = rel(drops[2]);
+  const kx = b0 + knob.x, ky = b1 + knob.y, breathe = Math.sin(performance.now() / 900) * .7;
+  at("sBody", b0, b1, 33 + breathe * 1.6 - stickT * 3);
+  at("sTail1", t10, t11); at("sTail2", t20, t21);
+  at("sLobe", kx, ky, mix(20, 28, stickT));
+  at("sKnob", kx, ky, mix(28 + breathe, 24, stickT));
+}
+
+let prev = performance.now();
+function loop(now) {
+  const dt = Math.min(.1, (now - prev) / 1000); prev = now;
+  step(dt); render(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>

@@ -1,0 +1,81 @@
+/* Enter, leave, meet, open. Ported from the reference. */
+import { TOAST_MS, TRACE_MAX_CHARS, WALK_MIN_POINTS } from "../config";
+import { leaveTrace, shared } from "../shared/traces";
+import { CARDS, S, type Card } from "./state";
+import { ui } from "./ui";
+
+let toastTimer = 0;
+export function toast(text: string) {
+  ui.set({ toast: text, toastOn: true });
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => ui.set({ toastOn: false }), TOAST_MS);
+}
+
+export const isTyping = (t: EventTarget | null): boolean =>
+  t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+
+export function enter() {
+  if (S.mode) return;
+  S.mode = true; S.moved = false; S.lateral = 0; S.hold = null; S.stroke.done = true; S.stroke.n = 0; S.enteredAt = performance.now();
+  for (const n of S.drops) { n.x = S.ptr.x; n.y = S.ptr.y; n.vx = n.vy = 0; }
+  S.wake = []; S.lastStamp.x = S.cam.x; S.lastStamp.y = S.cam.y; S.myWalk = [[0, 0]]; S.walkMet = []; S.tracesLeft = 0;
+  CARDS.forEach(c => { c.trip = false; c.skip = false; });
+  document.body.classList.add("out");
+  ui.set({ mode: true, whisper: true, toastOn: false, summaryOn: false });
+}
+
+export function exit() {
+  if (!S.mode) return;
+  S.mode = false; S.met = null; S.hold = null; S.flow.x = S.flow.y = 0; S.wheel.x = S.wheel.y = 0; S.keys.clear();
+  document.body.classList.remove("out");
+  ui.set({ mode: false, whisper: false, traceOpen: false, detail: null });
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  showSummary();
+}
+
+export const toggle = () => (S.mode ? exit() : enter());
+
+export function meet(c: Card, ux = 0, uy = 0) {
+  if (S.met && S.met !== c) S.met.skip = true;
+  S.met = c; S.hold = null; S.metAt = performance.now(); S.relaxed = false; S.metDir.x = ux; S.metDir.y = uy;
+  c.seen = true; c.el.classList.add("met");
+  if (!c.trip) { c.trip = true; S.walkMet.push(c); }
+  ui.set({ traceOpen: shared.canWrite && !c.leftTrace });
+}
+
+/** Turning away, pushing on, or a timeout lets go of what you met. */
+export function release() {
+  if (!S.met) return;
+  S.met.skip = true; S.met = null;
+  if (document.activeElement instanceof HTMLElement && document.activeElement.id === "traceIn") document.activeElement.blur();
+  ui.set({ detail: null, traceOpen: false });
+}
+
+export const openDetail = (c: Card) => ui.set({ detail: c.id });
+export const closeDetail = () => ui.set({ detail: null });
+
+/** "Walk on to" in the reading panel. */
+export function walkOnTo(c: Card) { closeDetail(); meet(c, 0, 0); }
+
+export async function plantLine(text: string) {
+  const v = text.trim(), c = S.met;
+  if (!v || !c) return;
+  ui.set({ traceOpen: false });
+  const ok = await leaveTrace(c.id, v.slice(0, TRACE_MAX_CHARS));
+  if (ok) { S.tracesLeft++; c.leftTrace = true; toast("left. the next walker will find it here."); }
+  else toast("lines can't be left here yet.");
+}
+
+/* What came back with you. */
+function showSummary() {
+  const things = S.walkMet;
+  if (!things.length && S.myWalk.length < WALK_MIN_POINTS) return;
+  const strands = new Set(things.flatMap(c => c.strands));
+  const mins = Math.max(1, Math.round((performance.now() - S.enteredAt) / 60000));
+  const line = `${mins} minute${mins > 1 ? "s" : ""} off the page · ${things.length} thing${things.length === 1 ? "" : "s"} met · ${strands.size} strand${strands.size === 1 ? "" : "s"} crossed`
+    + (S.tracesLeft ? ` · ${S.tracesLeft} line${S.tracesLeft > 1 ? "s" : ""} left behind` : "");
+  ui.set({
+    summaryOn: true,
+    summary: { line, things: things.map(c => c.id), walk: S.myWalk.slice(), met: things.map(c => [c.x, c.y]) },
+  });
+}

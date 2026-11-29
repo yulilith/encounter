@@ -1,0 +1,146 @@
+/* One tick of the walk: movement, heading, meeting, and what comes into focus. Ported from the reference. */
+import {
+  BLOOM_RATE, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
+  ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
+  HEADING_TINTS, HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
+  HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
+  MEET_AT, MEET_MIN_FLOW, MEET_PUSH, MEET_RADIUS, MEET_REST, MEET_SETTLE, MEET_SKIP_CLEAR, MEET_TIMEOUT_MS,
+  MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_STEP, WHEEL_TAKE,
+} from "../config";
+import { meet, release } from "./actions";
+import { KEYMAP } from "./input";
+import { mix, smooth, wrapX, wrapY } from "./math";
+import { CARDS, reduce, S } from "./state";
+import { ui } from "./ui";
+
+export function headingTint(ux: number, uy: number): number[] {
+  let r = 0, g = 0, b = 0, w = 0;
+  for (const l of HEADING_TINTS) {
+    const a = Math.pow(Math.max(0, ux * l.d[0] + uy * l.d[1]), 1.6);
+    r += l.c[0] * a; g += l.c[1] * a; b += l.c[2] * a; w += a;
+  }
+  return w ? [r / w, g / w, b / w] : [238, 236, 232];
+}
+
+function stepStick(dt: number, ux: number, uy: number) {
+  const { knob, drops, ptr } = S;
+  const shown = Math.pow(S.jt, 0.62) * KNOB_REACH * KNOB_FACTOR;
+  const steps = Math.max(1, Math.ceil(dt / 0.012)), h = dt / steps;
+  for (let s = 0; s < steps; s++) {
+    knob.vx += ((ux * shown - knob.x) * KNOB_SPRING - knob.vx * KNOB_DAMP) * h;
+    knob.vy += ((uy * shown - knob.y) * KNOB_SPRING - knob.vy * KNOB_DAMP) * h;
+    knob.x += knob.vx * h; knob.y += knob.vy * h;
+    drops.forEach((n, i) => {
+      const tx = i ? drops[i - 1].x : ptr.x, ty = i ? drops[i - 1].y : ptr.y;
+      n.vx += ((tx - n.x) * n.k - n.vx * n.d) * h; n.vy += ((ty - n.y) * n.k - n.vy * n.d) * h;
+      n.x += n.vx * h; n.y += n.vy * h;
+      const ox = n.x - tx, oy = n.y - ty, od = Math.hypot(ox, oy);
+      if (od > n.leash) { n.x = tx + ox / od * n.leash; n.y = ty + oy / od * n.leash; }
+    });
+  }
+  S.stickT = Math.min(1, Math.hypot(knob.x, knob.y) / KNOB_REACH);
+}
+
+export function step(dt: number) {
+  const { cam, flow, wheel, head, stroke, keys } = S;
+  const mode = S.mode;
+  S.k += ((mode ? 1 : 0) - S.k) * (1 - Math.exp(-dt * (reduce ? ENTER_RATE_REDUCED : ENTER_RATE)));
+  S.stickK += ((mode ? 1 : 0) - S.stickK) * (1 - Math.exp(-dt * CURSOR_RATE));
+  const clockMs = performance.now();
+  if (!mode && S.lateral && clockMs - S.lateralAt > SWIPE_REST_MS) S.lateral *= Math.exp(-dt * SWIPE_DECAY);
+  const k = S.k;
+
+  const live = mode && k > LIVE_AT;
+  /* Arrow keys and WASD walk too. */
+  if (live && keys.size) {
+    let kx = 0, ky = 0;
+    for (const kk of keys) if (KEYMAP[kk]) { kx += KEYMAP[kk][0]; ky += KEYMAP[kk][1]; }
+    const n = Math.hypot(kx, ky);
+    if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; }
+  }
+  const take = 1 - Math.exp(-dt * WHEEL_TAKE);
+  let rx = live ? wheel.x * take : 0, ry = live ? wheel.y * take : 0;
+  wheel.x = live ? wheel.x - rx : 0; wheel.y = live ? wheel.y - ry : 0;
+
+  /* Hold to keep walking: a deliberate stroke that ends with your fingers still down carries on. */
+  if (live && !stroke.done && clockMs - stroke.last > HOLD_GAP) {
+    stroke.done = true;
+    const coasting = stroke.last - stroke.peakAt > COAST_MS && stroke.peak > COAST_RATIO * stroke.lastMag;
+    const dist = Math.hypot(stroke.x, stroke.y);
+    if (!S.met && !stroke.lifted && !coasting && stroke.n >= HOLD_MIN_EVENTS && dist > HOLD_MIN_DIST) {
+      S.hold = { x: stroke.x / dist, y: stroke.y / dist, speed: mix(HOLD_MIN, HOLD_MAX, Math.min(1, dist / HOLD_FULL)), at: clockMs };
+    }
+  }
+  if (S.hold && clockMs - S.hold.at > HOLD_LIMIT) S.hold = null;
+  if (S.hold && live && !S.met) { rx += S.hold.x * S.hold.speed * dt; ry += S.hold.y * S.hold.speed * dt; }
+
+  const lag = Math.min(1, dt * FLOW_LAG);
+  flow.x += (rx / Math.max(dt, 0.001) - flow.x) * lag; flow.y += (ry / Math.max(dt, 0.001) - flow.y) * lag;
+  const fl = Math.hypot(flow.x, flow.y);
+  S.jt = Math.min(1, fl / FULL_FLOW);
+  const jt = S.jt;
+  const ux = fl > 0.5 ? flow.x / fl : 0, uy = fl > 0.5 ? flow.y / fl : 0;
+  stepStick(dt, ux, uy);
+
+  if (jt > HEAD_AT && k > LIVE_AT) {
+    head.x += (ux - head.x) * Math.min(1, dt * HEAD_TURN); head.y += (uy - head.y) * Math.min(1, dt * HEAD_TURN);
+    const h = Math.hypot(head.x, head.y) || 1; head.x /= h; head.y /= h;
+    S.headK += (1 - S.headK) * Math.min(1, dt * HEAD_RISE);
+    if (!S.moved) { S.moved = true; ui.set({ whisper: false }); }
+  } else S.headK *= Math.exp(-dt * HEAD_FADE);
+
+  /* Travel */
+  if (live) {
+    const met = S.met;
+    if (met) {
+      const dx = wrapX(met.x - cam.x), dy = wrapY(met.y - cam.y);
+      cam.x += dx * (1 - Math.exp(-dt * MEET_SETTLE)); cam.y += dy * (1 - Math.exp(-dt * MEET_SETTLE));
+      if (jt < MEET_REST) S.relaxed = true;
+      const typingTrace = document.activeElement?.id === "traceIn";
+      const turned = jt > MEET_PUSH && ux * S.metDir.x + uy * S.metDir.y < MEET_TURN_DOT;
+      const pushedAgain = S.relaxed && jt > MEET_PUSH;
+      const timedOut = !typingTrace && !ui.get().detail && clockMs - S.metAt > MEET_TIMEOUT_MS;
+      if (turned || pushedAgain || timedOut) release();
+    } else { cam.x += rx; cam.y += ry; }
+    const last = S.myWalk[S.myWalk.length - 1];
+    if (Math.hypot(cam.x - last[0], cam.y - last[1]) > WALK_STEP) S.myWalk.push([cam.x, cam.y]);
+  }
+  if (!mode) {
+    const f = 1 - Math.exp(-dt * (reduce ? ENTER_RATE_REDUCED : HOME_RATE));
+    cam.x -= cam.x * f; cam.y -= cam.y * f;
+    if (k < 0.02) S.wake = [];
+  }
+
+  /* Only the direction you choose comes clear */
+  const z = mix(1, S.Zm, k), vw = S.W / z / 2 + VIEW_MARGIN, vh = S.H / z / 2 + VIEW_MARGIN;
+  for (const c of CARDS) {
+    const dx = wrapX(c.x - cam.x), dy = wrapY(c.y - cam.y), d = Math.hypot(dx, dy);
+    const sx = cam.x + dx, sy = cam.y + dy;
+    const vis = k > 0.03 && Math.abs(dx) < vw && Math.abs(dy) < vh;
+    if (vis !== c.vis) { c.vis = vis; c.el.style.visibility = vis ? "visible" : "hidden"; }
+    if (d > MEET_SKIP_CLEAR) c.skip = false;
+    if (!vis) { c.r = 0; continue; }
+    const a = d > 1 ? (dx * head.x + dy * head.y) / d : 1;
+    const along = smooth(FOCUS_AHEAD_DOT[0], FOCUS_AHEAD_DOT[1], a) * S.headK * (1 - smooth(FOCUS_AHEAD_DIST[0], FOCUS_AHEAD_DIST[1], d));
+    const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], d);
+    c.r += (Math.max(along, near) - c.r) * Math.min(1, dt * FOCUS_RATE);
+    /* You meet a thing when you come within reach of it while moving. */
+    if (mode && !S.met && !c.skip && k > MEET_AT && d < MEET_RADIUS && fl > MEET_MIN_FLOW) meet(c, ux, uy);
+    if (Math.abs(sx - c.sx) > 0.4 || Math.abs(sy - c.sy) > 0.4 || Math.abs(c.r - c.lastR) > 0.006) {
+      c.sx = sx; c.sy = sy; c.lastR = c.r;
+      c.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${mix(CARD_MIN_SCALE, 1, c.r)})`;
+      c.el.style.opacity = String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k));
+      c.el.style.filter = c.r > 0.985 ? "none" : `blur(${(Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR).toFixed(1)}px)`;
+    }
+  }
+
+  /* The warm wake you leave in the colour field */
+  const clock = clockMs / 1000;
+  S.wake = S.wake.filter(p => clock - p.t < WAKE_LIFE);
+  if (mode && k > LIVE_AT && Math.hypot(cam.x - S.lastStamp.x, cam.y - S.lastStamp.y) > WAKE_STEP) {
+    const n = Math.hypot(cam.x, cam.y) || 1;
+    S.wake.push({ x: cam.x, y: cam.y, t: clock, c: headingTint(cam.x / n, cam.y / n) });
+    S.lastStamp.x = cam.x; S.lastStamp.y = cam.y;
+  }
+  for (const c of CARDS) c.bloom += ((c.seen ? 1 : 0) - c.bloom) * Math.min(1, dt * BLOOM_RATE);
+}

@@ -1,0 +1,68 @@
+import { memo, useEffect, useRef } from "react";
+import { startEngine } from "../engine";
+import { plantLine, toggle } from "../engine/actions";
+import { CARDS, coarse } from "../engine/state";
+import { useUi } from "../engine/ui";
+import { TRACE_MAX_CHARS } from "../config";
+import { CardView } from "./CardView";
+import { Cursor } from "./Cursor";
+import { ReadingPanel } from "./ReadingPanel";
+import { StartPage } from "./StartPage";
+import { Summary } from "./Summary";
+
+/* Built once. After this the engine moves these elements directly, so they must never re-render. */
+const World = memo(function World() {
+  return (
+    <>
+      <canvas id="bg" aria-hidden="true" />
+      <canvas id="lines" aria-hidden="true" />
+      <div id="world">
+        <StartPage />
+        {CARDS.map(c => <CardView key={c.id} card={c} />)}
+      </div>
+      <div id="edges" />
+      <div id="marks">
+        {CARDS.filter(c => c.landmark).map(c => <div className="mark" data-mark={c.id} key={c.id}>{c.landmark}</div>)}
+      </div>
+    </>
+  );
+});
+
+export function App() {
+  const { mode, whisper, traceOpen, toast, toastOn } = useUi();
+  const traceIn = useRef<HTMLInputElement>(null);
+  useEffect(() => startEngine(), []);
+
+  return (
+    <main id="space">
+      <World />
+      <div id="whisper" style={{ opacity: whisper ? 1 : 0 }}>
+        where would you like to go?
+        <small>{coarse ? "drag to move" : "move with two fingers, drag, or use the arrow keys"}</small>
+      </div>
+      <form
+        id="trace"
+        className={traceOpen ? "on" : ""}
+        autoComplete="off"
+        onSubmit={e => {
+          e.preventDefault();
+          const el = traceIn.current!;
+          const text = el.value;
+          if (!text.trim()) return;
+          el.value = ""; el.blur();
+          void plantLine(text);
+        }}
+      >
+        <label htmlFor="traceIn">leave a line here for whoever comes next</label>
+        <input id="traceIn" ref={traceIn} maxLength={TRACE_MAX_CHARS} placeholder="press enter to leave it" />
+      </form>
+      <div id="toast" className={toastOn ? "on" : ""} aria-live="polite">{toast}</div>
+      <Summary />
+      <ReadingPanel />
+      <button id="key" type="button" onClick={e => { toggle(); e.currentTarget.blur(); }}>
+        <kbd>E</kbd><span id="keyText">{mode ? "back to page" : "encounter"}</span>
+      </button>
+      <Cursor />
+    </main>
+  );
+}
