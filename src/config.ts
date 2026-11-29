@@ -183,3 +183,13 @@ export const WALKER_LEAN = 0.14; // radians at full speed
 export const WALKER_MOVING_AT = 0.03; // how fast before it counts as walking
 export const WALKER_ASIDE_RATE = 5; // how quickly it steps aside when you meet something
 export const WALKER_ASIDE_GAP = 20; // how far outside the met card's lower left corner it waits
+
+/* ---------- Other walkers, live (playhtml presence) ---------- */
+export const PRESENCE_ON = true;
+/** Everyone in the same room sees each other. Tied to the seed, because positions only mean the same thing in the same world. */
+export const PRESENCE_ROOM = "encounter-field-" + WORLD_SEED;
+export const PRESENCE_SEND_MS = 140; // how often your position is shared, at most (playhtml allows about 20 a second)
+export const PRESENCE_MIN_MOVE = 10; // world units you must move before it is shared again
+export const OTHER_OPACITY = 0.45; // other walkers are fainter than you
+export const OTHER_FOLLOW_RATE = 7; // how quickly a figure catches up with its walker's last known place
+export const OTHER_STILL_MS = 450; // no news for this long and the figure stands still

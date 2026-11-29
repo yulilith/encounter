@@ -1,12 +1,13 @@
 /* The sketch layer: landmarks at crossings, your trail behind you, and you. */
 import { getStroke } from "perfect-freehand";
 import {
-  INK_ROUGHNESS, INK_WIDTH, LANDMARK_GAP, LANDMARK_OPACITY, LANDMARK_SCALE, SPRITE_RES, TRAIL_OPACITY, TRAIL_SMOOTHING, TRAIL_STREAMLINE,
+  INK_ROUGHNESS, INK_WIDTH, LANDMARK_GAP, OTHER_FOLLOW_RATE, OTHER_OPACITY, OTHER_STILL_MS, LANDMARK_OPACITY, LANDMARK_SCALE, SPRITE_RES, TRAIL_OPACITY, TRAIL_SMOOTHING, TRAIL_STREAMLINE,
   TRAIL_TAPER, TRAIL_THINNING, TRAIL_VIEW_MARGIN, TRAIL_WIDTH, WALKER_ASIDE_GAP, WALKER_ASIDE_RATE, WALKER_BOB, WALKER_LEAN,
   WALKER_INK_WIDTH, WALKER_MOVING_AT, WALKER_OPACITY, WALKER_ROUGHNESS, WALKER_SIZE, WALKER_STRIDE,
 } from "../config";
 import { smooth, wrapX, wrapY } from "../engine/math";
 import { HUBS, reduce, S } from "../engine/state";
+import { others, sharePresence } from "../shared/presence";
 import { sprite, stamp, type Sprite } from "./ink";
 import { LANDMARK_BOX, LANDMARKS } from "./landmarks";
 import { WALKER_BOX, WALKER_POSES } from "./walker";
@@ -76,19 +77,49 @@ export function drawTrail(ctx: CanvasRenderingContext2D, z: number, a: number) {
 
 /* ---------- The walker ---------- */
 let poses: Record<keyof typeof WALKER_POSES, Sprite> | null = null;
+function walkerPoses() {
+  const b = WALKER_BOX, res = Math.max(2, S.DPR) * WALKER_SIZE;
+  return poses ??= {
+    idle: sprite("walker/idle", b.w, b.h, b.ox, b.oy, res, WALKER_INK_WIDTH, WALKER_ROUGHNESS, WALKER_POSES.idle),
+    stride: sprite("walker/stride", b.w, b.h, b.ox, b.oy, res, WALKER_INK_WIDTH, WALKER_ROUGHNESS, WALKER_POSES.stride),
+    pass: sprite("walker/pass", b.w, b.h, b.ox, b.oy, res, WALKER_INK_WIDTH, WALKER_ROUGHNESS, WALKER_POSES.pass),
+  };
+}
+
+/* ---------- Other walkers, live ---------- */
+let othersAt = 0;
+/** Everyone else in the field, as fainter figures standing where they are in the world. */
+export function drawOthers(ctx: CanvasRenderingContext2D, z: number, a: number) {
+  const now = performance.now(), dt = Math.min(0.1, (now - othersAt) / 1000); othersAt = now;
+  if (!others.size || !S.mode) return;
+  const { W, H, cam } = S, p = walkerPoses(), f = 1 - Math.exp(-dt * OTHER_FOLLOW_RATE);
+  for (const o of others.values()) {
+    const dx = wrapX(o.tx - o.x) * f, dy = wrapY(o.ty - o.y) * f;
+    o.x += dx; o.y += dy;
+    const moving = now - o.heardAt < OTHER_STILL_MS || Math.hypot(wrapX(o.tx - o.x), wrapY(o.ty - o.y)) > 4;
+    if (moving) o.phase += (Math.hypot(dx, dy) / WALKER_STRIDE) * Math.PI;
+    const x = W / 2 + wrapX(o.x - cam.x) * z, y = H / 2 + wrapY(o.y - cam.y) * z;
+    if (x < -40 || x > W + 40 || y < -40 || y > H + 60) continue;
+    const swing = Math.sin(o.phase);
+    const pose = !moving ? p.idle : reduce ? p.stride : Math.abs(swing) > 0.5 ? p.stride : p.pass;
+    ctx.save();
+    ctx.globalAlpha = a * OTHER_OPACITY;
+    ctx.translate(x, y + (moving && !reduce ? -Math.abs(swing) * WALKER_BOB : 0));
+    ctx.scale(o.face, 1);
+    stamp(ctx, pose, 0, 0, WALKER_SIZE);
+    ctx.restore();
+  }
+}
+
 const walker = { x: 0, y: 0, face: 1, phase: 0, lastX: 0, lastY: 0, at: 0, placed: false };
 
 export function drawWalker(ctx: CanvasRenderingContext2D, z: number) {
   const { W, H, cam, k, met } = S;
   ctx.setTransform(S.DPR, 0, 0, S.DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  sharePresence(walker.face);
   const show = smooth(0.6, 1, k);
   if (show < 0.01) { walker.placed = false; return; }
-  const b = WALKER_BOX, res = Math.max(2, S.DPR) * WALKER_SIZE;
-  poses ??= {
-    idle: sprite("walker/idle", b.w, b.h, b.ox, b.oy, res, WALKER_INK_WIDTH, WALKER_ROUGHNESS, WALKER_POSES.idle),
-    stride: sprite("walker/stride", b.w, b.h, b.ox, b.oy, res, WALKER_INK_WIDTH, WALKER_ROUGHNESS, WALKER_POSES.stride),
-    pass: sprite("walker/pass", b.w, b.h, b.ox, b.oy, res, WALKER_INK_WIDTH, WALKER_ROUGHNESS, WALKER_POSES.pass),
-  };
+  const poses = walkerPoses();
 
   const now = performance.now(), dt = Math.min(0.1, (now - walker.at) / 1000); walker.at = now;
   /* You stand at the centre. When you meet something it settles on the centre too,

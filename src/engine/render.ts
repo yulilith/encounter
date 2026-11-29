@@ -7,7 +7,7 @@ import {
 import { shared } from "../shared/traces";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, HUBS, S, type Card } from "./state";
-import { drawLandmarks, drawTrail, drawWalker } from "../sketch";
+import { drawLandmarks, drawOthers, drawTrail, drawWalker } from "../sketch";
 import { tintAhead } from "./tint";
 import { ui } from "./ui";
 
@@ -64,6 +64,7 @@ function drawLines(els: Els, z: number) {
   /* The sketch layer: a landmark at each crossing, and your own trail behind you */
   drawLandmarks(lctx, z, a);
   drawTrail(lctx, z, a);
+  drawOthers(lctx, z, a);
 }
 
 export function render(els: Els) {

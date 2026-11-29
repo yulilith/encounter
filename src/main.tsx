@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { content } from "./content";
 import { initWorld } from "./engine/state";
+import { startPresence } from "./shared/presence";
 import { App } from "./ui/App";
 import "./styles.css";
 
@@ -11,6 +12,7 @@ const root = document.getElementById("root")!;
 content.load().then(
   world => {
     initWorld(world);
+    void startPresence();
     createRoot(root).render(
       <StrictMode>
         <App />
