@@ -4,10 +4,10 @@ import {
   BLOOM_RADIUS, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
   PAGE_RADIUS_OUT, PAGE_SCALE_OUT, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
-import { shared } from "../shared/traces";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, HUBS, S, type Card } from "./state";
-import { drawLandmarks, drawOthers, drawTrail, drawWalker } from "../sketch";
+import { drawLandmarks, drawOthers, drawPlants, drawTrail, drawWalker } from "../sketch";
+import { drawWear } from "../sketch/wear";
 import { tintAhead } from "./tint";
 import { ui } from "./ui";
 
@@ -39,17 +39,8 @@ function drawLines(els: Els, z: number) {
   const X = (x: number) => W / 2 + wrapX(x - cam.x) * z, Y = (y: number) => H / 2 + wrapY(y - cam.y) * z;
   const a = smooth(0.3, 1, k);
   lctx.lineCap = lctx.lineJoin = "round";
-  /* Other walkers' paths */
-  lctx.strokeStyle = `rgba(122, 63, 110, ${0.07 * a})`; lctx.lineWidth = 9 * z * 2;
-  for (const pts of shared.walks) {
-    lctx.beginPath(); let px: number | null = null, py = 0;
-    for (const [x, y] of pts) {
-      const sx = X(x), sy = Y(y);
-      if (px === null || Math.abs(sx - px) > W * 0.8 || Math.abs(sy - py) > H * 0.8) lctx.moveTo(sx, sy); else lctx.lineTo(sx, sy);
-      px = sx; py = sy;
-    }
-    lctx.stroke();
-  }
+  /* Where people have walked, as wear on the ground */
+  drawWear(lctx, z, a);
   /* Strands: from each crossing to the things that share it */
   lctx.setLineDash([2, 9]); lctx.lineWidth = 1.4; lctx.strokeStyle = `rgba(35, 53, 143, ${0.2 * a})`;
   for (const h of HUBS) {
@@ -63,6 +54,7 @@ function drawLines(els: Els, z: number) {
   lctx.setLineDash([]);
   /* The sketch layer: a landmark at each crossing, and your own trail behind you */
   drawLandmarks(lctx, z, a);
+  drawPlants(lctx, z, a);
   drawTrail(lctx, z, a);
   drawOthers(lctx, z, a);
 }

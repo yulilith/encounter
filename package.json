@@ -15,7 +15,8 @@
     "playhtml": "^2.17.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "roughjs": "^4.6.6"
+    "roughjs": "^4.6.6",
+    "simplex-noise": "^4.0.3"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

@@ -3,9 +3,10 @@
    Nothing is saved: a walker disappears when they step back onto the page or close the tab.
    No names, no colours, no count of who is here. */
 import { playhtml } from "playhtml";
-import { PRESENCE_MIN_MOVE, PRESENCE_ON, PRESENCE_ROOM, PRESENCE_SEND_MS } from "../config";
+import { PRESENCE_MIN_MOVE, PRESENCE_ON, PRESENCE_SEND_MS } from "../config";
 import { wrapX, wrapY } from "../engine/math";
 import { S } from "../engine/state";
+import { connect } from "./store";
 
 const KEY = "walker";
 type Shared = { x: number; y: number; f: number };
@@ -24,8 +25,7 @@ const isShared = (v: unknown): v is Shared =>
 export async function startPresence() {
   if (!PRESENCE_ON || people) return;
   try {
-    playhtml.init({ room: PRESENCE_ROOM, onError: () => { people = null; others.clear(); } });
-    await playhtml.ready;
+    if (!(await connect())) return;
     people = playhtml.people;
     people.onChange(KEY, everyone => {
       const here = new Set<string>();

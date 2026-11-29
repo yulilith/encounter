@@ -87,4 +87,12 @@ export const LANDMARKS: Record<string, (p: Pen) => void> = {
   },
 };
 
+/* A sprout: what a planted line looks like. Three slightly different ones, so a row doesn't look stamped. */
+export const SPROUTS: ((p: Pen) => void)[] = [
+  p => { curve(p, [[0, 0], [-2, -16], [1, -32]]); curve(p, [[1, -32], [-14, -44], [-20, -34], [1, -32]]); curve(p, [[1, -32], [14, -46], [22, -36], [1, -32]]); },
+  p => { curve(p, [[0, 0], [3, -14], [-1, -28]]); curve(p, [[-1, -28], [-16, -36], [-18, -24], [-1, -28]]); curve(p, [[0, -18], [14, -30], [20, -20], [0, -18]]); },
+  p => { curve(p, [[0, 0], [1, -18], [0, -36]]); curve(p, [[0, -36], [-10, -50], [-16, -40], [0, -36]]); curve(p, [[0, -36], [12, -48], [16, -38], [0, -36]]); line(p, [-6, 0], [6, 0]); },
+];
+export const SPROUT_BOX = { w: 60, h: 64, ox: 30, oy: 58 };
+
 export const LANDMARK_BOX = { w: 280, h: 340, ox: 140, oy: 318 };

@@ -193,3 +193,32 @@ export const PRESENCE_MIN_MOVE = 10; // world units you must move before it is s
 export const OTHER_OPACITY = 0.45; // other walkers are fainter than you
 export const OTHER_FOLLOW_RATE = 7; // how quickly a figure catches up with its walker's last known place
 export const OTHER_STILL_MS = 450; // no news for this long and the figure stands still
+
+/* ---------- What people leave: saved walks and lines (playhtml page data) ---------- */
+/** One room holds presence and everything saved. Tied to the seed, because positions only mean the same thing in the same world. */
+export const SHARED_ROOM = PRESENCE_ROOM;
+export const SHARED_CONNECT_MS = 8000; // give up on the server after this long and keep things in memory
+export const WALK_SAVE_POINTS = 120; // a long walk is saved in pieces this long
+export const WALKS_KEPT = 60; // only the most recent walks are kept, so the shared data stays small
+export const LINES_KEPT = 300;
+export const LINES_ON_CARD = 2;
+export const LINES_IN_PANEL = 8;
+export const PLANT_SPACING = 46; // between the sprouts under a card
+export const PLANT_DROP = 46; // how far below the card's bottom edge they stand
+export const PLANT_ROW = 10; // sprouts in a row before they start again
+export const PLANT_OPACITY = 0.7;
+
+/* ---------- Path wear: the ground remembers where people walked, and grows back (SPEC section 6) ---------- */
+export const WEAR_CELL = 80; // world units
+/** A walk counts half as much after this long. 30 minutes for testing; 7 days (7 * 24 * 60 * 60 * 1000) for the exhibition. */
+export const WEAR_HALF_LIFE_MS = 30 * 60 * 1000;
+export const WEAR_FORGET_HALF_LIVES = 5; // older walks than this are dropped from the shared data
+export const WEAR_NEIGHBOUR = 0.35; // how much a walk wears the cells beside its line
+export const WEAR_LOW = 0.5; // flattened grass from here
+export const WEAR_MEDIUM = 1.3; // a dotted path from here (about two recent walks)
+export const WEAR_HIGH = 2.4; // a solid pale path from here (about three)
+export const WEAR_REFRESH_MS = 60 * 1000; // how often fading is recalculated
+export const WEAR_PATH_WIDTH = 30; // world units
+export const WEAR_GRASS_OPACITY = 0.24;
+export const WEAR_DOT_OPACITY = 0.3;
+export const WEAR_PATH_OPACITY = 0.55;

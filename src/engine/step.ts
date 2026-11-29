@@ -5,9 +5,9 @@ import {
   HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
   MEET_AT, MEET_MIN_FLOW, MEET_PUSH, MEET_RADIUS, MEET_REST, MEET_SETTLE, MEET_SKIP_CLEAR, MEET_TIMEOUT_MS,
-  MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_STEP, WHEEL_TAKE,
+  MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_SAVE_POINTS, WALK_STEP, WHEEL_TAKE,
 } from "../config";
-import { meet, release } from "./actions";
+import { meet, release, saveMyWalk } from "./actions";
 import { KEYMAP } from "./input";
 import { mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, reduce, S } from "./state";
@@ -95,7 +95,10 @@ export function step(dt: number) {
       if (turned || pushedAgain || timedOut) release();
     } else { cam.x += rx; cam.y += ry; }
     const last = S.myWalk[S.myWalk.length - 1];
-    if (Math.hypot(cam.x - last[0], cam.y - last[1]) > WALK_STEP) S.myWalk.push([cam.x, cam.y]);
+    if (Math.hypot(cam.x - last[0], cam.y - last[1]) > WALK_STEP) {
+      S.myWalk.push([cam.x, cam.y]);
+      if (S.myWalk.length - S.walkSaved > WALK_SAVE_POINTS) saveMyWalk(); // a long walk is saved in pieces
+    }
   }
   if (!mode) {
     const f = 1 - Math.exp(-dt * (reduce ? ENTER_RATE_REDUCED : HOME_RATE));

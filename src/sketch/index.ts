@@ -1,15 +1,16 @@
 /* The sketch layer: landmarks at crossings, your trail behind you, and you. */
 import { getStroke } from "perfect-freehand";
 import {
-  INK_ROUGHNESS, INK_WIDTH, LANDMARK_GAP, OTHER_FOLLOW_RATE, OTHER_OPACITY, OTHER_STILL_MS, LANDMARK_OPACITY, LANDMARK_SCALE, SPRITE_RES, TRAIL_OPACITY, TRAIL_SMOOTHING, TRAIL_STREAMLINE,
+  INK_ROUGHNESS, INK_WIDTH, LANDMARK_GAP, PLANT_DROP, PLANT_OPACITY, PLANT_ROW, PLANT_SPACING, OTHER_FOLLOW_RATE, OTHER_OPACITY, OTHER_STILL_MS, LANDMARK_OPACITY, LANDMARK_SCALE, SPRITE_RES, TRAIL_OPACITY, TRAIL_SMOOTHING, TRAIL_STREAMLINE,
   TRAIL_TAPER, TRAIL_THINNING, TRAIL_VIEW_MARGIN, TRAIL_WIDTH, WALKER_ASIDE_GAP, WALKER_ASIDE_RATE, WALKER_BOB, WALKER_LEAN,
   WALKER_INK_WIDTH, WALKER_MOVING_AT, WALKER_OPACITY, WALKER_ROUGHNESS, WALKER_SIZE, WALKER_STRIDE,
 } from "../config";
 import { smooth, wrapX, wrapY } from "../engine/math";
-import { HUBS, reduce, S } from "../engine/state";
+import { byId, HUBS, reduce, S } from "../engine/state";
 import { others, sharePresence } from "../shared/presence";
+import { shared } from "../shared/store";
 import { sprite, stamp, type Sprite } from "./ink";
-import { LANDMARK_BOX, LANDMARKS } from "./landmarks";
+import { LANDMARK_BOX, LANDMARKS, SPROUT_BOX, SPROUTS } from "./landmarks";
 import { WALKER_BOX, WALKER_POSES } from "./walker";
 
 /* ---------- Landmarks ---------- */
@@ -33,6 +34,30 @@ export function drawLandmarks(ctx: CanvasRenderingContext2D, z: number, a: numbe
     const x = W / 2 + wrapX(h.x - cam.x) * z, y = H / 2 + (wrapY(h.y - cam.y) - h.h / 2 - LANDMARK_GAP) * z;
     if (x < -LANDMARK_BOX.w * scale || x > W + LANDMARK_BOX.w * scale || y < -20 || y > H + LANDMARK_BOX.h * scale) continue;
     stamp(ctx, landmarkFor(h.strands[0], h.sketch), x, y, scale);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- Plants: a sprout for every line someone left ---------- */
+let sprouts: Sprite[] | null = null;
+export function drawPlants(ctx: CanvasRenderingContext2D, z: number, a: number) {
+  if (!shared.lines.length) return;
+  const { W, H, cam } = S, b = SPROUT_BOX;
+  sprouts ??= SPROUTS.map((draw, i) => sprite("sprout/" + i, b.w, b.h, b.ox, b.oy, SPRITE_RES * 1.5, INK_WIDTH, INK_ROUGHNESS * 0.6, draw));
+  ctx.globalAlpha = a * PLANT_OPACITY;
+  const beside = new Map<string, number>();
+  for (const l of shared.lines) {
+    /* A sprout stands under its thing's card, in a row with the others left there. The card grows
+       as lines are added, so the row is measured from the card as it is now; the saved spot is
+       only used if the thing is no longer in the world. */
+    const c = byId[l.thing], n = beside.get(l.thing) ?? 0;
+    beside.set(l.thing, n + 1);
+    const wx = c ? c.x - c.w / 2 + 60 + (n % PLANT_ROW) * PLANT_SPACING : l.x, wy = c ? c.y + c.h / 2 + PLANT_DROP : l.y;
+    const x = W / 2 + wrapX(wx - cam.x) * z, y = H / 2 + wrapY(wy - cam.y) * z;
+    if (x < -40 || x > W + 40 || y < -10 || y > H + 60) continue;
+    let pick = 0;
+    for (let i = 0; i < l.id.length; i++) pick = (pick + l.id.charCodeAt(i)) % sprouts.length;
+    stamp(ctx, sprouts[pick], x, y, z);
   }
   ctx.globalAlpha = 1;
 }

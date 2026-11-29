@@ -2,7 +2,7 @@
 import { BG_DOWNSCALE, NARROW_WIDTH, ZOOM_OUT, ZOOM_OUT_NARROW } from "../config";
 import { attachInput } from "./input";
 import { render, type Els } from "./render";
-import { CARDS, S } from "./state";
+import { CARDS, measureCards as measure, S } from "./state";
 import { step } from "./step";
 
 const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
@@ -23,7 +23,6 @@ export function startEngine(): () => void {
   }
 
   /* Card sizes, so drawings can stand at a card's edge. Text reflows when the fonts arrive. */
-  const measure = () => { for (const c of CARDS) { c.w = c.el.offsetWidth || c.w; c.h = c.el.offsetHeight || c.h; } };
   document.fonts?.ready.then(measure);
 
   function resize() {

@@ -1,7 +1,6 @@
 /* Everything the walk loop reads and writes each frame. Kept out of React on purpose:
    React builds the structure once, and the engine moves it. */
 import { CROSSING_BLOB_COLOURS, DROPS } from "../config";
-import { tracesFor } from "../shared/traces";
 import { setWorld, WORLD } from "../world";
 import type { WorldContent } from "../world/types";
 
@@ -44,7 +43,7 @@ export let hubOf: Record<string, Card> = {};
 export function initWorld(content: WorldContent) {
   setWorld(content);
   const none: [number, number, number] = [238, 236, 232];
-  const things: Card[] = WORLD.things.map(t => ({ ...t, kind: "note", members: [], colour: none, ...live(), traced: tracesFor(t.id).length }));
+  const things: Card[] = WORLD.things.map(t => ({ ...t, kind: "note", members: [], colour: none, ...live() }));
   const crossings: Card[] = WORLD.crossings.map((s, i) => ({
     id: "h-" + s.id, kind: "hub", title: s.title, body: s.body, sketch: s.sketch, strands: [s.id],
     members: things.filter(t => t.strands.includes(s.id)),
@@ -72,8 +71,13 @@ export const S = {
   hold: null as Hold | null,
   stroke: { last: 0, n: 0, x: 0, y: 0, peak: 0, peakAt: 0, lastMag: 0, lifted: false, done: true },
   keys: new Set<string>(),
-  myWalk: [[0, 0]] as [number, number][], walkMet: [] as Card[], tracesLeft: 0,
+  myWalk: [[0, 0]] as [number, number][], walkSaved: 0, walkMet: [] as Card[], tracesLeft: 0,
 };
 
 export const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const coarse = matchMedia("(pointer: coarse)").matches;
+
+/** Card sizes in world units, so drawings can stand at a card's edge. Call again when a card's text changes. */
+export function measureCards() {
+  for (const c of CARDS) if (c.el) { c.w = c.el.offsetWidth || c.w; c.h = c.el.offsetHeight || c.h; }
+}

@@ -1,12 +1,13 @@
-import { WALK_ON_MAX } from "../config";
+import { LINES_IN_PANEL, WALK_ON_MAX } from "../config";
 import { closeDetail, walkOnTo } from "../engine/actions";
 import { byId, hubOf, type Card } from "../engine/state";
 import { useUi } from "../engine/ui";
-import { ago, tracesFor } from "../shared/traces";
+import { ago, linesFor, useSharedVersion } from "../shared/store";
 
 /* Opening what you met: the thing itself, its strands, where you can walk on to, and what others left. */
 export function ReadingPanel() {
   const { detail } = useUi();
+  useSharedVersion();
   const c = detail ? byId[detail] : null;
   if (!c) return null;
 
@@ -15,7 +16,7 @@ export function ReadingPanel() {
   const near: Card[] = [];
   if (!hub) for (const s of c.strands) near.push(hubOf[s]);
   for (const s of c.strands) for (const m of hubOf[s].members) if (m !== c && !near.includes(m)) near.push(m);
-  const lines = tracesFor(c.id).slice(0, 8);
+  const lines = linesFor(c.id).slice(0, LINES_IN_PANEL);
 
   return (
     <aside id="detail" key={c.id} aria-label="About this thing">
@@ -50,7 +51,7 @@ export function ReadingPanel() {
       {lines.length > 0 && (
         <div>
           <h4>lines other walkers left here</h4>
-          <div id="dTraces">{lines.map((t, i) => <div key={i}><small>someone, {ago(t.at)}</small>{t.text}</div>)}</div>
+          <div id="dTraces">{lines.map(l => <div key={l.id}><small>someone, {ago(l.at)}</small>{l.text}</div>)}</div>
         </div>
       )}
     </aside>

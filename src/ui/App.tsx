@@ -51,7 +51,7 @@ export function App() {
           const text = el.value;
           if (!text.trim()) return;
           el.value = ""; el.blur();
-          void plantLine(text);
+          plantLine(text);
         }}
       >
         <label htmlFor="traceIn">leave a line here for whoever comes next</label>
