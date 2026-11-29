@@ -15,7 +15,8 @@ export type Thing = {
   landmark?: string;
 };
 
-export type Strand = { id: string; title: string; body: string };
+/** `sketch` names the small drawing that marks this strand's crossing (see src/sketch/landmarks.ts). */
+export type Strand = { id: string; title: string; body: string; sketch?: string };
 
 /** The page you start on. `mentions` lists the things it touches directly. */
 export type StartPage = { title: string; by: string; body: string[]; mentions: string[] };

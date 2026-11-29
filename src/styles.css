@@ -19,7 +19,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 body.out #space, body.out #space * { cursor: none; }
 body.out #space { touch-action: none; }
 #bg { position: absolute; inset: -6%; width: 112%; height: 112%; filter: blur(16px); }
-#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#lines, #sketchTop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 
 #page { position: absolute; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--page); overflow: hidden; transform-origin: 50% 50%; }

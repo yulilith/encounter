@@ -7,13 +7,14 @@ import {
 import { shared } from "../shared/traces";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, HUBS, S, type Card } from "./state";
+import { drawLandmarks, drawTrail, drawWalker } from "../sketch";
 import { tintAhead } from "./tint";
 import { ui } from "./ui";
 
 export type Els = {
   world: HTMLElement; page: HTMLElement; edges: HTMLElement; stick: HTMLElement;
   bg: HTMLCanvasElement; lines: HTMLCanvasElement;
-  bctx: CanvasRenderingContext2D; lctx: CanvasRenderingContext2D;
+  bctx: CanvasRenderingContext2D; lctx: CanvasRenderingContext2D; tctx: CanvasRenderingContext2D;
   marks: { c: Card; el: HTMLElement }[];
   sBody: Element; sTail1: Element; sTail2: Element; sLobe: Element; sKnob: Element;
 };
@@ -60,13 +61,9 @@ function drawLines(els: Els, z: number) {
     }
   }
   lctx.setLineDash([]);
-  /* Your own path this walk */
-  if (S.mode && S.myWalk.length > 1) {
-    lctx.strokeStyle = `rgba(35, 53, 143, ${0.16 * a})`; lctx.lineWidth = 3;
-    lctx.beginPath();
-    S.myWalk.forEach(([x, y], i) => { const sx = X(x), sy = Y(y); if (i) lctx.lineTo(sx, sy); else lctx.moveTo(sx, sy); });
-    lctx.lineTo(W / 2, H / 2); lctx.stroke();
-  }
+  /* The sketch layer: a landmark at each crossing, and your own trail behind you */
+  drawLandmarks(lctx, z, a);
+  drawTrail(lctx, z, a);
 }
 
 export function render(els: Els) {
@@ -110,6 +107,7 @@ export function render(els: Els) {
     }
   }
   drawLines(els, z);
+  drawWalker(els.tctx, z);
 
   els.edges.style.opacity = String(k);
   els.edges.style.setProperty("--ex", 50 + head.x * headK * 16 + "%");

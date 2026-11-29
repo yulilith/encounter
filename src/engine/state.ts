@@ -14,6 +14,8 @@ export type Card = {
   src?: string;
   link?: string;
   landmark?: string;
+  /** For a crossing: which drawing marks it. */
+  sketch?: string;
   strands: string[];
   /** For a crossing: the things that share its strand. */
   members: Card[];
@@ -22,12 +24,14 @@ export type Card = {
   /** For a crossing: the colour of its part of the field. */
   colour: [number, number, number];
   el: HTMLElement;
+  /** Size of the card in world units, measured once it is on the page. */
+  w: number; h: number;
   r: number; lastR: number; vis: boolean; skip: boolean; seen: boolean;
   sx: number; sy: number; bloom: number; trip: boolean; traced: number; leftTrace: boolean;
 };
 
 const live = () => ({
-  el: null as unknown as HTMLElement,
+  el: null as unknown as HTMLElement, w: 680, h: 400,
   r: 0, lastR: -1, vis: false, skip: false, seen: false, sx: 1e9, sy: 1e9, bloom: 0, trip: false, traced: 0, leftTrace: false,
 });
 
@@ -42,7 +46,7 @@ export function initWorld(content: WorldContent) {
   const none: [number, number, number] = [238, 236, 232];
   const things: Card[] = WORLD.things.map(t => ({ ...t, kind: "note", members: [], colour: none, ...live(), traced: tracesFor(t.id).length }));
   const crossings: Card[] = WORLD.crossings.map((s, i) => ({
-    id: "h-" + s.id, kind: "hub", title: s.title, body: s.body, strands: [s.id],
+    id: "h-" + s.id, kind: "hub", title: s.title, body: s.body, sketch: s.sketch, strands: [s.id],
     members: things.filter(t => t.strands.includes(s.id)),
     why: "things on this strand gather here", x: s.x, y: s.y,
     colour: CROSSING_BLOB_COLOURS[i % CROSSING_BLOB_COLOURS.length], ...live(),

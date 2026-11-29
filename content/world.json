@@ -20,37 +20,44 @@
     {
       "id": "home",
       "title": "Home kitchens",
-      "body": "A Somerville stove, a cooking school's textbook, a kitchen on Irving Street."
+      "body": "A Somerville stove, a cooking school's textbook, a kitchen on Irving Street.",
+      "sketch": "gate"
     },
     {
       "id": "tv",
       "title": "Channel 2",
-      "body": "Boston's public station, WGBH, put two Cambridge cooks on the air in the 1960s."
+      "body": "Boston's public station, WGBH, put two Cambridge cooks on the air in the 1960s.",
+      "sketch": "kite"
     },
     {
       "id": "measure",
       "title": "The written recipe",
-      "body": "Level cups, chips in the dough, dumplings by another name."
+      "body": "Level cups, chips in the dough, dumplings by another name.",
+      "sketch": "lamp"
     },
     {
       "id": "sugar",
       "title": "Sugar",
-      "body": "Wafers, figs, fluff, cream pie, beans, and a flood."
+      "body": "Wafers, figs, fluff, cream pie, beans, and a flood.",
+      "sketch": "tree"
     },
     {
       "id": "factories",
       "title": "Kitchens that fed many",
-      "body": "Candy works, a biscuit bakery, a fish market."
+      "body": "Candy works, a biscuit bakery, a fish market.",
+      "sketch": "well"
     },
     {
       "id": "harbor",
       "title": "The harbor",
-      "body": "Oysters, fish by the pound, and molasses off the ships."
+      "body": "Oysters, fish by the pound, and molasses off the ships.",
+      "sketch": "bridge"
     },
     {
       "id": "together",
       "title": "Eating together",
-      "body": "Long tables, market stalls, a small café, food handed on."
+      "body": "Long tables, market stalls, a small café, food handed on.",
+      "sketch": "bell"
     }
   ],
   "things": [

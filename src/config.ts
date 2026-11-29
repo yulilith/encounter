@@ -150,3 +150,36 @@ export const TRACE_WARMTH_RADIUS = 480;
 /* ---------- Small things ---------- */
 export const TOAST_MS = 3800;
 export const TRACE_MAX_CHARS = 140;
+
+/* ---------- The sketch layer: thin dark ink over the field ---------- */
+export const INK = "43, 42, 39";
+export const INK_WIDTH = 2.6; // world units; about 1.3px on screen
+export const INK_ROUGHNESS = 1.5; // how much the line wobbles
+export const INK_BOWING = 1.4; // how much straight lines bend
+export const SPRITE_RES = 1.25; // drawing pixels per world unit
+
+/* Landmarks: one small drawing per crossing, standing just above its card. */
+export const LANDMARK_SCALE = 1;
+export const LANDMARK_OPACITY = 0.62;
+export const LANDMARK_GAP = 26; // between the card's top edge and the drawing's feet
+
+/* Your own trail: blue ink, like everything a person leaves. Sizes in screen pixels. */
+export const TRAIL_WIDTH = 5;
+export const TRAIL_THINNING = 0.5;
+export const TRAIL_SMOOTHING = 0.6;
+export const TRAIL_STREAMLINE = 0.45;
+export const TRAIL_TAPER = 70; // how long the stroke thins toward where you are now
+export const TRAIL_OPACITY = 0.2;
+export const TRAIL_VIEW_MARGIN = 200;
+
+/* The walker: you, at the centre of the screen. Sizes in screen pixels. */
+export const WALKER_SIZE = 1.3;
+export const WALKER_OPACITY = 0.82;
+export const WALKER_INK_WIDTH = 1.25;
+export const WALKER_ROUGHNESS = 0.4; // gentler than the landmarks, because the figure is tiny
+export const WALKER_BOB = 3; // how high each step lifts
+export const WALKER_STRIDE = 90; // world units per step
+export const WALKER_LEAN = 0.14; // radians at full speed
+export const WALKER_MOVING_AT = 0.03; // how fast before it counts as walking
+export const WALKER_ASIDE_RATE = 5; // how quickly it steps aside when you meet something
+export const WALKER_ASIDE_GAP = 20; // how far outside the met card's lower left corner it waits

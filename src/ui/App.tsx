@@ -20,6 +20,7 @@ const World = memo(function World() {
         <StartPage />
         {CARDS.map(c => <CardView key={c.id} card={c} />)}
       </div>
+      <canvas id="sketchTop" aria-hidden="true" />
       <div id="edges" />
       <div id="marks">
         {CARDS.filter(c => c.landmark).map(c => <div className="mark" data-mark={c.id} key={c.id}>{c.landmark}</div>)}

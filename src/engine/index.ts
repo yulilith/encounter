@@ -8,10 +8,10 @@ import { step } from "./step";
 const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
 
 export function startEngine(): () => void {
-  const bg = $<HTMLCanvasElement>("bg"), lines = $<HTMLCanvasElement>("lines");
+  const bg = $<HTMLCanvasElement>("bg"), lines = $<HTMLCanvasElement>("lines"), top = $<HTMLCanvasElement>("sketchTop");
   const els: Els = {
     world: $("world"), page: $("page"), edges: $("edges"), stick: $("stick"), bg, lines,
-    bctx: bg.getContext("2d")!, lctx: lines.getContext("2d")!,
+    bctx: bg.getContext("2d")!, lctx: lines.getContext("2d")!, tctx: top.getContext("2d")!,
     marks: [],
     sBody: $("sBody"), sTail1: $("sTail1"), sTail2: $("sTail2"), sLobe: $("sLobe"), sKnob: $("sKnob"),
   };
@@ -22,10 +22,15 @@ export function startEngine(): () => void {
     if (mark) els.marks.push({ c, el: mark });
   }
 
+  /* Card sizes, so drawings can stand at a card's edge. Text reflows when the fonts arrive. */
+  const measure = () => { for (const c of CARDS) { c.w = c.el.offsetWidth || c.w; c.h = c.el.offsetHeight || c.h; } };
+  document.fonts?.ready.then(measure);
+
   function resize() {
     S.W = innerWidth; S.H = innerHeight; S.Zm = S.W < NARROW_WIDTH ? ZOOM_OUT_NARROW : ZOOM_OUT; S.DPR = Math.min(2, devicePixelRatio || 1);
     bg.width = Math.max(40, Math.round(S.W / BG_DOWNSCALE)); bg.height = Math.max(30, Math.round(S.H / BG_DOWNSCALE));
-    lines.width = Math.round(S.W * S.DPR); lines.height = Math.round(S.H * S.DPR);
+    lines.width = top.width = Math.round(S.W * S.DPR); lines.height = top.height = Math.round(S.H * S.DPR);
+    measure();
     const p = els.page.style;
     p.width = S.W + "px"; p.height = S.H + "px"; p.left = -S.W / 2 + "px"; p.top = -S.H / 2 + "px";
   }
