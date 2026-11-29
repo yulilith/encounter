@@ -2,7 +2,7 @@
 import {
   BLOOM_RATE, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
   ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
-  HEADING_TINTS, HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
+  HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
   MEET_AT, MEET_MIN_FLOW, MEET_PUSH, MEET_RADIUS, MEET_REST, MEET_SETTLE, MEET_SKIP_CLEAR, MEET_TIMEOUT_MS,
   MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_STEP, WHEEL_TAKE,
@@ -11,16 +11,8 @@ import { meet, release } from "./actions";
 import { KEYMAP } from "./input";
 import { mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, reduce, S } from "./state";
+import { tintAt } from "./tint";
 import { ui } from "./ui";
-
-export function headingTint(ux: number, uy: number): number[] {
-  let r = 0, g = 0, b = 0, w = 0;
-  for (const l of HEADING_TINTS) {
-    const a = Math.pow(Math.max(0, ux * l.d[0] + uy * l.d[1]), 1.6);
-    r += l.c[0] * a; g += l.c[1] * a; b += l.c[2] * a; w += a;
-  }
-  return w ? [r / w, g / w, b / w] : [238, 236, 232];
-}
 
 function stepStick(dt: number, ux: number, uy: number) {
   const { knob, drops, ptr } = S;
@@ -138,8 +130,7 @@ export function step(dt: number) {
   const clock = clockMs / 1000;
   S.wake = S.wake.filter(p => clock - p.t < WAKE_LIFE);
   if (mode && k > LIVE_AT && Math.hypot(cam.x - S.lastStamp.x, cam.y - S.lastStamp.y) > WAKE_STEP) {
-    const n = Math.hypot(cam.x, cam.y) || 1;
-    S.wake.push({ x: cam.x, y: cam.y, t: clock, c: headingTint(cam.x / n, cam.y / n) });
+    S.wake.push({ x: cam.x, y: cam.y, t: clock, c: tintAt(cam.x, cam.y) });
     S.lastStamp.x = cam.x; S.lastStamp.y = cam.y;
   }
   for (const c of CARDS) c.bloom += ((c.seen ? 1 : 0) - c.bloom) * Math.min(1, dt * BLOOM_RATE);

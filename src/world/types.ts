@@ -7,15 +7,21 @@ export type Thing = {
   body: string;
   link?: string;
   strands: string[];
+  /** Ids of things this one links to, in the author's order. Used by dig (milestone 5). */
   links?: string[];
+  /** Optional override; otherwise the why line is generated from the strands. */
   why?: string;
-  /** Reference-only: a short name shown at the screen edge so you can steer by it. */
+  /** A short name shown at the screen edge so you can steer by it. */
   landmark?: string;
 };
 
 export type Strand = { id: string; title: string; body: string };
 
-export type StartPage = { title: string; by: string; body: string[] };
+/** The page you start on. `mentions` lists the things it touches directly. */
+export type StartPage = { title: string; by: string; body: string[]; mentions: string[] };
+
+/** What a content adapter hands over: what is there. Where it goes is decided by placement. */
+export type WorldContent = { page: StartPage; strands: Strand[]; things: Thing[] };
 
 export type PlacedThing = Thing & { x: number; y: number; why: string };
 export type PlacedCrossing = Strand & { x: number; y: number };

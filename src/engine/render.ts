@@ -1,13 +1,13 @@
 /* Draws one frame: the page dissolving, the colour field, the lines, the edge marks and the cursor.
    Ported from the reference. */
 import {
-  BLOOM_RADIUS, CROSSING_BLOB_COLOURS, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, LOOSE_BLOBS, MARK_RANGE,
+  BLOOM_RADIUS, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
   PAGE_RADIUS_OUT, PAGE_SCALE_OUT, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { shared } from "../shared/traces";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, HUBS, S, type Card } from "./state";
-import { headingTint } from "./step";
+import { tintAhead } from "./tint";
 import { ui } from "./ui";
 
 export type Els = {
@@ -18,10 +18,17 @@ export type Els = {
   sBody: Element; sTail1: Element; sTail2: Element; sLobe: Element; sKnob: Element;
 };
 
-const BLOBS: number[][] = [
-  ...HUBS.map((h, i) => [h.x, h.y, ...CROSSING_BLOB_COLOURS[i % CROSSING_BLOB_COLOURS.length], CROSSING_BLOB_RADIUS]),
-  ...LOOSE_BLOBS,
-];
+/* The colour field: one blob per crossing, and warm outskirts beyond each gap in the ring. */
+let BLOBS: number[][] | null = null;
+function blobs(): number[][] {
+  return BLOBS ??= [
+    ...HUBS.map(h => [h.x, h.y, ...h.colour, CROSSING_BLOB_RADIUS]),
+    ...HUBS.map((h, i) => {
+      const n = HUBS[(i + 1) % HUBS.length];
+      return [(h.x + n.x) / 2 * OUTSKIRT_REACH, (h.y + n.y) / 2 * OUTSKIRT_REACH, ...OUTSKIRT_COLOURS[i % OUTSKIRT_COLOURS.length], OUTSKIRT_RADIUS];
+    }),
+  ];
+}
 
 /* Strands, other walkers' paths, and your own, drawn crisp over the colour field */
 function drawLines(els: Els, z: number) {
@@ -86,11 +93,11 @@ export function render(els: Els) {
       gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
       bctx.fillStyle = gr; bctx.fillRect(0, 0, bw, bh);
     };
-    for (const [x, y, r, g, b, rad] of BLOBS) {
+    for (const [x, y, r, g, b, rad] of blobs()) {
       soft((W / 2 + wrapX(x - cam.x * FIELD_PARALLAX) * Zm) * q, (H / 2 + wrapY(y - cam.y * FIELD_PARALLAX) * Zm) * q, rad * Zm * q * 1.25, `${r},${g},${b}`, 0.92 * glow);
     }
     if (headK > 0.02) {
-      const [r, g, b] = headingTint(head.x, head.y), m = Math.min(W, H) * 0.5;
+      const [r, g, b] = tintAhead(head.x, head.y), m = Math.min(W, H) * 0.5;
       soft((W / 2 + head.x * m) * q, (H / 2 + head.y * m) * q, m * q * 1.15, `${r | 0},${g | 0},${b | 0}`, 0.8 * headK * glow);
     }
     const clock = performance.now() / 1000;

@@ -7,14 +7,25 @@ export const WORLD_H = 7600;
 /** SPEC section 11, still open: wrap around (true, as in the reference) or soft edges (false). */
 export const WORLD_WRAPS = true;
 
-/* ---------- Placement (milestone 2 replaces the lane clamp and the hand-placed crossings) ---------- */
-export const JITTER_ANGLE = 2.39996; // golden angle, so the jitter is the same for everyone
+/* ---------- Placement (SPEC section 4). The page sits at 0, 0. ---------- */
+/** Changing the seed moves everything, for everyone. */
+export const WORLD_SEED = "encounter";
+/* Crossings sit on a loose ring around the page, in the order the strands are written. */
+export const RING_RADIUS_X = 2700;
+export const RING_RADIUS_Y = 2200;
+export const RING_START = -Math.PI / 2; // where the first strand sits (straight up)
+export const RING_ANGLE_JITTER = 0.12; // radians either way
+export const RING_RADIUS_JITTER = 0.08; // fraction either way
 export const JITTER_BETWEEN = 120; // a thing on two or more strands
 export const JITTER_ALONE = 620; // a thing on one strand
-export const RELAX_PASSES = 220;
+export const CENTRE_PULL = 0.18; // how far things the page mentions are drawn toward it (0 to 1)
+/** Card centres stay at least this far from the page's centre, so nothing lands on the page. */
+export const PAGE_CLEAR_X = 1150;
+export const PAGE_CLEAR_Y = 800;
+export const RELAX_PASSES = 400;
+export const RELAX_STEP = 0.6; // how much of an overlap is cleared per pass (0 to 1); lower is gentler
 export const RELAX_W = 760;
 export const RELAX_H = 560;
-export const LANE_CLAMP = { x0: 1000, x1: 4500, y0: -3500, y1: 3500 };
 
 /* ---------- Enter and leave ---------- */
 export const ZOOM_OUT = 0.5;
@@ -121,17 +132,18 @@ export const CROSSING_BLOB_RADIUS = 1150;
 export const CROSSING_BLOB_COLOURS: [number, number, number][] = [
   [118, 232, 70], [104, 224, 176], [198, 242, 120], [143, 188, 255], [200, 166, 255], [122, 210, 232], [170, 236, 110],
 ];
-/** Colour with no strand under it: x, y, r, g, b, radius. */
-export const LOOSE_BLOBS: [number, number, number, number, number, number][] = [
-  [-1500, -200, 255, 170, 90, 1150], [-2600, 320, 255, 160, 195, 1250], [-3800, -300, 255, 214, 100, 1250],
-  [-2400, -2600, 255, 196, 150, 1250], [-2600, 2500, 255, 186, 120, 1250],
+/* Warm colour with no strand under it, out past the ring between each pair of neighbouring crossings.
+   These are the reference's warm blobs, spread round the outskirts now that there is no "left side". */
+export const OUTSKIRT_REACH = 1.6; // how far out, as a multiple of the midpoint between two crossings
+export const OUTSKIRT_RADIUS = 1250;
+export const OUTSKIRT_COLOURS: [number, number, number][] = [
+  [255, 170, 90], [255, 160, 195], [255, 214, 100], [255, 196, 150], [255, 186, 120],
 ];
-/** Tint of the glow ahead of you and of your wake, by heading. A leftover of the reference's
-    left/right lanes, kept untouched for milestone 1; to settle when lanes go in milestone 2. */
-export const HEADING_TINTS: { d: [number, number]; c: [number, number, number] }[] = [
-  { d: [-1, 0], c: [255, 176, 110] },
-  { d: [1, 0], c: [122, 232, 80] },
-];
+/* The glow ahead of you takes the colours of the crossings that lie that way; your wake takes
+   the colours of the crossings you are near. Same for everyone: it reads only where you are. */
+export const TINT_AHEAD_POW = 3; // higher = only crossings straight ahead count
+export const TINT_AHEAD_RANGE = 2500;
+export const TINT_NEAR_RANGE = 1200;
 export const BLOOM_RADIUS = 620;
 export const TRACE_WARMTH_RADIUS = 480;
 

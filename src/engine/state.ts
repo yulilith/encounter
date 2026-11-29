@@ -1,8 +1,9 @@
 /* Everything the walk loop reads and writes each frame. Kept out of React on purpose:
    React builds the structure once, and the engine moves it. */
-import { DROPS } from "../config";
+import { CROSSING_BLOB_COLOURS, DROPS } from "../config";
 import { tracesFor } from "../shared/traces";
-import { WORLD } from "../world";
+import { setWorld, WORLD } from "../world";
+import type { WorldContent } from "../world/types";
 
 export type Card = {
   id: string;
@@ -18,6 +19,8 @@ export type Card = {
   members: Card[];
   x: number;
   y: number;
+  /** For a crossing: the colour of its part of the field. */
+  colour: [number, number, number];
   el: HTMLElement;
   r: number; lastR: number; vis: boolean; skip: boolean; seen: boolean;
   sx: number; sy: number; bloom: number; trip: boolean; traced: number; leftTrace: boolean;
@@ -28,19 +31,27 @@ const live = () => ({
   r: 0, lastR: -1, vis: false, skip: false, seen: false, sx: 1e9, sy: 1e9, bloom: 0, trip: false, traced: 0, leftTrace: false,
 });
 
-const things: Card[] = WORLD.things.map(t => ({ ...t, kind: "note", members: [], ...live(), traced: tracesFor(t.id).length }));
-const crossings: Card[] = WORLD.crossings.map(s => {
-  const members = things.filter(t => t.strands.includes(s.id));
-  return {
-    id: "h-" + s.id, kind: "hub", title: s.title, body: s.body, strands: [s.id], members,
-    why: members.length + " things share this strand", x: s.x, y: s.y, ...live(),
-  };
-});
+export let CARDS: Card[] = [];
+export let HUBS: Card[] = [];
+export let byId: Record<string, Card> = {};
+export let hubOf: Record<string, Card> = {};
 
-export const CARDS: Card[] = [...things, ...crossings];
-export const HUBS = crossings;
-export const byId: Record<string, Card> = Object.fromEntries(CARDS.map(c => [c.id, c]));
-export const hubOf: Record<string, Card> = Object.fromEntries(crossings.map(h => [h.strands[0], h]));
+/** Called once, with the loaded content, before anything is drawn. */
+export function initWorld(content: WorldContent) {
+  setWorld(content);
+  const none: [number, number, number] = [238, 236, 232];
+  const things: Card[] = WORLD.things.map(t => ({ ...t, kind: "note", members: [], colour: none, ...live(), traced: tracesFor(t.id).length }));
+  const crossings: Card[] = WORLD.crossings.map((s, i) => ({
+    id: "h-" + s.id, kind: "hub", title: s.title, body: s.body, strands: [s.id],
+    members: things.filter(t => t.strands.includes(s.id)),
+    why: "things on this strand gather here", x: s.x, y: s.y,
+    colour: CROSSING_BLOB_COLOURS[i % CROSSING_BLOB_COLOURS.length], ...live(),
+  }));
+  CARDS = [...things, ...crossings];
+  HUBS = crossings;
+  byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
+  hubOf = Object.fromEntries(crossings.map(h => [h.strands[0], h]));
+}
 
 export type Hold = { x: number; y: number; speed: number; at: number };
 
