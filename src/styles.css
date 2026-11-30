@@ -20,12 +20,12 @@
   --ink: #23358f;
   --page: #fbfaf7;
   --rule: #dcd9d1;
-  /* Typefaces (chosen 30 November): Krikikrak for titles and larger text, Aujournuit Regular for small text.
+  /* Typefaces (chosen 30 November): Krikikrak Tape Light for titles and larger text, Aujournuit Regular for small text.
      The earlier three stay as fallbacks. --start is the stand-in start page, which is not part of Encounter's own voice. */
   --sans: "Aujournuit", "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
   --read: "Aujournuit", "Newsreader", Georgia, serif;
-  --hand: "Krikikrak", "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
-  --title: "Krikikrak", "Newsreader", Georgia, serif;
+  --hand: "Krikikrak Tape", "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
+  --title: "Krikikrak Tape", "Newsreader", Georgia, serif;
   --start: "Newsreader", Georgia, serif;
   /* Krikikrak text is dark grey, not the blue ink: white does not show on the pale ground. */
   --hand-ink: #3a3936;
@@ -74,8 +74,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #edges { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 70% 74% at var(--ex, 50%) var(--ey, 50%), rgba(238, 236, 232, 0) 52%, rgba(238, 236, 232, .82) 100%); }
 .mark { position: absolute; left: 0; top: 0; font: 400 13px var(--sans); color: var(--soft); pointer-events: none; opacity: 0; white-space: nowrap; transition: opacity .6s ease; }
 .mark::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .55; margin-right: 7px; vertical-align: 1px; }
-#whisper { position: absolute; left: 0; right: 0; top: calc(50% + 19vh); text-align: center; font-size: 18px; font-weight: 300; pointer-events: none; opacity: 0; transition: opacity .9s ease; padding-inline: 20px; }
-#whisper small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--soft); }
+#whisper { position: absolute; left: 0; right: 0; top: calc(50% + 19vh); text-align: center; font: 300 24px/1.1 var(--hand); color: var(--hand-ink); pointer-events: none; opacity: 0; transition: opacity .9s ease; padding-inline: 20px; }
+#whisper small { display: block; margin-top: 6px; font: 400 13.5px var(--sans); color: var(--soft); }
 #trace input { width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; padding: 12px 20px; font: 300 16px var(--sans); color: var(--text); background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 8px 30px rgba(0, 0, 0, .05); outline: none; }
 #trace input:focus { box-shadow: inset 0 0 0 1.5px var(--ink), 0 8px 30px rgba(0, 0, 0, .06); }
 #space.out #trace, #space.out #trace * { cursor: text; }
@@ -109,6 +109,12 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 .look { font-family: var(--hand); font-size: 57px; line-height: 1.1; color: var(--hand-ink); opacity: .7; text-align: center; padding: 0 60px; }
 /* The four directions, one at each edge */
 .dir { position: absolute; z-index: 4; display: grid; gap: 2px; max-width: min(240px, 30vw); font-family: var(--hand); color: var(--hand-ink); }
+/* Labels and messages arrive softly, one after another, and do not pop. */
+@keyframes arrive { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+.dir, #trouble, #key { animation: arrive .9s cubic-bezier(.2, .7, .2, 1) both; }
+.dir.up { animation-delay: .05s; } .dir.right { animation-delay: .15s; } .dir.down { animation-delay: .25s; } .dir.left { animation-delay: .35s; }
+.card.pagecard.looking .look { animation: arrive 1.2s ease both; }
+@media (prefers-reduced-motion: reduce) { .dir, #trouble, #key, .card.pagecard.looking .look { animation: none; } }
 .dir.left { left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%; justify-items: start; text-align: left; }
 .dir.right { right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; justify-items: end; text-align: right; }
 .dir.up { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; justify-items: center; text-align: center; }

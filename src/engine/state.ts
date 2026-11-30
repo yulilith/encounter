@@ -2,12 +2,13 @@
    React builds the structure once, and the engine moves it. */
 import {
   ARTICLE_SPACING, ARTICLE_STEPS, CORNER_STEPS, PATH_EXTEND_WITHIN, CROSSING_BLOB_COLOURS, DIRECTION_COLOURS, DIRECTION_MUTE, DIRECTION_GLOW_REACH, DROPS, PAGE_SCALE_OUT,
-  DEPTH_GLOW_STEPS, DEPTH_LAYERS, DEPTH_NEAREST, DEPTH_SPREAD,
+  DEPTH_GLOW_STEPS, FLAT_RING_SPACING, DEPTH_LAYERS, DEPTH_NEAREST, DEPTH_SPREAD,
 } from "../config";
 import { host } from "../host";
 import { DIRS, PLACES, dirsOf, isCorner, type Dir, type Place } from "../directions/types";
 import { seeded } from "../world/random";
 import { scatter, type Spot } from "./scatter";
+import { clearOfKept, KEPT } from "./kept";
 import { setWorld, WORLD } from "../world";
 import type { WorldContent } from "../world/types";
 
@@ -23,7 +24,11 @@ export type Card = {
   /** For a crossing: which drawing marks it. */
   sketch?: string;
   /** For an article: which direction (or corner between two) it lies in, and how many steps out. */
-  dir?: Place; step?: number;
+  dir?: Place | "kept"; step?: number;
+  /** For a page kept from earlier in the session: how high its hill stands, so the ground keeps its shape. */
+  hill?: number;
+  /** For an article: when it arrived, so it can settle in and not pop. */
+  born?: number;
   /** For an empty place: a few words on why nothing is there. */
   note?: string;
   /** For an article's place: nothing is there (yet). While waiting, it shows that something is being looked for. */
@@ -87,11 +92,15 @@ function spotsFor(i: number): Spot[] {
 function placeAt(place: Place, i: number): Card {
   const [cellX, cellY] = cell();
   /* Its spot among the pages of its layer (or, in the flat field, of its ring). */
-  const spot = spotsFor(i)[PLACES.indexOf(place)], out = DEPTH_LAYERS ? 1 : i + 1;
+  const spot = spotsFor(i)[PLACES.indexOf(place)];
+  /* In the flat field each next page of a path lies a step further out the same way. */
+  let ux = 0, uy = 0;
+  if (!DEPTH_LAYERS) for (const d of dirsOf(place)) { ux += UNIT[d][0] * i * FLAT_RING_SPACING; uy += UNIT[d][1] * i * FLAT_RING_SPACING; }
+  const [x, y] = clearOfKept((spot.x + ux) * cellX, (spot.y + uy) * cellY);
   return {
     id: `${place}-${i}`, kind: "note", title: "", body: "", why: "", strands: [], members: [],
     /* In layers, every step of a path lies one step out sideways, and its number is how deep it is. */
-    x: spot.x * out * cellX, y: spot.y * out * cellY, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
+    x, y, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
   };
 }
 
@@ -107,6 +116,11 @@ export const pathEndReach = () => Math.min(...cell()) * PATH_EXTEND_WITHIN;
 export function initDirections() {
   const places: Card[] = [];
   for (const place of PLACES) for (let i = 0; i < (isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS); i++) places.push(placeAt(place, i));
+  /* Pages kept from earlier in the session lie where they lay. They belong to no direction of the page you are on now. */
+  KEPT.forEach((p, n) => places.push({
+    id: "kept-" + n, kind: "note", title: p.title, body: "", why: p.why, src: p.src, link: p.url, strands: [], members: [],
+    x: p.x, y: p.y, colour: NONE, ...live(), dir: "kept", hill: p.hill, empty: false, waiting: false,
+  }));
   CARDS = places; HUBS = [];
   byId = Object.fromEntries(CARDS.map(c => [c.id, c])); hubOf = {};
   GLOWS = DIRS.map(dir => {
@@ -136,7 +150,7 @@ export function initWorld(content: WorldContent) {
 export type Hold = { x: number; y: number; speed: number; at: number };
 
 export const S = {
-  W: 1, H: 1, Zm: 0.5, DPR: 1,
+  W: 1, H: 1, Zm: 0.5, ZmBase: 0.5, view: 1, viewTo: 1, DPR: 1,
   mode: false, k: 0, stickK: 0, moved: false, enteredByPress: false, pressAt: 0, lateral: 0, lateralAt: 0, enteredAt: 0,
   /** Which layer you are on (whole numbers at rest), which way you last scrolled, when, and how much of the other layers shows. */
   depth: 0, depthDir: 1, depthAt: -1e9, depthShow: 0,
@@ -150,6 +164,9 @@ export const S = {
   headK: 0, jt: 0, stickT: 0,
   /** The page in the field you clicked: it is growing to fill the screen, and then the tab goes there. */
   into: null as Card | null, gone: false,
+  /* The world you come back to (see kept.ts): how far it has been carried, the hill and caption of the page you are on,
+     and where the pages you actually entered lie, in order. The last one is the page you are on. */
+  ground: { x: 0, y: 0 }, homeHill: null as number | null, homeWhy: "where you started", trail: [[0, 0]] as [number, number][],
   met: null as Card | null, metAt: 0, metDir: { x: 0, y: 0 }, relaxed: false,
   wake: [] as { x: number; y: number; t: number; c: number[] }[], lastStamp: { x: 0, y: 0 },
   touching: false, dragging: false, touchX: 0, touchY: 0, downX: 0, downY: 0,

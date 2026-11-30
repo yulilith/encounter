@@ -50,7 +50,7 @@ export function App({ onReady }: { onReady?: () => void }) {
       <World />
       <div id="whisper" style={{ opacity: whisper ? 1 : 0 }}>
         where would you like to go?
-        <small>{coarse ? "drag to move" : STEER_BY_CURSOR ? (DEPTH_LAYERS && host.extension ? "move the cursor to lean any way. scroll with two fingers to go deeper, or back" : "move the cursor any way you want to walk. the further from the middle, the faster") : "move with two fingers, drag, or use the arrow keys"}</small>
+        <small>{coarse ? "drag to move" : STEER_BY_CURSOR ? (DEPTH_LAYERS && host.extension ? "move the cursor to lean any way. scroll with two fingers to go deeper, or back" : "move the cursor any way you want to walk. scroll or pinch to see more of the field") : "move with two fingers, drag, or use the arrow keys"}</small>
       </div>
       <Directions />
       <form

@@ -17,12 +17,12 @@ for (const m of css.matchAll(/\/\* ([\w-]+) \*\/\s*@font-face\s*{([^}]+)}/g)) {
   if (!files.has(url)) files.set(url, `${family.replace(/\s+/g, "")}-${get("font-style")}-${m[1]}-${files.size}.woff2`);
   list.push({ family, style: get("font-style"), weight: get("font-weight"), range: get("unicode-range"), file: files.get(url) });
 }
-/* Krikikrak (titles and larger text) and Aujournuit (small text) are not on Google Fonts. Their files are kept in
+/* Krikikrak Tape (titles and larger text) and Aujournuit (small text) are not on Google Fonts. Their files are kept in
    extension/fonts/ with their licences, and are only listed here so the list survives a re-run. */
 const ALL = "U+0000-FFFF";
 list.push(
-  { family: "Krikikrak", style: "normal", weight: "300", range: ALL, file: "Krikikrak-Light.woff2" },
-  { family: "Krikikrak", style: "normal", weight: "400", range: ALL, file: "Krikikrak-Regular.woff2" },
+  /* Tape Light is the one weight used: it answers for both 300 and 400, so all larger text is light. */
+  { family: "Krikikrak Tape", style: "normal", weight: "300 400", range: ALL, file: "KrikikrakTape-Light.woff2" },
   { family: "Aujournuit", style: "normal", weight: "400", range: ALL, file: "Aujournuit-Regular.woff2" },
 );
 await mkdir("extension/fonts", { recursive: true });

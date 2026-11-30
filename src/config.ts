@@ -74,7 +74,7 @@ export const PAGE_TEXT_MAX_CHARS = 20000; // extension: how much of the page's t
 export const PAGE_PARA_MIN_CHARS = 40; // extension: shorter blocks are taken for menus and captions, not the article
 /* ---------- Layers in depth (extension). Each step along a path is a layer behind the one before, and two fingers move between them.
    What a layer means beyond "the next pages found this way" is still open (SPEC section 4). ---------- */
-export const DEPTH_LAYERS = true; // false brings back the flat field, where each step along a path lies further out sideways
+export const DEPTH_LAYERS = false; // switched off for now, to try the field without it (30 November). true: two fingers move you in depth, layer by layer; // false brings back the flat field, where each step along a path lies further out sideways
 export const DEPTH_SCROLL_PER_LAYER = 620; // two-finger travel, in pixels, that carries you one layer
 export const DEPTH_IDLE_MS = 140; // with no scrolling for this long, you settle on a layer
 export const DEPTH_COMMIT = 0.15; // share of the way to the next layer you must go before you settle there and not back
@@ -114,6 +114,8 @@ export const STEER_DEAD = 0.14; // within this share of the way to the screen's 
 export const STEER_FULL = 0.92; // at this share of the way to the edge, you are at full speed
 export const STEER_MAX_SPEED = 1500; // world units a second at full speed
 export const STEER_CURVE = 1.6; // above 1, speed builds slowly near the middle and quickly near the edge
+export const MEET_HOLDS = false; // true: a page you meet pulls you to its middle and holds you until you push on. false: you glide past, and it is only marked as met
+export const MEET_LEAVE = 1.25; // when not held, a page stops being "met" once you are this many meet-radii from its middle
 export const STEER_MET_SPEED = 0.45; // share of full speed the cursor must ask for before you walk on from something you met
 export const WHEEL_LINE = 18;
 export const WHEEL_TAKE = 15;
@@ -187,15 +189,15 @@ export const KNOB_DAMP = 15;
 /* Radii of the cursor's parts at rest and with the knob pulled all the way out. Pulled out, the knob's lobe is the head,
    and each part trailing behind it must stay narrower than the one in front. */
 export const CURSOR_LOBE_R: [number, number] = [27, 23]; // the head (was 33, 28)
-export const CURSOR_KNOB_R: [number, number] = [23, 20]; // the grey middle of the head (was 28, 24)
+export const CURSOR_KNOB_R: [number, number] = [19, 17]; // the grey middle of the head (was 28, 24)
 export const CURSOR_BODY_R: [number, number] = [24, 15];
 export const CURSOR_TAIL1_R: [number, number] = [17, 12];
 export const CURSOR_TAIL2_R: [number, number] = [12, 10]; // the tail's end stays round, not a point (was 6)
 export const CURSOR_OPACITY = 0.75; // one opacity for the whole cursor, head and tail, so it reads as one connected shape (was 0.92)
 export const DROPS = [
-  { k: 260, d: 22, leash: 26 },
-  { k: 130, d: 15, leash: 20 }, // short leashes keep the tail one tapering shape, not a string of beads (were 34)
-  { k: 80, d: 11, leash: 14 },
+  { k: 1400, d: 75, leash: 26 }, // the head: stiff, so it stays on the real pointer (was 260, 22, which trailed behind it)
+  { k: 260, d: 24, leash: 20 }, // short leashes keep the tail one tapering shape, not a string of beads (were 34)
+  { k: 150, d: 17, leash: 14 },
 ];
 
 /* ---------- The colour field ---------- */
@@ -250,6 +252,35 @@ export const SHOW_WEAR = false; // the marks earlier walks wear into the ground 
 export const GRAIN_OPACITY = 0.4; // strength of the grain over the colour field; 0 is none
 export const GRAIN_TILE = 256; // the grain repeats every this many screen pixels
 export const GRAIN_CONTRAST = 0.5; // 1 is specks of pure black and white, lower is softer and reads as finer
+/* Topography lines over the colour field. Set back on 30 November to the first, plainer version, which Lilith preferred:
+   smooth even lines over gentle made-up ground. The page-shaped version is still here: raise CONTOUR_STEP_RISE,
+   CONTOUR_HILL_SPREAD, CONTOUR_ROUGH and CONTOUR_PATCHY and lower CONTOUR_TERRAIN_HEIGHT to bring it back. */
+export const SHOW_CONTOURS = true;
+export const CONTOUR_OPACITY = 0.11; // how faint the lines are
+export const CONTOUR_WIDTH = 1;
+export const CONTOUR_INTERVAL = 0.13; // height between one line and the next; smaller is more lines
+export const CONTOUR_PAGE_HEIGHT = 0.75; // how high the first page of a path stands
+export const CONTOUR_STEP_RISE = 0; // how much higher each next page along a path stands: further out is further up
+export const CONTOUR_HOME_HEIGHT = 0.75; // the page you stepped off is low ground
+export const CONTOUR_HILL_SPREAD = 0.48; // how wide a page's hill is, as a share of the page's own width and height
+export const CONTOUR_TERRAIN_HEIGHT = 0.5; // the made-up ground between pages: kept low, so the pages shape the lines
+export const CONTOUR_TERRAIN_SCALE = 2600; // how wide that ground's rises and dips are, in world pixels
+export const CONTOUR_ROUGH = 0; // small wobble, so lines are not perfectly smooth
+export const CONTOUR_PATCHY = 0; // how much a line fades in its faint stretches: 0 is the same strength all along
+export const CONTOUR_CELL_PX = 15; // the lines are worked out on a grid this fine, in screen pixels
+/* Zooming out to see more of the field */
+export const VIEW_WIDEST = 0.42; // how far you can zoom out: the field is drawn at this share of its usual size
+export const VIEW_WHEEL_RATE = 0.0022; // how fast two fingers or a pinch zoom
+export const VIEW_EASE = 9; // how quickly the view settles
+export const FLAT_RING_SPACING = 1.15; // in the flat field, how much further out each next page of a path lies, in steps
+/* How things arrive */
+export const PAGE_ARRIVE_MS = 900; // a found page takes this long to fade up and settle
+export const PAGE_ARRIVE_SCALE = 0.94; // and starts this much smaller
+/* Footsteps between the pages you actually entered, in order */
+export const FOOT_OPACITY = 0.13;
+export const FOOT_LENGTH = 26; // of one footprint, in world pixels
+export const FOOT_STRIDE = 78; // from one footprint to the next
+export const FOOT_APART = 13; // how far left and right feet fall from the line between the two pages
 export const SHOW_WALKER = false; // the small figure at the middle of the screen
 export const TRAIL_WIDTH = 5;
 export const TRAIL_THINNING = 0.5;

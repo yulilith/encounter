@@ -16,7 +16,9 @@ chrome.action.onClicked.addListener(async (tab: { id?: number; windowId: number 
     /* A picture of the page as it looks now, used where the page itself can't be moved. */
     const shot = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
     if (!there) await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
-    await tell(tab.id, { type: "enter", shot });
+    /* The world kept when you last clicked into a page in this tab, if any. The page itself decides whether it belongs to it. */
+    const key = "world:" + tab.id, world = (await chrome.storage.session.get(key))[key] ?? null;
+    await tell(tab.id, { type: "enter", shot, world });
   } catch (err) {
     /* Chrome's own pages (new tab, settings, the web store) never allow extensions. */
     console.warn("[encounter] can't run on this page:", err);
@@ -38,7 +40,7 @@ const allowFraming = (tabId: number) => chrome.declarativeNetRequest.updateSessi
   }],
 });
 const forbidFraming = (tabId: number) => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] }).catch(() => {});
-chrome.tabs.onRemoved.addListener((tabId: number) => void forbidFraming(tabId));
+chrome.tabs.onRemoved.addListener((tabId: number) => { void forbidFraming(tabId); void chrome.storage.session.remove("world:" + tabId); });
 chrome.tabs.onUpdated.addListener((tabId: number, change: { status?: string }) => { if (change.status === "loading") void forbidFraming(tabId); });
 
 /* Chrome puts an idle worker to sleep after about half a minute, and a search can take longer.
@@ -65,6 +67,8 @@ async function answer(msg: Ask): Promise<Answer<unknown>> {
 }
 
 chrome.runtime.onMessage.addListener((msg: Ask | { type: "rest" }, sender: { tab?: { id?: number } }, reply: (a: Answer<unknown>) => void) => {
+  /* Kept in the browser's session storage only: it is gone when the browser closes, and it is never sent anywhere. */
+  if ((msg as { type?: string })?.type === "keep") { if (sender.tab?.id) void chrome.storage.session.set({ ["world:" + sender.tab.id]: (msg as unknown as { world: unknown }).world }).then(() => reply({ ok: true } as never)); return true; }
   if (msg?.type === "rest") { if (sender.tab?.id) void forbidFraming(sender.tab.id); return; }
   if (msg?.type !== "directions" && msg?.type !== "articles" && msg?.type !== "settings") return;
   void answer(msg as Ask).then(reply);

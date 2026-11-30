@@ -45,7 +45,7 @@ export function startEngine(): () => void {
   document.fonts?.ready.then(measure);
 
   function resize() {
-    S.W = innerWidth; S.H = innerHeight; S.Zm = S.W < NARROW_WIDTH ? ZOOM_OUT_NARROW : ZOOM_OUT; S.DPR = Math.min(2, devicePixelRatio || 1);
+    S.W = innerWidth; S.H = innerHeight; S.ZmBase = S.W < NARROW_WIDTH ? ZOOM_OUT_NARROW : ZOOM_OUT; S.Zm = S.ZmBase * S.view; S.DPR = Math.min(2, devicePixelRatio || 1);
     bg.width = Math.max(40, Math.round(S.W / BG_DOWNSCALE)); bg.height = Math.max(30, Math.round(S.H / BG_DOWNSCALE));
     lines.width = top.width = Math.round(S.W * S.DPR); lines.height = top.height = Math.round(S.H * S.DPR);
     drawGrain(els.grain);

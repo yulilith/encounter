@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { ARTICLE_STEPS, CORNER_STEPS, DIRECTION_LABEL_MAX_CHARS, PATH_EXTEND_STEPS } from "../config";
 import { CARDS, lengthenPath, measureCards, type Card } from "../engine/state";
 import { host, type PageInfo } from "../host";
+import { KEPT } from "../engine/kept";
 import {
   OPPOSITE, PLACES, dirsOf, isCorner,
   type Answer, type Article, type Ask, type Dir, type Direction, type Directions, type Found, type PageBrief, type Place,
@@ -64,7 +65,7 @@ function fill(place: Place) {
     if (a && !c.empty && c.link === a.url) return;
     /* A corner with nothing in it says so, once, where its first page would have been. */
     if (!a) { clear(c, false, !found.length && i === 0 && isCorner(place) ? `nothing found ${nameOf(place)}` : ""); return; }
-    c.empty = false; c.waiting = false; c.note = ""; c.seen = false; c.loaded = false;
+    c.empty = false; c.waiting = false; c.note = ""; c.seen = false; c.loaded = false; c.born = performance.now();
     c.title = a.title; c.src = a.source; c.body = a.summary; c.link = a.url;
     /* Under each page: one sentence on what it is about. Only if the search gave none does it say where it lies instead. */
     c.why = a.summary.trim() || HOW_FAR[Math.min(i, HOW_FAR.length - 1)] + nameOf(place);
@@ -91,7 +92,7 @@ async function search(place: Place, mine: number, further = false) {
     type: "articles", page, subject: walk.subject, count,
     direction, opposite: walk.dirs[OPPOSITE[first]],
     ...(also ? { also, alsoOpposite: walk.dirs[OPPOSITE[second]] } : {}),
-    ...(have.length ? { already: have.map(a => ({ url: a.url, title: a.title })) } : {}),
+    ...(have.length || KEPT.length ? { already: [...have, ...KEPT].map(a => ({ url: a.url, title: a.title })) } : {}),
   });
   /* Stale if you have stepped off another page, or this place has been looked for afresh, since asking. */
   if (mine !== run || !walk.dirs || paths[place] !== have || dirsOf(place).some((d, i) => walk.dirs![d] !== mineDirs[i])) return;
@@ -125,7 +126,8 @@ async function search(place: Place, mine: number, further = false) {
 /** Called by the walk loop while you are close to a page on a path. If it is the last page there, more is looked for beyond it. */
 export function nearing(c: Card) {
   const place = c.dir;
-  if (!place || onward[place] !== "idle" || walk.state[place] !== "ready") return;
+  /* A page kept from earlier in the session is on no path of this page's. */
+  if (!place || place === "kept" || onward[place] !== "idle" || walk.state[place] !== "ready") return;
   if (c.step !== paths[place].length - 1) return;
   void search(place, run, true);
 }

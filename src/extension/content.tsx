@@ -8,6 +8,7 @@ import { initDirections, S } from "../engine/state";
 import { host } from "../host";
 import { App } from "../ui/App";
 import css from "../styles.css?inline";
+import { findIn, restore, type KeptPage, type KeptWorld } from "../engine/kept";
 import fonts from "./fonts.json";
 import { PAGE_LIVE } from "../config";
 import { startLivePage } from "./livePage";
@@ -40,8 +41,11 @@ function mount(): Promise<void> {
     document.documentElement.append(el);
     host.onRest = () => { void chrome.runtime.sendMessage({ type: "rest" }).catch(() => {}); el?.classList.add("rest"); host.live?.stop(); host.live = null; el?.classList.remove("live"); };
 
-    /* Nothing curated here: only places along four directions, which fill with real articles. */
+    /* Nothing curated here: only places along four directions, which fill with real articles,
+       and around them the pages already found earlier in this session, if this page belongs to that world. */
+    if (back) restore(back.world, back.at);
     initDirections();
+    host.keep = world => world ? chrome.runtime.sendMessage({ type: "keep", world }).catch(() => undefined) : Promise.resolve();
     host.frameUrl = url => chrome.runtime.getURL("frame.html") + "#" + encodeURIComponent(url);
     host.ask = msg => chrome.runtime.sendMessage(msg).catch(() => undefined);
     void loadFonts();
@@ -49,9 +53,13 @@ function mount(): Promise<void> {
   })();
 }
 
-async function stepOff(shot: string) {
+/* Set once, the first time you step off this page: the kept world this page belongs to, and which of its pages this is. */
+let back: { world: KeptWorld; at: KeptPage } | null = null;
+
+async function stepOff(shot: string, world?: KeptWorld | null) {
   /* Read the page before anything is drawn over it. */
   host.page = readPage(); host.shot = shot;
+  if (!mounting && world) { const at = findIn(world, [host.page.url, location.href]); if (at) back = { world, at }; }
   console.info("[encounter] read from this page:", host.page);
   await mount();
   const img = host.root.getElementById("pageShot") as HTMLImageElement | null;
@@ -66,11 +74,11 @@ async function stepOff(shot: string) {
   void startWalk(host.page);
 }
 
-chrome.runtime.onMessage.addListener((msg: { type: string; shot?: string }, _sender: unknown, reply: (r: unknown) => void) => {
+chrome.runtime.onMessage.addListener((msg: { type: string; shot?: string; world?: KeptWorld | null }, _sender: unknown, reply: (r: unknown) => void) => {
   if (msg.type === "ping") reply({ open: S.mode });
   else if (msg.type === "leave") { exit(); reply({ ok: true }); }
   else if (msg.type === "enter") {
-    stepOff(msg.shot ?? "").then(() => reply({ ok: true }), err => { console.error("[encounter]", err); reply({ ok: false }); });
+    stepOff(msg.shot ?? "", msg.world).then(() => reply({ ok: true }), err => { console.error("[encounter]", err); reply({ ok: false }); });
     return true; // the reply comes later
   }
 });

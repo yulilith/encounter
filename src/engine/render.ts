@@ -2,12 +2,13 @@
    Ported from the reference. */
 import {
   BLOOM_RADIUS, CURSOR_BODY_R, CURSOR_KNOB_R, CURSOR_LOBE_R, CURSOR_TAIL1_R, CURSOR_TAIL2_R, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
-  PAGE_HALO, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
+  PAGE_HALO, FOOT_APART, FOOT_LENGTH, FOOT_OPACITY, FOOT_STRIDE, INK, SHOW_CONTOURS, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, GLOWS, HUBS, depthScale, layered, S, type Card } from "./state";
 import { drawLandmarks, drawOthers, drawPlants, drawTrail, drawWalker } from "../sketch";
 import { drawWear } from "../sketch/wear";
+import { drawContours } from "../sketch/contours";
 import { tintAhead } from "./tint";
 import { host } from "../host";
 import { ui } from "./ui";
@@ -47,6 +48,26 @@ function drawLines(els: Els, z: number) {
   const a = smooth(0.3, 1, k);
   lctx.lineCap = lctx.lineJoin = "round";
   /* Where people have walked, as wear on the ground */
+  /* Footsteps from each page you entered to the next one you entered. Drawn first, so nothing of them is left under a page. */
+  if (S.trail.length > 1) {
+    lctx.fillStyle = `rgba(${INK}, ${FOOT_OPACITY * a})`;
+    let foot = 0;
+    for (let n = 1; n < S.trail.length; n++) {
+      const [ax, ay] = S.trail[n - 1], [bx, by] = S.trail[n], len = Math.hypot(bx - ax, by - ay);
+      if (len < 1) continue;
+      const ux = (bx - ax) / len, uy = (by - ay) / len, turn = Math.atan2(uy, ux);
+      for (let d = FOOT_STRIDE / 2; d < len; d += FOOT_STRIDE, foot++) {
+        const side = foot % 2 ? 1 : -1, wx = ax + ux * d - uy * FOOT_APART * side, wy = ay + uy * d + ux * FOOT_APART * side, sx = X(wx), sy = Y(wy);
+        if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
+        /* A sole and, behind it, a smaller heel. */
+        lctx.beginPath();
+        lctx.ellipse(sx + ux * FOOT_LENGTH * 0.16 * z, sy + uy * FOOT_LENGTH * 0.16 * z, FOOT_LENGTH * 0.34 * z, FOOT_LENGTH * 0.19 * z, turn, 0, Math.PI * 2);
+        lctx.ellipse(sx - ux * FOOT_LENGTH * 0.36 * z, sy - uy * FOOT_LENGTH * 0.36 * z, FOOT_LENGTH * 0.15 * z, FOOT_LENGTH * 0.13 * z, turn, 0, Math.PI * 2);
+        lctx.fill();
+      }
+    }
+  }
+  if (SHOW_CONTOURS && host.extension) drawContours(lctx, z, a);
   if (SHOW_WEAR) drawWear(lctx, z, a);
   /* Strands: from each crossing to the things that share it */
   lctx.setLineDash([2, 9]); lctx.lineWidth = 1.4; lctx.strokeStyle = `rgba(35, 53, 143, ${0.2 * a})`;

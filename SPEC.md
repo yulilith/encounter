@@ -107,6 +107,17 @@ Version 1 had eight rules the build must never break. The new idea changes some 
 **Version 1 gestures not mentioned in the change**
 - Dig (burrows), plant (leave a line), the exit summary and the pocket. **Open:** keep, change or drop each.
 
+### Coming back to the same world (built 30 November)
+
+Asked for by Lilith on 30 November. Within one tab's session, the field is one world you return to, not a new one each time.
+
+- When you click into a page in the field, the extension keeps the pages found so far, where each sits, and the page you came from. It is held in the browser's session storage only: it is gone when the browser closes, and it is not sent anywhere.
+- Stepping off the page you entered puts you back in that world at that page's spot. The earlier pages are where they were, the page you first started from is one of them, and the topography lines are the same ground.
+- The four directions are made afresh for the page you are now on, and their colours move with them. New pages are placed around you, moved further out where they would land on a page already there. A page already in the world is not found again.
+- Faint footsteps run from each page you entered to the next one you entered, in order. Pages you only passed over get none.
+- A page reached some other way (a typed address, a link inside a page) has no place in the kept world, so stepping off it starts a new one. Stepping off an earlier page of the world (after the browser's back button, say) returns you to the world at that page.
+- Tried and set aside the same day: scrolling to move in depth (switched off, `DEPTH_LAYERS`), and topography lines shaped by the pages (Lilith preferred the plainer first version).
+
 ## 5. Content and the LLM
 
 Built on 29 November, and tested only against stand-in answers so far (no API key was available on the build machine).

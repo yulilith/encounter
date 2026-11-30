@@ -1,3 +1,4 @@
+import type { Place } from "../directions/types";
 import { useEffect } from "react";
 import { LINES_ON_CARD } from "../config";
 import { nameOf, useWalk } from "../directions/store";
@@ -13,7 +14,7 @@ export function CardView({ card: c }: { card: Card }) {
   if (c.dir && c.empty) {
     return (
       <div className="card pagecard looking" data-card={c.id} style={{ visibility: "hidden", width: innerWidth, height: innerHeight }}>
-        <span className="look">{c.note || (walk.dirs ? `looking ${nameOf(c.dir)}…` : "reading the page…")}</span>
+        <span className="look">{c.note || (walk.dirs ? `looking ${nameOf(c.dir as Place)}…` : "reading the page…")}</span>
       </div>
     );
   }

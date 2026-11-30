@@ -77,18 +77,11 @@
     "file": "Newsreader-normal-latin-6.woff2"
   },
   {
-    "family": "Krikikrak",
+    "family": "Krikikrak Tape",
     "style": "normal",
-    "weight": "300",
+    "weight": "300 400",
     "range": "U+0000-FFFF",
-    "file": "Krikikrak-Light.woff2"
-  },
-  {
-    "family": "Krikikrak",
-    "style": "normal",
-    "weight": "400",
-    "range": "U+0000-FFFF",
-    "file": "Krikikrak-Regular.woff2"
+    "file": "KrikikrakTape-Light.woff2"
   },
   {
     "family": "Aujournuit",

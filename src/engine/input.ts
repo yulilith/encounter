@@ -2,7 +2,7 @@
 import {
   CLICK_FOCUS, CLICK_SLOP, DRAG, HOLD_CANCEL_PX, HOLD_IGNORE_MAG, PEEK_MS, POINTER_GAIN, STROKE_GAP_MS,
   SWIPE_BIAS, SWIPE_ENTER, SWIPE_MAX, WHEEL_LINE,
-  STEER_BY_CURSOR, DEPTH_SCROLL_PER_LAYER,
+  STEER_BY_CURSOR, DEPTH_SCROLL_PER_LAYER, VIEW_WHEEL_RATE, VIEW_WIDEST,
 } from "../config";
 import { closeDetail, enter, exit, isTyping, meet, openDetail } from "./actions";
 import { clamp } from "./math";
@@ -92,12 +92,15 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
       /* Two fingers over the page you stepped off scroll that page. Anywhere else, they walk.
          Which one is settled when a stroke begins, so the page sliding under your fingers mid-walk doesn't take over. */
       const b = S.pageBox, t = performance.now();
+      const zoom = () => { S.viewTo = clamp(S.viewTo * Math.exp(-dy * VIEW_WHEEL_RATE), VIEW_WIDEST, 1); S.hold = null; };
+      /* A pinch zooms the view out and back in, wherever the cursor is. */
+      if (e.ctrlKey && !layered()) { zoom(); return; }
       /* In layers, two fingers move you in depth, wherever the cursor is. */
       if (layered()) { if (dy) { S.depth += dy / DEPTH_SCROLL_PER_LAYER; S.depthDir = Math.sign(dy); S.depthAt = t; S.hold = null; } return; }
       if (t - wheelAt > STROKE_GAP_MS) onPage = !!host.live && S.ptrSeen && S.ptr.x > b.x && S.ptr.x < b.x + b.w && S.ptr.y > b.y && S.ptr.y < b.y + b.h;
       wheelAt = t;
       if (onPage && host.live) { host.live.scrollBy(dx / b.scale, dy / b.scale); S.hold = null; S.stroke.done = true; return; }
-      if (STEER_BY_CURSOR) return; // the cursor steers; two fingers only scroll the page
+      if (STEER_BY_CURSOR) { zoom(); return; } // the cursor steers; two fingers off the page zoom the view out and back
       const now = performance.now(), mag = Math.hypot(dx, dy), st = S.stroke;
       if (!mag) { st.lifted = true; S.hold = null; return; }
       if (S.hold && mag < HOLD_IGNORE_MAG) return;

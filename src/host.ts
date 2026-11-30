@@ -32,6 +32,8 @@ export const host = {
   frameUrl: null as ((url: string) => string) | null,
   /** Extension only: asks the background worker something (directions, articles, open settings). */
   ask: null as ((msg: unknown) => Promise<unknown>) | null,
+  /** Extension only: keeps the world for the rest of the session, just before you leave for a page in it. */
+  keep: null as ((world: unknown) => Promise<unknown>) | null,
   /** Extension only: true while you are back on the page and the interface is put away. */
   resting: false,
   /** Called when the walk back to the page has finished. */

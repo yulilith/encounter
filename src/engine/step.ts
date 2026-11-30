@@ -1,6 +1,6 @@
 /* One tick of the walk: movement, heading, meeting, and what comes into focus. Ported from the reference. */
 import {
-  BLOOM_RATE, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
+  BLOOM_RATE, PAGE_ARRIVE_MS, PAGE_ARRIVE_SCALE, MEET_HOLDS, MEET_LEAVE, VIEW_EASE, VIEW_WIDEST, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
   ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
   HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
@@ -18,6 +18,7 @@ import { CARDS, cell, depthScale, layered, pathEndReach, reduce, S } from "./sta
 import { nearing } from "../directions/store";
 import { tintAt } from "./tint";
 import { activeEl, host } from "../host";
+import { snapshot } from "./kept";
 import { ui } from "./ui";
 
 function stepStick(dt: number, ux: number, uy: number) {
@@ -75,7 +76,12 @@ export function step(dt: number) {
   if (into) {
     const f = 1 - Math.exp(-dt * MEET_SETTLE * 2);
     cam.x += (into.x - cam.x) * f; cam.y += (into.y - cam.y) * f;
-    if (k < REST_AT && !S.gone && into.link) { S.gone = true; location.assign(into.link); }
+    if (k < REST_AT && !S.gone && into.link) {
+      S.gone = true;
+      const link = into.link, go = () => location.assign(link);
+      /* The world is kept first, so that stepping off the page you are entering brings you back into it. */
+      (host.keep?.(snapshot(into)) ?? Promise.resolve()).then(go, go);
+    }
   }
   /* Arrow keys and WASD walk too. */
   if (live && keys.size) {
@@ -91,7 +97,7 @@ export function step(dt: number) {
     const edge = far > 1 ? Math.min(S.W / 2 / Math.max(Math.abs(px) / far, 1e-6), S.H / 2 / Math.max(Math.abs(py) / far, 1e-6)) : 1;
     const ask = Math.pow(smooth(STEER_DEAD, STEER_FULL, far / edge), STEER_CURVE);
     /* Something you met holds you until you clearly head off again. */
-    if (ask > 0 && !(S.met && ask < STEER_MET_SPEED)) { wheel.x += px / far * ask * STEER_MAX_SPEED * dt; wheel.y += py / far * ask * STEER_MAX_SPEED * dt; }
+    if (ask > 0 && !(MEET_HOLDS && S.met && ask < STEER_MET_SPEED)) { wheel.x += px / far * ask * STEER_MAX_SPEED * dt; wheel.y += py / far * ask * STEER_MAX_SPEED * dt; }
   }
   const take = 1 - Math.exp(-dt * WHEEL_TAKE);
   let rx = live ? wheel.x * take : 0, ry = live ? wheel.y * take : 0;
@@ -127,7 +133,11 @@ export function step(dt: number) {
   /* Travel */
   if (live) {
     const met = S.met;
-    if (met) {
+    if (met && !MEET_HOLDS) {
+      /* Not held: you keep walking, and the page lets go once you have left it behind. */
+      cam.x += rx; cam.y += ry;
+      if (!ui.get().detail && Math.hypot(wrapX(met.x - cam.x), wrapY(met.y - cam.y)) > (met.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) * MEET_LEAVE) release();
+    } else if (met) {
       const dx = wrapX(met.x - cam.x), dy = wrapY(met.y - cam.y);
       cam.x += dx * (1 - Math.exp(-dt * MEET_SETTLE)); cam.y += dy * (1 - Math.exp(-dt * MEET_SETTLE));
       if (jt < MEET_REST) S.relaxed = true;
@@ -152,6 +162,9 @@ export function step(dt: number) {
   }
 
   /* Only the direction you choose comes clear */
+  /* Zooming out: the view eases to where two fingers or a pinch last put it. */
+  S.view += (S.viewTo - S.view) * (1 - Math.exp(-dt * VIEW_EASE)); S.Zm = S.ZmBase * S.view;
+  const wide = (1 - S.view) / (1 - VIEW_WIDEST);
   const z = mix(1, S.Zm, k), vw = S.W / z / 2 + VIEW_MARGIN, vh = S.H / z / 2 + VIEW_MARGIN;
   const endReach = pathEndReach(), leanReach = Math.min(...cell()) * DEPTH_EXTEND_LEAN;
   for (const c of CARDS) {
@@ -182,7 +195,8 @@ export function step(dt: number) {
     /* What is near the middle of the screen comes clear, and so does what is under the cursor you steer with. */
     const dp = STEER_BY_CURSOR && S.ptrSeen ? Math.hypot(dx * far - (S.ptr.x - S.W / 2) / z, dy * far - (S.ptr.y - S.H / 2) / z) : d;
     const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], Math.min(d, dp));
-    c.r += (Math.max(along, near) - c.r) * Math.min(1, dt * FOCUS_RATE);
+    /* Zoomed out to see the whole picture, everything comes clear. */
+    c.r += (Math.max(along, near, wide) - c.r) * Math.min(1, dt * FOCUS_RATE);
     /* You meet a thing when you come within reach of it while moving. */
     if (mode && !into && !S.met && !c.skip && !c.empty && onMyLayer && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
     /* A real page: the same size as the page you stepped off. Its frame is only loaded once it comes into view. */
@@ -190,12 +204,14 @@ export function step(dt: number) {
       if (!c.empty && !c.loaded && away < DEPTH_LOAD_AHEAD) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
       /* A page you are entering comes out of its layer as it grows. */
       const mine = c === into, lens = mine ? mix(1, far, k) : far;
-      const scale = (mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r)) * lens;
+      /* A page that has just been found settles in: it fades up and grows the last little bit. */
+      const arrived = c.born ? smooth(0, 1, (clockMs - c.born) / PAGE_ARRIVE_MS) : 1;
+      const scale = (mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r) * mix(PAGE_ARRIVE_SCALE, 1, arrived)) * lens;
       const px = cam.x + dx * lens, py = cam.y + dy * lens;
       const blur = Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR / PAGE_SCALE_OUT + Math.max(0, away) * DEPTH_BLUR / (PAGE_SCALE_OUT * S.Zm * far);
       c.sx = px; c.sy = py; c.lastR = c.r;
       c.el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
-      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * shows);
+      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * shows * arrived);
       /* Blur changes in whole steps: a live page is drawn again every time its blur changes, which is what made walking stutter. */
       const soft = mine || blur < BLUR_STEP / 2 ? "none" : `blur(${Math.round(blur / BLUR_STEP) * BLUR_STEP}px)`;
       if (soft !== c.soft) { c.soft = soft; c.el.style.filter = soft; }

@@ -18,7 +18,7 @@ export const isTyping = (t: EventTarget | null): boolean =>
 export function enter() {
   if (S.mode) return;
   host.resting = false;
-  S.into = null; S.gone = false;
+  S.into = null; S.gone = false; S.view = S.viewTo = 1;
   S.mode = true; S.moved = false; S.lateral = 0; S.hold = null; S.stroke.done = true; S.stroke.n = 0; S.enteredAt = performance.now();
   for (const n of S.drops) { n.x = S.ptr.x; n.y = S.ptr.y; n.vx = n.vy = 0; }
   S.wake = []; S.lastStamp.x = S.cam.x; S.lastStamp.y = S.cam.y; S.myWalk = [[0, 0]]; S.walkSaved = 0; S.walkMet = []; S.tracesLeft = 0;
