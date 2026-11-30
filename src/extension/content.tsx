@@ -1,11 +1,12 @@
 /* The extension's content script. The background worker injects it into the tab when you click the
    Encounter icon, and tells it to step off the page (with a picture of the page) or to step back. */
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import { enter, exit } from "../engine/actions";
 import { wakeEngine } from "../engine";
 import { startWalk } from "../directions/store";
 import { initDirections, S } from "../engine/state";
 import { host } from "../host";
+import { ui } from "../engine/ui";
 import { App } from "../ui/App";
 import css from "../styles.css?inline";
 import { findIn, restore, type KeptPage, type KeptWorld } from "../engine/kept";
@@ -13,10 +14,42 @@ import fonts from "./fonts.json";
 import { PAGE_LIVE } from "../config";
 import { startLivePage } from "./livePage";
 import { readPage } from "./readPage";
+import { loadHomespace } from "../homespace/state";
 
 const HOST_ID = "encounter-extension-host";
 let el: HTMLElement | null = null;
 let mounting: Promise<void> | null = null;
+let app: Root | null = null;
+
+/* Only one copy of Encounter may run on a page. When the extension is reloaded while a page stays open, the copy
+   already on that page is cut off from the extension but keeps running, and the next click on the icon brings in
+   a second one on top of it. So a copy that arrives tells any copy before it to pack up, and clears away whatever
+   an older build left on screen. */
+const RETIRE = "encounter:retire";
+window.dispatchEvent(new Event(RETIRE));
+document.querySelectorAll("#" + HOST_ID).forEach(old => old.remove());
+window.addEventListener(RETIRE, () => {
+  try { app?.unmount(); } catch { /* already gone */ }
+  host.live?.stop(); host.live = null;
+  el?.remove();
+}, { once: true });
+
+/** Asks the background worker something. A copy that has been cut off from the extension gets no answer, where the call itself would throw. */
+const tell = (msg: unknown): Promise<unknown> => {
+  try { return chrome.runtime.sendMessage(msg).catch(() => undefined); } catch { return Promise.resolve(undefined); }
+};
+
+/* Leaving the page, by a click into a page in the field or by the browser's own back and forward: the page is put back
+   as it was at once. If the browser later brings this page back from its memory, it is a plain page again,
+   not a walk frozen half way into another page. */
+window.addEventListener("pagehide", () => {
+  if (!el || host.resting) return;
+  S.into = null; S.gone = false;
+  host.root.getElementById("space")?.classList.remove("into");
+  exit(); ui.set({ summaryOn: false });
+  S.k = 0; S.stickK = 0; S.cam.x = S.cam.y = 0; S.view = S.viewTo = 1;
+  host.resting = true; host.onRest?.();
+});
 
 /* Fonts have to be given to the page itself: a shadow root can't declare them. They are loaded as data,
    so a site's rules about outside fonts don't block them. */
@@ -37,19 +70,22 @@ function mount(): Promise<void> {
     const root = el.attachShadow({ mode: "open" });
     host.root = root;
     const style = document.createElement("style"); style.textContent = css; root.append(style);
-    const app = document.createElement("div"); root.append(app);
+    const box = document.createElement("div"); root.append(box);
     document.documentElement.append(el);
-    host.onRest = () => { void chrome.runtime.sendMessage({ type: "rest" }).catch(() => {}); el?.classList.add("rest"); host.live?.stop(); host.live = null; el?.classList.remove("live"); };
+    host.onRest = () => { void tell({ type: "rest" }); el?.classList.add("rest"); host.live?.stop(); host.live = null; el?.classList.remove("live"); };
 
     /* Nothing curated here: only places along four directions, which fill with real articles,
        and around them the pages already found earlier in this session, if this page belongs to that world. */
     if (back) restore(back.world, back.at);
     initDirections();
-    host.keep = world => world ? chrome.runtime.sendMessage({ type: "keep", world }).catch(() => undefined) : Promise.resolve();
+    host.keep = world => world ? tell({ type: "keep", world }) : Promise.resolve();
     host.frameUrl = url => chrome.runtime.getURL("frame.html") + "#" + encodeURIComponent(url);
-    host.ask = msg => chrome.runtime.sendMessage(msg).catch(() => undefined);
+    host.ask = tell;
     void loadFonts();
-    await new Promise<void>(ready => createRoot(app).render(<App onReady={ready} />));
+    /* Your home space, kept in the extension's own storage. */
+    void loadHomespace();
+    app = createRoot(box);
+    await new Promise<void>(ready => app!.render(<App onReady={ready} />));
   })();
 }
 

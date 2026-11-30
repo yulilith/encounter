@@ -2,7 +2,7 @@
    Ported from the reference. */
 import {
   BLOOM_RADIUS, CURSOR_BODY_R, CURSOR_KNOB_R, CURSOR_LOBE_R, CURSOR_TAIL1_R, CURSOR_TAIL2_R, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
-  PAGE_HALO, FOOT_APART, FOOT_LENGTH, FOOT_OPACITY, FOOT_STRIDE, INK, SHOW_CONTOURS, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
+  PAGE_HALO, HOMESPACE_GLOWS, HOMESPACE_GLOW_RADIUS, DIRECTION_MUTE, CURSOR_OPEN_HEAD, CURSOR_OPEN_KNOB, DIRECTION_REST_OPACITY, DIRECTION_LEAN_SCALE, FOOT_APART, FOOT_LENGTH, FOOT_OPACITY, FOOT_STRIDE, INK, SHOW_CONTOURS, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, GLOWS, HUBS, depthScale, layered, S, type Card } from "./state";
@@ -12,6 +12,8 @@ import { drawContours } from "../sketch/contours";
 import { tintAhead } from "./tint";
 import { host } from "../host";
 import { ui } from "./ui";
+import { HS } from "../homespace/state";
+import { drawHomeGround } from "../homespace/step";
 
 /* A cut-out in a full-screen layer, so the real page underneath shows through where the start page is. */
 function hole(el: HTMLElement, ox: number, oy: number, x: number, y: number, w: number, h: number, r: number) {
@@ -39,14 +41,25 @@ function blobs(): number[][] {
   ];
 }
 
+/* The colours of your home space's ground, muted the way the directions' colours are. */
+let HOME_GLOWS: number[][] | null = null;
+const homeGlows = () => HOME_GLOWS ??= HOMESPACE_GLOWS.map(([x, y, r, g, b]) => {
+  const grey = 0.299 * r + 0.587 * g + 0.114 * b;
+  return [x, y, ...[r, g, b].map(v => Math.round(v + (grey - v) * DIRECTION_MUTE))];
+});
+
+let dirEls: { d: "left" | "right" | "up" | "down"; el: HTMLElement }[] = [];
+
 /* Strands, other walkers' paths, and your own, drawn crisp over the colour field */
 function drawLines(els: Els, z: number) {
   const { lctx } = els, { W, H, cam, k } = S;
   lctx.setTransform(S.DPR, 0, 0, S.DPR, 0, 0); lctx.clearRect(0, 0, W, H);
   if (k < 0.05) return;
   const X = (x: number) => W / 2 + wrapX(x - cam.x) * z, Y = (y: number) => H / 2 + wrapY(y - cam.y) * z;
-  const a = smooth(0.3, 1, k);
+  /* The field's lines give way to the ground of your home space while you are there. */
+  const shown = smooth(0.3, 1, k), a = shown * (1 - HS.k);
   lctx.lineCap = lctx.lineJoin = "round";
+  if (HS.k > 0.01) drawHomeGround(lctx, shown * HS.k);
   /* Where people have walked, as wear on the ground */
   /* Footsteps from each page you entered to the next one you entered. Drawn first, so nothing of them is left under a page. */
   if (S.trail.length > 1) {
@@ -67,7 +80,7 @@ function drawLines(els: Els, z: number) {
       }
     }
   }
-  if (SHOW_CONTOURS && host.extension) drawContours(lctx, z, a);
+  if (SHOW_CONTOURS && host.extension && a > 0.01) drawContours(lctx, z, a);
   if (SHOW_WEAR) drawWear(lctx, z, a);
   /* Strands: from each crossing to the things that share it */
   lctx.setLineDash([2, 9]); lctx.lineWidth = 1.4; lctx.strokeStyle = `rgba(35, 53, 143, ${0.2 * a})`;
@@ -96,7 +109,9 @@ export function render(els: Els) {
   const d = Math.hypot(cam.x, cam.y), page = els.page.style;
   const ps = mix(1, PAGE_SCALE_OUT, k), blur = k > 0.02 ? `blur(${(k * PAGE_BLUR_BASE + Math.min(d / 90, PAGE_BLUR_FAR) * k).toFixed(1)}px)` : "none";
   /* In layers the page is on the first one: it grows toward you and fades as you go deeper, like any page on a layer you leave. */
-  const lens = layered() ? depthScale(-S.depth) : 1, stays = layered() ? clamp(1 - S.depth / DEPTH_LEAVE_FADE, 0, 1) : 1;
+  /* The page you stepped off goes with the field when you go to your home space. */
+  const fieldK = 1 - HS.k;
+  const lens = layered() ? depthScale(-S.depth) : 1, stays = (layered() ? clamp(1 - S.depth / DEPTH_LEAVE_FADE, 0, 1) : 1) * fieldK;
   const fade = mix(1, 0.86 - Math.min(d / 3000, 0.5), k) * stays;
   page.transform = `translate(${cam.x * (1 - lens)}px, ${cam.y * (1 - lens)}px) scale(${ps * lens})`;
   page.borderRadius = PAGE_RADIUS_OUT * k + "px";
@@ -132,19 +147,23 @@ export function render(els: Els) {
       bctx.fillStyle = gr; bctx.fillRect(0, 0, bw, bh);
     };
     for (const [x, y, r, g, b, rad] of blobs()) {
-      soft((W / 2 + wrapX(x - cam.x * FIELD_PARALLAX) * Zm) * q, (H / 2 + wrapY(y - cam.y * FIELD_PARALLAX) * Zm) * q, rad * Zm * q * 1.25, `${r},${g},${b}`, 0.92 * glow);
+      soft((W / 2 + wrapX(x - cam.x * FIELD_PARALLAX) * Zm) * q, (H / 2 + wrapY(y - cam.y * FIELD_PARALLAX) * Zm) * q, rad * Zm * q * 1.25, `${r},${g},${b}`, 0.92 * glow * fieldK);
+    }
+    /* Your home space has its own ground colours. */
+    if (HS.k > 0.01) for (const [x, y, r, g, b] of homeGlows()) {
+      soft((W / 2 + (x - HS.cam.x * FIELD_PARALLAX) * Zm) * q, (H / 2 + (y - HS.cam.y * FIELD_PARALLAX) * Zm) * q, HOMESPACE_GLOW_RADIUS * Zm * q * 1.25, `${r},${g},${b}`, 0.92 * glow * HS.k);
     }
     if (headK > 0.02) {
       const [r, g, b] = tintAhead(head.x, head.y), m = Math.min(W, H) * 0.5;
-      soft((W / 2 + head.x * m) * q, (H / 2 + head.y * m) * q, m * q * 1.15, `${r | 0},${g | 0},${b | 0}`, 0.8 * headK * glow);
+      soft((W / 2 + head.x * m) * q, (H / 2 + head.y * m) * q, m * q * 1.15, `${r | 0},${g | 0},${b | 0}`, 0.8 * headK * glow * fieldK);
     }
     const clock = performance.now() / 1000;
     if (SHOW_WAKE) for (const p of S.wake) soft((W / 2 + (p.x - cam.x) * z) * q, (H / 2 + (p.y - cam.y) * z) * q, WAKE_RADIUS * z * q, p.c.map(v => v | 0).join(","), 0.3 * (1 - (clock - p.t) / WAKE_LIFE) * glow);
     for (const c of CARDS) {
       const cx = (W / 2 + wrapX(c.x - cam.x) * z) * q, cy = (H / 2 + wrapY(c.y - cam.y) * z) * q;
-      if (c.bloom > 0.01) soft(cx, cy, BLOOM_RADIUS * z * q, "250,188,238", 0.72 * c.bloom * glow);
+      if (c.bloom > 0.01) soft(cx, cy, BLOOM_RADIUS * z * q, "250,188,238", 0.72 * c.bloom * glow * fieldK);
       /* Places other walkers stopped carry a faint warmth, never a number */
-      if (c.traced) soft(cx, cy, TRACE_WARMTH_RADIUS * z * q, "236,170,120", Math.min(0.32, 0.12 + c.traced * 0.05) * glow);
+      if (c.traced) soft(cx, cy, TRACE_WARMTH_RADIUS * z * q, "236,170,120", Math.min(0.32, 0.12 + c.traced * 0.05) * glow * fieldK);
     }
   }
   drawLines(els, z);
@@ -158,13 +177,26 @@ export function render(els: Els) {
   for (const { c, el } of els.marks) {
     const dx = wrapX(c.x - cam.x) * z, dy = wrapY(c.y - cam.y) * z;
     const off = Math.abs(dx) > W / 2 - 40 || Math.abs(dy) > H / 2 - 40;
-    const show = S.mode && k > 0.6 && off && Math.hypot(dx, dy) < MARK_RANGE * z && !S.met;
+    const show = S.mode && !HS.on && k > 0.6 && off && Math.hypot(dx, dy) < MARK_RANGE * z && !S.met;
     if (show) {
       const t = Math.min((W / 2 - 70) / Math.abs(dx || 1e-6), (H / 2 - 50) / Math.abs(dy || 1e-6));
       const x = W / 2 + dx * t, y = H / 2 + dy * t, w = el.offsetWidth;
       el.style.transform = `translate(${clamp(x - w / 2, 14, W - w - 14)}px, ${clamp(y - 8, 56, H - 70)}px)`;
     }
     el.style.opacity = show ? "0.85" : "0";
+  }
+
+  /* The direction you are heading toward comes forward; the others sit back. */
+  if (host.extension) {
+    /* They come and go with the step off the page and back, and let go when you enter a page. */
+    const shown = smooth(0.3, 0.9, k);
+    if (!dirEls.length || !dirEls[0].el.isConnected) dirEls = (["left", "right", "up", "down"] as const).map(d => ({ d, el: host.root.querySelector<HTMLElement>(".dir." + d)! })).filter(e => e.el);
+    for (const { d, el } of dirEls) {
+      const [ux, uy] = d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1];
+      const lean = Math.max(0, head.x * ux + head.y * uy) * headK, editing = !!el.querySelector("input");
+      el.style.opacity = ((editing ? 1 : mix(DIRECTION_REST_OPACITY, 1, lean)) * shown).toFixed(3);
+      el.style.scale = String(mix(1, DIRECTION_LEAN_SCALE, lean).toFixed(3));
+    }
   }
 
   /* The gooey cursor */
@@ -181,6 +213,8 @@ export function render(els: Els) {
   at(els.sBody, b0, b1, mix(CURSOR_BODY_R[0], CURSOR_BODY_R[1], stickT));
   at(els.sTail1, t10, t11, mix(CURSOR_TAIL1_R[0], CURSOR_TAIL1_R[1], stickT));
   at(els.sTail2, t20, t21, mix(CURSOR_TAIL2_R[0], CURSOR_TAIL2_R[1], stickT));
-  at(els.sLobe, kx, ky, headR);
-  at(els.sKnob, kx, ky, mix(CURSOR_KNOB_R[0] + breathe, CURSOR_KNOB_R[1], stickT));
+  /* Over a page you can enter, the head opens into a ring: wider, with a smaller middle. */
+  const open = S.overK, headOpen = headR * mix(1, CURSOR_OPEN_HEAD, open);
+  at(els.sLobe, kx, ky, headOpen);
+  at(els.sKnob, kx, ky, mix(CURSOR_KNOB_R[0] + breathe, CURSOR_KNOB_R[1], stickT) * mix(1, CURSOR_OPEN_KNOB, open));
 }

@@ -15,20 +15,21 @@ const noise = createNoise2D(seeded("contours")), fade = createNoise2D(seeded("co
 let field = new Float32Array(0);
 const SHADES = 4;
 
-export function drawContours(g: CanvasRenderingContext2D, z: number, alpha: number) {
-  const { W, H, cam } = S;
+/* `at` and `ground` say whose ground this is: the field's by default. With `pages` false no page shapes the lines (your home space). */
+export function drawContours(g: CanvasRenderingContext2D, z: number, alpha: number, at: { x: number; y: number } = S.cam, ground: { x: number; y: number } = S.ground, pages = true) {
+  const { W, H } = S, cam = at;
   const s = CONTOUR_CELL_PX, cols = Math.ceil(W / s) + 1, rows = Math.ceil(H / s) + 1;
   if (field.length !== cols * rows) field = new Float32Array(cols * rows);
   /* A hill is as wide as a page and a bit more, so its lines show around the page's edges. */
   const sx = W * PAGE_SCALE_OUT * CONTOUR_HILL_SPREAD, sy = H * PAGE_SCALE_OUT * CONTOUR_HILL_SPREAD;
   const halfW = W / z / 2 + sx * 3, halfH = H / z / 2 + sy * 3;
-  const hills: number[] = [0, 0, S.homeHill ?? CONTOUR_HOME_HEIGHT];
-  for (const c of CARDS) if (c.dir && !c.empty && Math.abs(c.x - cam.x) < halfW && Math.abs(c.y - cam.y) < halfH) hills.push(c.x, c.y, hillOf(c));
+  const hills: number[] = pages ? [0, 0, S.homeHill ?? CONTOUR_HOME_HEIGHT] : [];
+  if (pages) for (const c of CARDS) if (c.dir && !c.empty && Math.abs(c.x - cam.x) < halfW && Math.abs(c.y - cam.y) < halfH) hills.push(c.x, c.y, hillOf(c));
   const kx = 1 / (2 * sx * sx), ky = 1 / (2 * sy * sy), T = CONTOUR_TERRAIN_SCALE;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = cam.x + (i * s - W / 2) / z, y = cam.y + (j * s - H / 2) / z;
     /* The made-up ground is read where this spot lay in the first world of the session, so it never changes shape. */
-    const gx = x + S.ground.x, gy = y + S.ground.y;
+    const gx = x + ground.x, gy = y + ground.y;
     let h = noise(gx / T, gy / T) * CONTOUR_TERRAIN_HEIGHT + noise(gx / T * 2.3 + 40, gy / T * 2.3) * CONTOUR_TERRAIN_HEIGHT * 0.36 + noise(gx / T * 9 - 17, gy / T * 9 + 5) * CONTOUR_ROUGH;
     for (let n = 0; n < hills.length; n += 3) { const dx = x - hills[n], dy = y - hills[n + 1]; h += hills[n + 2] * Math.exp(-(dx * dx * kx + dy * dy * ky)); }
     field[j * cols + i] = h / CONTOUR_INTERVAL;
@@ -41,7 +42,7 @@ export function drawContours(g: CanvasRenderingContext2D, z: number, alpha: numb
     const a = field[j * cols + i], b = field[j * cols + i + 1], c = field[(j + 1) * cols + i + 1], d = field[(j + 1) * cols + i];
     const lo = Math.ceil(Math.min(a, b, c, d)), hi = Math.floor(Math.max(a, b, c, d));
     if (lo > hi) continue;
-    const wx = cam.x + ((i + 0.5) * s - W / 2) / z + S.ground.x, wy = cam.y + ((j + 0.5) * s - H / 2) / z + S.ground.y;
+    const wx = cam.x + ((i + 0.5) * s - W / 2) / z + ground.x, wy = cam.y + ((j + 0.5) * s - H / 2) / z + ground.y;
     for (let L = lo; L <= hi; L++) {
       const pts: number[] = [];
       if ((a < L) !== (b < L)) pts.push((i + (L - a) / (b - a)) * s, j * s);
@@ -58,5 +59,5 @@ export function drawContours(g: CanvasRenderingContext2D, z: number, alpha: numb
   paths.forEach((p, n) => { g.strokeStyle = `rgba(${INK}, ${CONTOUR_OPACITY * alpha * (1 - CONTOUR_PATCHY * (1 - n / (SHADES - 1)))})`; g.stroke(p); });
   /* Behind the pages: no line is left under a page, even one that is still faint. */
   const pw = W * PAGE_SCALE_OUT * z, ph = H * PAGE_SCALE_OUT * z;
-  for (const c of CARDS) if (c.dir && c.vis && !c.empty) g.clearRect(W / 2 + (c.sx - cam.x) * z - pw / 2, H / 2 + (c.sy - cam.y) * z - ph / 2, pw, ph);
+  if (pages) for (const c of CARDS) if (c.dir && c.vis && !c.empty) g.clearRect(W / 2 + (c.sx - cam.x) * z - pw / 2, H / 2 + (c.sy - cam.y) * z - ph / 2, pw, ph);
 }

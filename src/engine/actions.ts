@@ -4,6 +4,8 @@ import { leaveLine, linesFor, saveWalk } from "../shared/store";
 import { CARDS, S, type Card } from "./state";
 import { $, activeEl, host } from "../host";
 import { ui } from "./ui";
+import { HOMESPACE_ON } from "../config";
+import { HS, remember } from "../homespace/state";
 
 let toastTimer = 0;
 export function toast(text: string) {
@@ -23,12 +25,13 @@ export function enter() {
   for (const n of S.drops) { n.x = S.ptr.x; n.y = S.ptr.y; n.vx = n.vy = 0; }
   S.wake = []; S.lastStamp.x = S.cam.x; S.lastStamp.y = S.cam.y; S.myWalk = [[0, 0]]; S.walkSaved = 0; S.walkMet = []; S.tracesLeft = 0;
   CARDS.forEach(c => { c.trip = false; c.skip = false; });
-  $("space").classList.add("out");
+  $("space").classList.remove("into"); $("space").classList.add("out");
   ui.set({ mode: true, whisper: true, toastOn: false, summaryOn: false });
 }
 
 export function exit() {
   if (!S.mode) return;
+  leaveHome();
   S.into = null;
   S.mode = false; S.met = null; S.hold = null; S.flow.x = S.flow.y = 0; S.wheel.x = S.wheel.y = 0; S.keys.clear();
   $("space").classList.remove("out");
@@ -48,11 +51,30 @@ export function saveMyWalk() {
 
 export const toggle = () => (S.mode ? exit() : enter());
 
+/** Goes to your home space. The field stays as it is, and you come back to where you left it. */
+export function goHome() {
+  if (!HOMESPACE_ON || HS.on || !S.mode || S.into) return;
+  release();
+  HS.on = true; S.hold = null; S.keys.clear(); S.moved = false;
+  $("space").classList.add("athome");
+  ui.set({ atHome: true, whisper: !HS.visited, detail: null, traceOpen: false });
+  HS.visited = true;
+}
+export function leaveHome() {
+  if (!HS.on) return;
+  HS.on = false; HS.drag = null; HS.hover = null; S.keys.clear();
+  $("space").classList.remove("athome");
+  ui.set({ atHome: false, whisper: false });
+}
+export const toggleHome = () => (HS.on ? leaveHome() : goHome());
+
 export function meet(c: Card, ux = 0, uy = 0) {
   if (S.met && S.met !== c) S.met.skip = true;
   S.met = c; S.hold = null; S.metAt = performance.now(); S.relaxed = false; S.metDir.x = ux; S.metDir.y = uy;
   c.seen = true; c.el.classList.add("met");
   if (!c.trip) { c.trip = true; S.walkMet.push(c); }
+  /* What you meet waits on the shelf of your home space, where you can keep it. */
+  remember(c);
   /* Lines left on things belong to the shared layer, which the extension leaves out for now. */
   ui.set({ traceOpen: !host.extension && !c.leftTrace });
 }
@@ -67,7 +89,7 @@ export function release() {
 
 /** Opens what you met. A real page in the field is entered: it grows to fill the screen, the reverse of stepping off. */
 export function openDetail(c: Card) {
-  if (c.dir) { if (c.link && !S.into) { S.into = c; S.gone = false; S.hold = null; S.keys.clear(); ui.set({ whisper: false }); } return; }
+  if (c.dir) { if (c.link && !S.into) { S.into = c; S.gone = false; $("space").classList.add("into"); S.hold = null; S.keys.clear(); ui.set({ whisper: false }); } return; }
   ui.set({ detail: c.id });
 }
 export const closeDetail = () => ui.set({ detail: null });

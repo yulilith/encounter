@@ -27,8 +27,6 @@ export type Card = {
   dir?: Place | "kept"; step?: number;
   /** For a page kept from earlier in the session: how high its hill stands, so the ground keeps its shape. */
   hill?: number;
-  /** For an article: when it arrived, so it can settle in and not pop. */
-  born?: number;
   /** For an empty place: a few words on why nothing is there. */
   note?: string;
   /** For an article's place: nothing is there (yet). While waiting, it shows that something is being looked for. */
@@ -151,6 +149,8 @@ export type Hold = { x: number; y: number; speed: number; at: number };
 
 export const S = {
   W: 1, H: 1, Zm: 0.5, ZmBase: 0.5, view: 1, viewTo: 1, DPR: 1,
+  /* The page under the cursor that a click would enter, and how far the cursor has opened up over it (0 to 1). */
+  over: null as Card | null, overK: 0,
   mode: false, k: 0, stickK: 0, moved: false, enteredByPress: false, pressAt: 0, lateral: 0, lateralAt: 0, enteredAt: 0,
   /** Which layer you are on (whole numbers at rest), which way you last scrolled, when, and how much of the other layers shows. */
   depth: 0, depthDir: 1, depthAt: -1e9, depthShow: 0,

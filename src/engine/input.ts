@@ -4,7 +4,8 @@ import {
   SWIPE_BIAS, SWIPE_ENTER, SWIPE_MAX, WHEEL_LINE,
   STEER_BY_CURSOR, DEPTH_SCROLL_PER_LAYER, VIEW_WHEEL_RATE, VIEW_WIDEST,
 } from "../config";
-import { closeDetail, enter, exit, isTyping, meet, openDetail } from "./actions";
+import { closeDetail, enter, exit, isTyping, leaveHome, meet, openDetail, toggleHome } from "./actions";
+import { HS } from "../homespace/state";
 import { clamp } from "./math";
 import { byId, layered, S } from "./state";
 import { activeEl, host, targetOf } from "../host";
@@ -16,11 +17,11 @@ export const KEYMAP: Record<string, [number, number]> = {
 };
 
 /* Pointing at these is not walking. The direction labels are left out on purpose: they sit on the four axes, so pointing at one walks toward it. */
-const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met";
+const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met, #homeKey, #shelf, .thing, .kept";
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End"]);
 
 const closest = (t: EventTarget | null, sel: string) => (t instanceof Element ? t.closest(sel) : null);
-const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail");
+const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail, #shelf, .thing, .kept");
 
 export function attachInput(world: HTMLElement, signal: AbortSignal) {
   let wheelAt = 0, onPage = false;
@@ -38,13 +39,16 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
     if (e.key === "Escape") {
       if (isTyping(t)) { (t as HTMLElement).blur(); return; }
       if (ui.get().detail) { closeDetail(); return; }
+      /* From your home space, Esc leads back to the field first. */
+      if (HS.on) { leaveHome(); return; }
       exit(); return;
     }
     if (isTyping(t)) return;
     if (ext && SCROLL_KEYS.has(e.key)) e.preventDefault();
-    if (S.mode && e.key === "Enter" && S.met) { e.preventDefault(); openDetail(S.met); return; }
+    if (S.mode && e.key === "Enter" && S.met && !HS.on) { e.preventDefault(); openDetail(S.met); return; }
     const kk = e.key.toLowerCase();
     if (S.mode && KEYMAP[kk]) { e.preventDefault(); S.keys.add(kk); return; }
+    if (S.mode && kk === "h" && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (!e.repeat) toggleHome(); return; }
     if (kk !== "e" || e.altKey || (e.ctrlKey && e.metaKey)) return;
     e.preventDefault(); if (e.repeat) return;
     if (!S.mode) { enter(); S.enteredByPress = !(e.metaKey || e.ctrlKey); S.pressAt = performance.now(); }
@@ -84,7 +88,7 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
   on("pointercancel", () => { S.touching = false; S.dragging = false; });
 
   on("wheel", e => {
-    if (closest(targetOf(e), "#summary, #detail")) return;
+    if (closest(targetOf(e), "#summary, #detail, #shelf .row")) return;
     const unit = e.deltaMode === 1 ? WHEEL_LINE : 1;
     const dx = e.deltaX * unit, dy = e.deltaY * unit;
     if (S.mode) {
@@ -97,7 +101,7 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
       if (e.ctrlKey && !layered()) { zoom(); return; }
       /* In layers, two fingers move you in depth, wherever the cursor is. */
       if (layered()) { if (dy) { S.depth += dy / DEPTH_SCROLL_PER_LAYER; S.depthDir = Math.sign(dy); S.depthAt = t; S.hold = null; } return; }
-      if (t - wheelAt > STROKE_GAP_MS) onPage = !!host.live && S.ptrSeen && S.ptr.x > b.x && S.ptr.x < b.x + b.w && S.ptr.y > b.y && S.ptr.y < b.y + b.h;
+      if (t - wheelAt > STROKE_GAP_MS) onPage = !HS.on && !!host.live && S.ptrSeen && S.ptr.x > b.x && S.ptr.x < b.x + b.w && S.ptr.y > b.y && S.ptr.y < b.y + b.h;
       wheelAt = t;
       if (onPage && host.live) { host.live.scrollBy(dx / b.scale, dy / b.scale); S.hold = null; S.stroke.done = true; return; }
       if (STEER_BY_CURSOR) { zoom(); return; } // the cursor steers; two fingers off the page zoom the view out and back
@@ -119,7 +123,7 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
 
   /* Clicking a thing in focus opens it. A drag that moves more than a few pixels is walking, not a click. */
   world.addEventListener("click", e => {
-    if (!S.mode || Math.hypot(e.clientX - S.downX, e.clientY - S.downY) > CLICK_SLOP) return;
+    if (!S.mode || HS.on || Math.hypot(e.clientX - S.downX, e.clientY - S.downY) > CLICK_SLOP) return;
     const el = closest(e.target, ".card") as HTMLElement | null;
     const c = el && byId[el.dataset.card ?? ""];
     if (!c || c.empty) return;

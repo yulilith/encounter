@@ -9,6 +9,7 @@ import { DEPTH_LAYERS, STEER_BY_CURSOR, TRACE_MAX_CHARS } from "../config";
 import { CardView } from "./CardView";
 import { Cursor } from "./Cursor";
 import { Directions } from "./Directions";
+import { HomeUi, HomeWorld } from "./Homespace";
 import { ReadingPanel } from "./ReadingPanel";
 import { StartPage } from "./StartPage";
 import { Summary } from "./Summary";
@@ -31,6 +32,7 @@ const World = memo(function World() {
         <StartPage />
         <Cards />
       </div>
+      <HomeWorld />
       <canvas id="sketchTop" aria-hidden="true" />
       <div id="edges" />
       <div id="marks">
@@ -41,7 +43,7 @@ const World = memo(function World() {
 });
 
 export function App({ onReady }: { onReady?: () => void }) {
-  const { mode, whisper, traceOpen, toast, toastOn } = useUi();
+  const { mode, atHome, whisper, traceOpen, toast, toastOn } = useUi();
   const traceIn = useRef<HTMLInputElement>(null);
   useEffect(() => { const stop = startEngine(); onReady?.(); return stop; }, []);
 
@@ -49,10 +51,11 @@ export function App({ onReady }: { onReady?: () => void }) {
     <main id="space">
       <World />
       <div id="whisper" style={{ opacity: whisper ? 1 : 0 }}>
-        where would you like to go?
-        <small>{coarse ? "drag to move" : STEER_BY_CURSOR ? (DEPTH_LAYERS && host.extension ? "move the cursor to lean any way. scroll with two fingers to go deeper, or back" : "move the cursor any way you want to walk. scroll or pinch to see more of the field") : "move with two fingers, drag, or use the arrow keys"}</small>
+        {atHome ? "this is your corner" : "where would you like to go?"}
+        <small>{atHome ? "walk around it. what you kept comes up as you come near. drag things up from the shelf to keep them here" : coarse ? "drag to move" : STEER_BY_CURSOR ? (DEPTH_LAYERS && host.extension ? "move the cursor to lean any way. scroll with two fingers to go deeper, or back" : "move the cursor any way you want to walk. scroll or pinch to see more of the field") : "move with two fingers, drag, or use the arrow keys"}</small>
       </div>
       <Directions />
+      <HomeUi />
       <form
         id="trace"
         className={traceOpen ? "on" : ""}

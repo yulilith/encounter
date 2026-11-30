@@ -12,6 +12,8 @@ export type Summary = {
 
 export type Ui = {
   mode: boolean;
+  /** You are in your home space, not the field. */
+  atHome: boolean;
   whisper: boolean;
   detail: string | null;
   traceOpen: boolean;
@@ -21,7 +23,7 @@ export type Ui = {
   summaryOn: boolean;
 };
 
-let state: Ui = { mode: false, whisper: false, detail: null, traceOpen: false, toast: "", toastOn: false, summary: null, summaryOn: false };
+let state: Ui = { mode: false, atHome: false, whisper: false, detail: null, traceOpen: false, toast: "", toastOn: false, summary: null, summaryOn: false };
 const subs = new Set<() => void>();
 
 export const ui = {

@@ -118,6 +118,25 @@ Asked for by Lilith on 30 November. Within one tab's session, the field is one w
 - A page reached some other way (a typed address, a link inside a page) has no place in the kept world, so stepping off it starts a new one. Stepping off an earlier page of the world (after the browser's back button, say) returns you to the world at that page.
 - Tried and set aside the same day: scrolling to move in depth (switched off, `DEPTH_LAYERS`), and topography lines shaped by the pages (Lilith preferred the plainer first version).
 
+### Your home space (asked for 30 November; built as a mock, to try the interaction)
+
+Asked for by Lilith on 30 November: a place of your own, "your own corner of the internet", reached from a button at the top. It is a proof of concept for the interaction, not a working system. `HOMESPACE_ON` in the config takes it away.
+
+- **Going there.** In the field, a "home" button at the top left (or `H`) takes you to your space. The field fades and waits where you left it; the same button, `H` or `Esc` brings you back to it.
+- **It is the same kind of place as the field.** The cursor steers the same way, the ground has the same colour, grain and topography lines, and what you are near or point at comes clear. Unlike the field, it has edges.
+- **A garden, for now.** It is furnished with drawings in the field's ink colour, in one even, loose line after nendo's sketches (asked for 30 November; `GARDEN_PEN`): trees, a birdhouse, a picnic blanket, a swing, a bench, flowers, and a sign that says whose it is. Drag one to move it. Drag a new one up from the shelf ("for the garden"), or click it there to set it down in front of you. Carry one back to the shelf to put it away.
+- **Keeping what you met.** Every real page you meet in the field waits on the shelf ("met along the way"), newest first, with no counts. Drag one onto the ground and it is kept there, as a slip of paper with its source, its title, and the line that said what it was. Carry it back to the shelf to stop keeping it.
+- **What you kept comes up as you come near.** From far off a kept page lies small and faint. When you or the cursor come near, it grows from where it lies and lifts off the ground, and then it says when you kept it. Clicking it then reads it (in the extension the tab goes there).
+- **Where it is kept.** In this browser only, and never sent anywhere: the web app's own storage, or the extension's storage. In the extension this means the titles and addresses of pages you met now outlast the session, which the kept world (above) does not.
+- **Stand-ins.** In the web app only, a few things from the curated Cambridge set wait on the shelf the first time, as if you had met them, so there is something to drag. In the extension the shelf holds only pages really met.
+- **Not built:** everyone's spaces lying on one shared canvas, and visiting someone else's to see what they kept. This belongs to the shared layer (section 7).
+- **Open:**
+  - What "comes up" should mean. Built here as: a kept page rises and opens when you come near. Another reading is that landmarks hold the pages kept beside them.
+  - Whether keeping is by dragging from a shelf, as here, or happens in the field at the moment you meet something.
+  - What else a space can be besides a garden, and how far someone can draw or design their own.
+  - What the why line of a kept page says. Here: "you kept this here on (date)".
+  - How this sits with rule 2 (no personalization): the space is personal by nature, but nothing in it changes what the field gives you.
+
 ## 5. Content and the LLM
 
 Built on 29 November, and tested only against stand-in answers so far (no API key was available on the build machine).

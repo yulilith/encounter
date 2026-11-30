@@ -1,6 +1,6 @@
 /* One tick of the walk: movement, heading, meeting, and what comes into focus. Ported from the reference. */
 import {
-  BLOOM_RATE, PAGE_ARRIVE_MS, PAGE_ARRIVE_SCALE, MEET_HOLDS, MEET_LEAVE, VIEW_EASE, VIEW_WIDEST, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
+  BLOOM_RATE, CLICK_FOCUS, CURSOR_OPEN_RATE, MEET_HOLDS, MEET_LEAVE, VIEW_EASE, VIEW_WIDEST, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
   ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
   HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
@@ -14,12 +14,14 @@ import {
 import { meet, release, saveMyWalk } from "./actions";
 import { KEYMAP } from "./input";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
-import { CARDS, cell, depthScale, layered, pathEndReach, reduce, S } from "./state";
+import { type Card, CARDS, cell, depthScale, layered, pathEndReach, reduce, S } from "./state";
 import { nearing } from "../directions/store";
 import { tintAt } from "./tint";
 import { activeEl, host } from "../host";
 import { snapshot } from "./kept";
 import { ui } from "./ui";
+import { HS } from "../homespace/state";
+import { overKept, stepHome, travelHome } from "../homespace/step";
 
 function stepStick(dt: number, ux: number, uy: number) {
   const { knob, drops, ptr } = S;
@@ -59,6 +61,9 @@ function stepDepth(dt: number, now: number) {
   S.depthShow += ((between ? 1 : 0) - S.depthShow) * (1 - Math.exp(-dt * (between ? DEPTH_SHOW_IN : DEPTH_SHOW_OUT)));
 }
 
+/* How much of the field showed last tick, so cards are redrawn while it gives way to your home space. */
+let lastFieldK = 1;
+
 export function step(dt: number) {
   const { cam, flow, wheel, head, stroke, keys } = S;
   const mode = S.mode;
@@ -70,6 +75,9 @@ export function step(dt: number) {
   const k = S.k;
 
   const live = mode && k > LIVE_AT && !into;
+  /* Your home space: while you are there the field waits, faded out, and the same steering walks you around your space. */
+  stepHome(dt);
+  const atHome = HS.on, afield = mode && !atHome, fieldK = 1 - HS.k;
   const inLayers = layered();
   if (inLayers) stepDepth(dt, clockMs);
   /* Entering a page in the field: the view closes in on it until it fills the screen, and then the tab goes there. */
@@ -91,7 +99,7 @@ export function step(dt: number) {
     if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; }
   }
   /* The cursor steers: which way it lies from the middle of the screen is the way you go, and how far is how fast. */
-  if (STEER_BY_CURSOR && live && S.ptrSeen && !S.overUi && !ui.get().detail && !S.keys.size && activeEl()?.tagName !== "INPUT") {
+  if (STEER_BY_CURSOR && live && S.ptrSeen && !S.overUi && !HS.drag && !ui.get().detail && !S.keys.size && activeEl()?.tagName !== "INPUT") {
     const px = S.ptr.x - S.W / 2, py = S.ptr.y - S.H / 2, far = Math.hypot(px, py);
     /* Measured against the edge in that direction, so the corners are no faster than the sides. */
     const edge = far > 1 ? Math.min(S.W / 2 / Math.max(Math.abs(px) / far, 1e-6), S.H / 2 / Math.max(Math.abs(py) / far, 1e-6)) : 1;
@@ -131,7 +139,8 @@ export function step(dt: number) {
   } else S.headK *= Math.exp(-dt * HEAD_FADE);
 
   /* Travel */
-  if (live) {
+  if (live && atHome) travelHome(rx, ry);
+  else if (live) {
     const met = S.met;
     if (met && !MEET_HOLDS) {
       /* Not held: you keep walking, and the page lets go once you have left it behind. */
@@ -167,6 +176,7 @@ export function step(dt: number) {
   const wide = (1 - S.view) / (1 - VIEW_WIDEST);
   const z = mix(1, S.Zm, k), vw = S.W / z / 2 + VIEW_MARGIN, vh = S.H / z / 2 + VIEW_MARGIN;
   const endReach = pathEndReach(), leanReach = Math.min(...cell()) * DEPTH_EXTEND_LEAN;
+  let over: Card | null = null;
   for (const c of CARDS) {
     /* A place added while walking has no element until the interface has drawn it. */
     if (!c.el) { const el = host.root.querySelector<HTMLElement>(`[data-card="${c.id}"]`); if (!el) continue; c.el = el; }
@@ -181,12 +191,12 @@ export function step(dt: number) {
       shows = mix(here, calm, S.depthShow);
     }
     const onMyLayer = !inLayers || !c.dir || Math.abs(away) < 0.3;
-    if (mode && c.dir && !c.empty && (inLayers ? d < leanReach && away > -0.5 && away <= DEPTH_EXTEND_AHEAD : d < endReach)) nearing(c);
+    if (afield && c.dir && !c.empty && (inLayers ? d < leanReach && away > -0.5 && away <= DEPTH_EXTEND_AHEAD : d < endReach)) nearing(c);
     /* A found page starts loading straight away, wherever it is, so it is there by the time you reach it. */
-    if (PAGES_LOAD_AHEAD && c.dir && !c.empty && !c.loaded) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
+    if (PAGES_LOAD_AHEAD && c.dir && c.dir !== "kept" && !c.empty && !c.loaded) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
     const sx = cam.x + dx, sy = cam.y + dy;
     /* An article's place with nothing in it, and nothing on its way, is not there at all. */
-    const vis = (k > 0.03 || c === into) && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note) && (shows > 0.02 || c === into);
+    const vis = (k > 0.03 || c === into) && fieldK > 0.02 && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note) && (shows > 0.02 || c === into);
     if (vis !== c.vis) { c.vis = vis; c.el.style.visibility = vis ? "visible" : "hidden"; }
     if (d > MEET_SKIP_CLEAR) c.skip = false;
     if (!vis) { c.r = 0; continue; }
@@ -195,23 +205,24 @@ export function step(dt: number) {
     /* What is near the middle of the screen comes clear, and so does what is under the cursor you steer with. */
     const dp = STEER_BY_CURSOR && S.ptrSeen ? Math.hypot(dx * far - (S.ptr.x - S.W / 2) / z, dy * far - (S.ptr.y - S.H / 2) / z) : d;
     const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], Math.min(d, dp));
+    /* The page the cursor is on, once it is clear enough to enter with a click. */
+    if (afield && !into && c.dir && !c.empty && c.link && S.ptrSeen && !S.overUi && (c === S.met || c.r >= CLICK_FOCUS)
+      && Math.abs(dx * far - (S.ptr.x - S.W / 2) / z) < S.W * PAGE_SCALE_OUT * far / 2 && Math.abs(dy * far - (S.ptr.y - S.H / 2) / z) < S.H * PAGE_SCALE_OUT * far / 2) over = c;
     /* Zoomed out to see the whole picture, everything comes clear. */
     c.r += (Math.max(along, near, wide) - c.r) * Math.min(1, dt * FOCUS_RATE);
     /* You meet a thing when you come within reach of it while moving. */
-    if (mode && !into && !S.met && !c.skip && !c.empty && onMyLayer && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
+    if (afield && !into && !S.met && !c.skip && !c.empty && onMyLayer && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
     /* A real page: the same size as the page you stepped off. Its frame is only loaded once it comes into view. */
     if (c.dir) {
       if (!c.empty && !c.loaded && away < DEPTH_LOAD_AHEAD) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
       /* A page you are entering comes out of its layer as it grows. */
       const mine = c === into, lens = mine ? mix(1, far, k) : far;
-      /* A page that has just been found settles in: it fades up and grows the last little bit. */
-      const arrived = c.born ? smooth(0, 1, (clockMs - c.born) / PAGE_ARRIVE_MS) : 1;
-      const scale = (mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r) * mix(PAGE_ARRIVE_SCALE, 1, arrived)) * lens;
+      const scale = (mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r)) * lens;
       const px = cam.x + dx * lens, py = cam.y + dy * lens;
       const blur = Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR / PAGE_SCALE_OUT + Math.max(0, away) * DEPTH_BLUR / (PAGE_SCALE_OUT * S.Zm * far);
       c.sx = px; c.sy = py; c.lastR = c.r;
       c.el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
-      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * shows * arrived);
+      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * shows * fieldK);
       /* Blur changes in whole steps: a live page is drawn again every time its blur changes, which is what made walking stutter. */
       const soft = mine || blur < BLUR_STEP / 2 ? "none" : `blur(${Math.round(blur / BLUR_STEP) * BLUR_STEP}px)`;
       if (soft !== c.soft) { c.soft = soft; c.el.style.filter = soft; }
@@ -220,13 +231,18 @@ export function step(dt: number) {
       c.el.style.zIndex = mine ? (inLayers ? "1000" : "3") : inLayers ? String(Math.max(1, 500 - (c.step ?? 0))) : "";
       continue;
     }
-    if (Math.abs(sx - c.sx) > 0.4 || Math.abs(sy - c.sy) > 0.4 || Math.abs(c.r - c.lastR) > 0.006) {
+    if (Math.abs(sx - c.sx) > 0.4 || Math.abs(sy - c.sy) > 0.4 || Math.abs(c.r - c.lastR) > 0.006 || fieldK !== lastFieldK) {
       c.sx = sx; c.sy = sy; c.lastR = c.r;
       c.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${mix(CARD_MIN_SCALE, 1, c.r)})`;
-      c.el.style.opacity = String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k));
+      c.el.style.opacity = String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * fieldK);
       c.el.style.filter = c.r > 0.985 ? "none" : `blur(${(Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR).toFixed(1)}px)`;
     }
   }
+
+  lastFieldK = fieldK;
+  /* The cursor opens up over a page you can enter, and that page shows its caption. */
+  if (over !== S.over) { S.over?.el?.classList.remove("near"); over?.el?.classList.add("near"); S.over = over; }
+  S.overK += ((over || overKept() ? 1 : 0) - S.overK) * (1 - Math.exp(-dt * CURSOR_OPEN_RATE));
 
   /* The warm wake you leave in the colour field */
   const clock = clockMs / 1000;

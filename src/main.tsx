@@ -7,6 +7,8 @@ import { host } from "./host";
 import { startPresence } from "./shared/presence";
 import { startShared } from "./shared/store";
 import { App } from "./ui/App";
+import { HOMESPACE_STAND_INS } from "./config";
+import { loadHomespace, standIns } from "./homespace/state";
 import "./styles.css";
 import fonts from "./extension/fonts.json";
 
@@ -25,6 +27,7 @@ const root = document.getElementById("root")!;
 if (import.meta.env.DEV && new URLSearchParams(location.search).has("layers")) {
   host.extension = true;
   initDirections();
+  void loadHomespace();
   for (const c of CARDS) { c.empty = false; c.title = c.id; c.why = `stand-in page · ${c.dir}, layer ${(c.step ?? 0) + 1}`; }
   createRoot(root).render(<App onReady={enter} />);
 }
@@ -32,6 +35,8 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has("layers")) {
 else content.load().then(
   world => {
     initWorld(world);
+    /* Your home space is read back. The first time, a few of the curated things wait on its shelf as stand-ins for pages met earlier. */
+    void loadHomespace().then(() => standIns(CARDS.filter(c => c.kind === "note" && c.link).slice(0, HOMESPACE_STAND_INS)));
     void startShared();
     void startPresence();
     /* People at an exhibition walk away without pressing anything: save the walk when the tab is hidden. */

@@ -65,7 +65,7 @@ function fill(place: Place) {
     if (a && !c.empty && c.link === a.url) return;
     /* A corner with nothing in it says so, once, where its first page would have been. */
     if (!a) { clear(c, false, !found.length && i === 0 && isCorner(place) ? `nothing found ${nameOf(place)}` : ""); return; }
-    c.empty = false; c.waiting = false; c.note = ""; c.seen = false; c.loaded = false; c.born = performance.now();
+    c.empty = false; c.waiting = false; c.note = ""; c.seen = false; c.loaded = false;
     c.title = a.title; c.src = a.source; c.body = a.summary; c.link = a.url;
     /* Under each page: one sentence on what it is about. Only if the search gave none does it say where it lies instead. */
     c.why = a.summary.trim() || HOW_FAR[Math.min(i, HOW_FAR.length - 1)] + nameOf(place);

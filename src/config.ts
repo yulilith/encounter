@@ -273,9 +273,14 @@ export const VIEW_WIDEST = 0.42; // how far you can zoom out: the field is drawn
 export const VIEW_WHEEL_RATE = 0.0022; // how fast two fingers or a pinch zoom
 export const VIEW_EASE = 9; // how quickly the view settles
 export const FLAT_RING_SPACING = 1.15; // in the flat field, how much further out each next page of a path lies, in steps
+/* How things answer you */
+export const CURSOR_OPEN_RATE = 9; // how fast the cursor opens over a page you can enter
+export const CURSOR_OPEN_HEAD = 1.28; // how much wider its head gets there
+export const CURSOR_OPEN_KNOB = 0.45; // and how much smaller its grey middle
+export const DIRECTION_REST_OPACITY = 0.62; // a direction's label when you are not heading its way
+export const DIRECTION_LEAN_SCALE = 1.08; // how much the label of the way you are heading grows
 /* How things arrive */
-export const PAGE_ARRIVE_MS = 900; // a found page takes this long to fade up and settle
-export const PAGE_ARRIVE_SCALE = 0.94; // and starts this much smaller
+/* (A found page fades in inside its placeholder; that timing is in styles.css, on .card.pagecard.) */
 /* Footsteps between the pages you actually entered, in order */
 export const FOOT_OPACITY = 0.13;
 export const FOOT_LENGTH = 26; // of one footprint, in world pixels
@@ -340,3 +345,49 @@ export const WEAR_PATH_WIDTH = 30; // world units
 export const WEAR_GRASS_OPACITY = 0.24;
 export const WEAR_DOT_OPACITY = 0.3;
 export const WEAR_PATH_OPACITY = 0.55;
+
+/* ---------- Your home space (a mock, to try the interaction; SPEC section 4). Nothing in it is shared or sent anywhere. ---------- */
+export const HOMESPACE_ON = true; // false takes away the "home" button and the space behind it
+export const HOMESPACE_RATE = 3.4; // how fast the field gives way to your space, and back
+export const HOMESPACE_ARRIVE_SCALE = 0.9; // your space starts this much smaller and grows as it arrives
+export const HOMESPACE_ROAM: [number, number] = [2300, 1600]; // how far from the middle of your space you can walk, sideways and up or down
+/* The colour of the ground there: x, y, then a colour from the field's own palette (muted the same way as the directions). */
+export const HOMESPACE_GLOWS: [number, number, number, number, number][] = [
+  [-900, -350, 118, 232, 70], [1100, 650, 198, 242, 120], [500, -1100, 255, 214, 100], [-1700, 900, 143, 188, 255], [2100, -500, 255, 160, 195],
+];
+export const HOMESPACE_GLOW_RADIUS = 1250;
+/** Where the topography lines of your space are read from the made-up ground, so they are not the field's lines. */
+export const HOMESPACE_GROUND = { x: 41000, y: -27000 };
+/* The garden as it is the first time you come: which drawing, and where its feet stand. Lilith's own, as a start. */
+export const HOMESPACE_STARTER: [string, number, number][] = [
+  ["sign", -150, 260], ["tree", -1240, -260], ["pine", -900, -480], ["pine", -1010, -120], ["birdhouse", 620, -330],
+  ["blanket", 520, 620], ["swing", -820, 760], ["bench", 1290, 40], ["tree", 1560, -420], ["flowers", -360, 520],
+  ["flowers", 930, 260], ["flowers", -1420, 420], ["flowers", 240, -560],
+];
+/* The garden's pen: one even, unhurried line, after nendo's sketches. In a drawing's own units, as INK_WIDTH is. */
+export const GARDEN_PEN = {
+  width: 2.8, // about 1.4px on screen
+  wobble: 1.5, // how far the hand drifts off the line
+  wave: 32, // over what length it drifts; larger is calmer
+  tremor: 0.22, // a smaller, quicker shake on top of the drift, as a share of it
+  corner: 9, // how round a corner is, unless a drawing says otherwise
+  step: 3, // the line is made of pieces this long
+};
+export const THING_SIZE = 1.5; // garden drawings are drawn this many times their own size
+export const THING_NEAR: [number, number] = [420, 1300]; // a drawing comes clear when you or the cursor come this near (world units)
+export const THING_REST_OPACITY = 0.4; // how faint a drawing is from far off
+export const THING_OPACITY = 0.82; // and how strong it is close up
+export const THING_REST_SCALE = 0.93; // from far off it is drawn this much smaller, and grows from its feet as you come near
+export const KEPT_WIDTH = 560; // a kept page's slip, in world units
+export const KEPT_NEAR: [number, number] = [280, 780]; // a kept page comes up when you or the cursor come this near
+export const KEPT_REST_SCALE = 0.42; // tucked away, it is this share of its full size
+export const KEPT_REST_OPACITY = 0.62;
+export const KEPT_REST_BLUR = 5; // and blurred by this much, in world units
+export const KEPT_LIFT = 44; // how far it rises off the ground as it comes up
+export const KEPT_OPEN_AT = 0.8; // how far up before its lines show and a click opens the page
+export const TUFT_COUNT = 110; // tufts of grass scattered over the ground
+export const TUFT_OPACITY = 0.3;
+export const SHELF_THUMB = 42; // size of a drawing on the shelf, in screen pixels
+export const SHELF_KEEPS = 30; // how many pages you met are remembered for the shelf; the oldest go first
+export const HOMESPACE_STAND_INS = 6; // web app only: things from the curated set put on the shelf as if you had met them, so there is something to drag
+export const HOMESPACE_STORE = "encounter-homespace"; // where your space is kept, in this browser only
