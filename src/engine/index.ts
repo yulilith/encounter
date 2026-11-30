@@ -1,5 +1,6 @@
 /* Starts the walk loop against the DOM that React has already built. Returns a stop function. */
-import { BG_DOWNSCALE, NARROW_WIDTH, REST_AT, ZOOM_OUT, ZOOM_OUT_NARROW } from "../config";
+import { BG_DOWNSCALE, GRAIN_CONTRAST, GRAIN_OPACITY, GRAIN_TILE, NARROW_WIDTH, REST_AT, ZOOM_OUT, ZOOM_OUT_NARROW } from "../config";
+import { seeded } from "../world/random";
 import { $, host } from "../host";
 import { attachInput } from "./input";
 import { render, type Els } from "./render";
@@ -9,10 +10,26 @@ import { step } from "./step";
 /** Starts the frames again after the interface was put away. */
 export let wakeEngine: () => void = () => {};
 
+/* Grain over the colour field: one small tile of random light and dark specks, repeated. Drawn once per size.
+   It is drawn on a canvas, not loaded as a picture, so a site's rules about pictures can't block it. */
+function drawGrain(cv: HTMLCanvasElement) {
+  /* One speck per pixel of the screen itself, however dense the screen is, so the grain is as fine as it can be. */
+  const dpr = devicePixelRatio || 1;
+  cv.width = Math.round(S.W * dpr); cv.height = Math.round(S.H * dpr);
+  cv.style.opacity = String(GRAIN_OPACITY);
+  const g = cv.getContext("2d")!;
+  if (!GRAIN_OPACITY) return;
+  const tile = document.createElement("canvas"); tile.width = tile.height = GRAIN_TILE;
+  const t = tile.getContext("2d")!, img = t.createImageData(GRAIN_TILE, GRAIN_TILE), rnd = seeded("grain");
+  for (let i = 0; i < img.data.length; i += 4) { const v = 127.5 + (rnd() + rnd() - 1) * 127.5 * GRAIN_CONTRAST * 2; img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.max(0, Math.min(255, v)); img.data[i + 3] = 255; }
+  t.putImageData(img, 0, 0);
+  g.fillStyle = g.createPattern(tile, "repeat")!; g.fillRect(0, 0, cv.width, cv.height);
+}
+
 export function startEngine(): () => void {
   const bg = $<HTMLCanvasElement>("bg"), lines = $<HTMLCanvasElement>("lines"), top = $<HTMLCanvasElement>("sketchTop");
   const els: Els = {
-    world: $("world"), page: $("page"), edges: $("edges"), stick: $("stick"), bg, lines,
+    world: $("world"), page: $("page"), edges: $("edges"), stick: $("stick"), bg, lines, grain: $<HTMLCanvasElement>("grain"),
     bctx: bg.getContext("2d")!, lctx: lines.getContext("2d")!, tctx: top.getContext("2d")!,
     marks: [],
     sBody: $("sBody"), sTail1: $("sTail1"), sTail2: $("sTail2"), sLobe: $("sLobe"), sKnob: $("sKnob"),
@@ -31,6 +48,7 @@ export function startEngine(): () => void {
     S.W = innerWidth; S.H = innerHeight; S.Zm = S.W < NARROW_WIDTH ? ZOOM_OUT_NARROW : ZOOM_OUT; S.DPR = Math.min(2, devicePixelRatio || 1);
     bg.width = Math.max(40, Math.round(S.W / BG_DOWNSCALE)); bg.height = Math.max(30, Math.round(S.H / BG_DOWNSCALE));
     lines.width = top.width = Math.round(S.W * S.DPR); lines.height = top.height = Math.round(S.H * S.DPR);
+    drawGrain(els.grain);
     measure();
     const p = els.page.style;
     p.width = S.W + "px"; p.height = S.H + "px"; p.left = -S.W / 2 + "px"; p.top = -S.H / 2 + "px";

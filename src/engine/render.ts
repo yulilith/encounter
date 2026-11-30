@@ -2,7 +2,7 @@
    Ported from the reference. */
 import {
   BLOOM_RADIUS, CURSOR_BODY_R, CURSOR_KNOB_R, CURSOR_LOBE_R, CURSOR_TAIL1_R, CURSOR_TAIL2_R, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
-  PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
+  PAGE_HALO, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, GLOWS, HUBS, depthScale, layered, S, type Card } from "./state";
@@ -20,7 +20,7 @@ function hole(el: HTMLElement, ox: number, oy: number, x: number, y: number, w: 
 
 export type Els = {
   world: HTMLElement; page: HTMLElement; edges: HTMLElement; stick: HTMLElement;
-  bg: HTMLCanvasElement; lines: HTMLCanvasElement;
+  bg: HTMLCanvasElement; lines: HTMLCanvasElement; grain: HTMLCanvasElement;
   bctx: CanvasRenderingContext2D; lctx: CanvasRenderingContext2D; tctx: CanvasRenderingContext2D;
   marks: { c: Card; el: HTMLElement }[];
   sBody: Element; sTail1: Element; sTail2: Element; sLobe: Element; sKnob: Element;
@@ -47,7 +47,7 @@ function drawLines(els: Els, z: number) {
   const a = smooth(0.3, 1, k);
   lctx.lineCap = lctx.lineJoin = "round";
   /* Where people have walked, as wear on the ground */
-  drawWear(lctx, z, a);
+  if (SHOW_WEAR) drawWear(lctx, z, a);
   /* Strands: from each crossing to the things that share it */
   lctx.setLineDash([2, 9]); lctx.lineWidth = 1.4; lctx.strokeStyle = `rgba(35, 53, 143, ${0.2 * a})`;
   for (const h of HUBS) {
@@ -79,7 +79,7 @@ export function render(els: Els) {
   const fade = mix(1, 0.86 - Math.min(d / 3000, 0.5), k) * stays;
   page.transform = `translate(${cam.x * (1 - lens)}px, ${cam.y * (1 - lens)}px) scale(${ps * lens})`;
   page.borderRadius = PAGE_RADIUS_OUT * k + "px";
-  page.boxShadow = k > 0.01 || lateral ? `0 0 ${180 * Math.max(k, 0.3)}px ${70 * k}px rgba(255,255,255,${0.55 * k * stays})` : "none";
+  page.boxShadow = k > 0.01 || lateral ? `0 0 ${180 * Math.max(k, 0.3)}px ${70 * k}px rgba(255,255,255,${0.55 * k * stays * PAGE_HALO})` : "none";
   const box = S.pageBox, cx = W / 2 - cam.x * z * lens + lateral * SWIPE_PUSH, cy = H / 2 - cam.y * z * lens;
   box.scale = z * ps * lens; box.w = W * box.scale; box.h = H * box.scale; box.x = cx - box.w / 2; box.y = cy - box.h / 2;
   if (host.live) {
@@ -88,13 +88,13 @@ export function render(els: Els) {
     const seen = stays > 0.02 && box.x < W && box.x + box.w > 0 && box.y < H && box.y + box.h > 0;
     if (seen) host.live.frame(cx - W / 2, cy - H / 2, box.scale);
     const r = PAGE_RADIUS_OUT * k * box.scale;
-    if (seen) { hole(els.bg, els.bg.offsetWidth * 3 / 56, els.bg.offsetHeight * 3 / 56, box.x, box.y, box.w, box.h, r); hole(els.lines, 0, 0, box.x, box.y, box.w, box.h, r); }
-    else els.bg.style.clipPath = els.lines.style.clipPath = "none";
+    if (seen) { hole(els.bg, els.bg.offsetWidth * 3 / 56, els.bg.offsetHeight * 3 / 56, box.x, box.y, box.w, box.h, r); hole(els.lines, 0, 0, box.x, box.y, box.w, box.h, r); hole(els.grain, 0, 0, box.x, box.y, box.w, box.h, r); }
+    else els.bg.style.clipPath = els.lines.style.clipPath = els.grain.style.clipPath = "none";
     page.backdropFilter = blur; page.background = `rgba(238, 236, 232, ${(1 - fade).toFixed(3)})`;
     page.filter = "none"; page.opacity = seen || stays > 0.02 ? "1" : "0";
   } else {
     page.backdropFilter = "none"; page.background = "";
-    els.bg.style.clipPath = els.lines.style.clipPath = "none";
+    els.bg.style.clipPath = els.lines.style.clipPath = els.grain.style.clipPath = "none";
     page.filter = blur;
     page.opacity = String(fade);
   }
@@ -118,7 +118,7 @@ export function render(els: Els) {
       soft((W / 2 + head.x * m) * q, (H / 2 + head.y * m) * q, m * q * 1.15, `${r | 0},${g | 0},${b | 0}`, 0.8 * headK * glow);
     }
     const clock = performance.now() / 1000;
-    for (const p of S.wake) soft((W / 2 + (p.x - cam.x) * z) * q, (H / 2 + (p.y - cam.y) * z) * q, WAKE_RADIUS * z * q, p.c.map(v => v | 0).join(","), 0.3 * (1 - (clock - p.t) / WAKE_LIFE) * glow);
+    if (SHOW_WAKE) for (const p of S.wake) soft((W / 2 + (p.x - cam.x) * z) * q, (H / 2 + (p.y - cam.y) * z) * q, WAKE_RADIUS * z * q, p.c.map(v => v | 0).join(","), 0.3 * (1 - (clock - p.t) / WAKE_LIFE) * glow);
     for (const c of CARDS) {
       const cx = (W / 2 + wrapX(c.x - cam.x) * z) * q, cy = (H / 2 + wrapY(c.y - cam.y) * z) * q;
       if (c.bloom > 0.01) soft(cx, cy, BLOOM_RADIUS * z * q, "250,188,238", 0.72 * c.bloom * glow);

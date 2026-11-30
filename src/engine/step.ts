@@ -1,6 +1,6 @@
 /* One tick of the walk: movement, heading, meeting, and what comes into focus. Ported from the reference. */
 import {
-  BLOOM_RATE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
+  BLOOM_RATE, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
   ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
   HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
@@ -215,7 +215,7 @@ export function step(dt: number) {
   /* The warm wake you leave in the colour field */
   const clock = clockMs / 1000;
   S.wake = S.wake.filter(p => clock - p.t < WAKE_LIFE);
-  if (mode && k > LIVE_AT && Math.hypot(cam.x - S.lastStamp.x, cam.y - S.lastStamp.y) > WAKE_STEP) {
+  if (SHOW_WAKE && mode && k > LIVE_AT && Math.hypot(cam.x - S.lastStamp.x, cam.y - S.lastStamp.y) > WAKE_STEP) {
     S.wake.push({ x: cam.x, y: cam.y, t: clock, c: tintAt(cam.x, cam.y) });
     S.lastStamp.x = cam.x; S.lastStamp.y = cam.y;
   }

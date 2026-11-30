@@ -1,12 +1,13 @@
 /* Everything the walk loop reads and writes each frame. Kept out of React on purpose:
    React builds the structure once, and the engine moves it. */
 import {
-  ARTICLE_SIDESTEP, ARTICLE_SPACING, ARTICLE_STEPS, CORNER_STEPS, PATH_EXTEND_WITHIN, CROSSING_BLOB_COLOURS, DIRECTION_GLOW_REACH, DROPS, PAGE_SCALE_OUT,
+  ARTICLE_SPACING, ARTICLE_STEPS, CORNER_STEPS, PATH_EXTEND_WITHIN, CROSSING_BLOB_COLOURS, DIRECTION_COLOURS, DIRECTION_MUTE, DIRECTION_GLOW_REACH, DROPS, PAGE_SCALE_OUT,
   DEPTH_GLOW_STEPS, DEPTH_LAYERS, DEPTH_NEAREST, DEPTH_SPREAD,
 } from "../config";
 import { host } from "../host";
 import { DIRS, PLACES, dirsOf, isCorner, type Dir, type Place } from "../directions/types";
 import { seeded } from "../world/random";
+import { scatter, type Spot } from "./scatter";
 import { setWorld, WORLD } from "../world";
 import type { WorldContent } from "../world/types";
 
@@ -68,18 +69,29 @@ export const layered = () => DEPTH_LAYERS && host.extension;
 /** How big a layer is drawn, this many layers away from the one you are on (negative: it has come past you). */
 export const depthScale = (away: number) => 1 / Math.max(DEPTH_NEAREST, 1 + away * DEPTH_SPREAD);
 
+/** A direction's colour as it is shown: its colour from the config, pulled toward a grey of the same lightness. */
+export function directionColour(dir: Dir): [number, number, number] {
+  const [r, g, b] = DIRECTION_COLOURS[dir], grey = 0.299 * r + 0.587 * g + 0.114 * b;
+  return [r, g, b].map(v => Math.round(v + (grey - v) * DIRECTION_MUTE)) as [number, number, number];
+}
+
+/* The scattered spots of each layer, worked out once. The same layer always comes out the same. */
+const spots = new Map<number, Spot[]>();
+function spotsFor(i: number): Spot[] {
+  let s = spots.get(i);
+  if (!s) spots.set(i, s = scatter(PLACES.map(p => dirsOf(p).reduce<[number, number]>((v, d) => [v[0] + UNIT[d][0], v[1] + UNIT[d][1]], [0, 0])), 1 / ARTICLE_SPACING, seeded("layer-" + i)));
+  return s;
+}
+
 /** One place for a page: the given number of steps out along a direction or corner. Where it sits never changes between visits. */
 function placeAt(place: Place, i: number): Card {
   const [cellX, cellY] = cell();
-  let ux = 0, uy = 0;
-  for (const d of dirsOf(place)) { ux += UNIT[d][0]; uy += UNIT[d][1]; }
-  const rnd = seeded("articles-" + place);
-  for (let n = 0; n < i * 2; n++) rnd();
-  const sx = (rnd() * 2 - 1) * ARTICLE_SIDESTEP, sy = (rnd() * 2 - 1) * ARTICLE_SIDESTEP;
+  /* Its spot among the pages of its layer (or, in the flat field, of its ring). */
+  const spot = spotsFor(i)[PLACES.indexOf(place)], out = DEPTH_LAYERS ? 1 : i + 1;
   return {
     id: `${place}-${i}`, kind: "note", title: "", body: "", why: "", strands: [], members: [],
     /* In layers, every step of a path lies one step out sideways, and its number is how deep it is. */
-    x: ux * (DEPTH_LAYERS ? 1 : i + 1) * cellX + sx, y: uy * (DEPTH_LAYERS ? 1 : i + 1) * cellY + sy, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
+    x: spot.x * out * cellX, y: spot.y * out * cellY, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
   };
 }
 
@@ -97,9 +109,9 @@ export function initDirections() {
   for (const place of PLACES) for (let i = 0; i < (isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS); i++) places.push(placeAt(place, i));
   CARDS = places; HUBS = [];
   byId = Object.fromEntries(CARDS.map(c => [c.id, c])); hubOf = {};
-  GLOWS = DIRS.map((dir, i) => {
+  GLOWS = DIRS.map(dir => {
     const [ux, uy] = UNIT[dir], reach = (DEPTH_LAYERS ? DEPTH_GLOW_STEPS : ARTICLE_STEPS) * (ux ? innerWidth : innerHeight) * PAGE_SCALE_OUT * ARTICLE_SPACING * DIRECTION_GLOW_REACH;
-    return { x: ux * reach, y: uy * reach, colour: CROSSING_BLOB_COLOURS[(i * 2) % CROSSING_BLOB_COLOURS.length] };
+    return { x: ux * reach, y: uy * reach, colour: directionColour(dir) };
   });
 }
 

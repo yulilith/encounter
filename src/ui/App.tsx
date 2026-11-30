@@ -25,6 +25,7 @@ const World = memo(function World() {
   return (
     <>
       <canvas id="bg" aria-hidden="true" />
+      <canvas id="grain" aria-hidden="true" />
       <canvas id="lines" aria-hidden="true" />
       <div id="world">
         <StartPage />

@@ -32,7 +32,8 @@ export const ZOOM_OUT = 0.5;
 export const ZOOM_OUT_NARROW = 0.42;
 export const NARROW_WIDTH = 720;
 export const PAGE_SCALE_OUT = 0.72;
-export const PAGE_RADIUS_OUT = 46;
+export const PAGE_RADIUS_OUT = 0; // pages keep square corners (was 46)
+export const PAGE_HALO = 0; // strength of the white glow around the page you stepped off; 0 is none (was 1)
 export const ENTER_RATE = 3.2;
 export const ENTER_RATE_REDUCED = 30;
 export const HOME_RATE = 4.6; // how fast the camera returns to the page on leaving
@@ -58,7 +59,12 @@ export const PATH_EXTEND_STEPS = 2; // pages added to a path each time you near 
 export const PATH_EXTEND_WITHIN = 2; // flat field only: how close to the last page of a path you come before more is looked for, in steps along it
 export const PAGES_LOAD_AHEAD = true; // a found page starts loading at once, so it is there when you reach it; false waits until it is near (DEPTH_LOAD_AHEAD) and in view
 export const ARTICLE_SPACING = 1.42; // how far apart pages sit along a direction, in page widths (or heights)
-export const ARTICLE_SIDESTEP = 120; // how far a card may sit off its direction's line, so they don't form a ruler
+/* Pages are scattered, not laid on a grid. Distances are in steps (one step is ARTICLE_SPACING pages). */
+export const PAGE_REACH: [number, number] = [0.84, 1.3]; // how far out a page sits along left, right, up or down
+export const PAGE_REACH_CORNER: [number, number] = [0.78, 1.08]; // the same for a corner, whose direction is already longer
+export const PAGE_SWING_DEG = 17; // how far a page may swing around the middle, away from its direction
+export const PAGE_GAP = 0.05; // the least space left between two pages
+export const PAGE_REACH_MAX = 1.55; // no page sits further out than this, sideways or up and down
 export const DIRECTION_GLOW_REACH = 0.9; // where each direction's colour sits, as a share of its furthest step
 export const DIRECTION_LABEL_MAX_CHARS = 40;
 export const PAGE_MEET_RADIUS = 520; // how close to a page's middle you come before you meet it (pages are bigger than the old cards)
@@ -201,6 +207,11 @@ export const CROSSING_BLOB_RADIUS = 1150;
 export const CROSSING_BLOB_COLOURS: [number, number, number][] = [
   [118, 232, 70], [104, 224, 176], [198, 242, 120], [143, 188, 255], [200, 166, 255], [122, 210, 232], [170, 236, 110],
 ];
+/* In the extension the colours stand for the four directions: one colour each, lying out that way. Opposite directions get colours far apart. All four are from the palette above and below. */
+export const DIRECTION_COLOURS: Record<"left" | "right" | "up" | "down", [number, number, number]> = {
+  left: [118, 232, 70], right: [200, 166, 255], up: [255, 214, 100], down: [143, 188, 255],
+};
+export const DIRECTION_MUTE = 0.45; // how far each direction's colour is pulled toward grey: 0 is the full colour, 1 is grey
 /* Warm colour with no strand under it, out past the ring between each pair of neighbouring crossings.
    These are the reference's warm blobs, spread round the outskirts now that there is no "left side". */
 export const OUTSKIRT_REACH = 1.6; // how far out, as a multiple of the midpoint between two crossings
@@ -234,6 +245,11 @@ export const LANDMARK_GAP = 26; // between the card's top edge and the drawing's
 
 /* Your own trail: blue ink, like everything a person leaves. Sizes in screen pixels. */
 export const SHOW_TRAIL = false; // the line drawn behind you as you walk
+export const SHOW_WAKE = false; // the warm patches of colour left in the field where you have just walked
+export const SHOW_WEAR = false; // the marks earlier walks wear into the ground (ticks, dots, pale paths)
+export const GRAIN_OPACITY = 0.4; // strength of the grain over the colour field; 0 is none
+export const GRAIN_TILE = 256; // the grain repeats every this many screen pixels
+export const GRAIN_CONTRAST = 0.5; // 1 is specks of pure black and white, lower is softer and reads as finer
 export const SHOW_WALKER = false; // the small figure at the middle of the screen
 export const TRAIL_WIDTH = 5;
 export const TRAIL_THINNING = 0.5;

@@ -35,6 +35,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #space.out, #space.out * { cursor: none; }
 #space.out { touch-action: none; }
 #bg { position: absolute; inset: -6%; width: 112%; height: 112%; filter: blur(16px); }
+#grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: overlay; }
 #lines, #sketchTop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 
@@ -100,10 +101,9 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #key:focus-visible, #summary button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* A real page in the field: the page itself in a frame, the size of the page you stepped off */
-.card.pagecard { background: var(--page); overflow: visible; box-shadow: 0 0 120px 40px rgba(255, 255, 255, .5); }
+.card.pagecard { background: var(--page); overflow: visible; }
 .card.pagecard iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: inherit; pointer-events: none; background: var(--page); }
 .card.pagecard .why { position: absolute; left: 0; right: 0; top: calc(100% + 26px); text-align: center; font-size: 48px; min-height: 0; }
-.card.pagecard.met { outline: 5px solid rgba(35, 53, 143, .35); }
 /* A place where a page is being looked for */
 .card.pagecard.looking { background: rgba(255, 255, 255, .28); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7); display: grid; place-items: center; }
 .look { font-family: var(--hand); font-size: 57px; line-height: 1.1; color: var(--hand-ink); opacity: .7; text-align: center; padding: 0 60px; }
@@ -113,8 +113,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 .dir.right { right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; justify-items: end; text-align: right; }
 .dir.up { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; justify-items: center; text-align: center; }
 .dir.down { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; justify-items: center; text-align: center; }
-.dir button { border: 0; background: none; padding: 2px 4px; font: 400 21px/1.05 var(--hand); color: var(--hand-ink); text-align: inherit; border-bottom: 1px dashed rgba(58, 57, 54, .35); }
-.dir button:hover, .dir button:focus-visible { border-bottom-style: solid; outline: none; }
+.dir button { border: 0; background: none; padding: 2px 4px; font: 400 21px/1.05 var(--hand); color: var(--hand-ink); text-align: inherit; border-radius: 8px; transition: background .2s ease; }
+.dir button:hover, .dir button:focus-visible { background: rgba(255, 255, 255, .55); outline: none; }
 .dir input { width: 220px; max-width: 30vw; box-sizing: border-box; border: 0; border-radius: 999px; padding: 6px 14px; font: 400 20px/1.1 var(--hand); color: var(--hand-ink); background: rgba(255, 255, 255, .85); outline: none; box-shadow: inset 0 0 0 1.5px var(--hand-ink); text-align: inherit; }
 .dir small { font: 400 12px var(--sans); color: var(--soft); min-height: 14px; }
 #space.out .dir button { cursor: pointer; }
