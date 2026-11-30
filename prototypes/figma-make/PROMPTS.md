@@ -132,20 +132,28 @@ Build a single-screen interaction prototype called "Encounter". I am pasting a w
 WHAT IT IS
 A full-screen space filled with web pages, shown as small plain rectangles, that you move through. The build opens directly in this space. There is no starting web page, no enter button or key, and no exit: the space is the whole build.
 
-THIS BUILD: "STREAM" (carried forward through tiles)
+THIS BUILD: "STREAM" (one layer at a time, with depth revealed between layers)
 Layout
-- You fly forward through a deep volume of tiles. Each tile has a sideways position (x, y) and a depth z between 0 and 4400. Depth wraps around, so the stream never ends.
-- Sideways position encodes perspective: a tile sits 260 + degree × 1800 px from the centre line in its perspective's direction (left, right, up or down), spread ±820 px across. Steering left takes you in among the "people who drive in" tiles, and so on.
-- Projection: scale = 900 / distance ahead. Tiles tilt with their horizontal screen position (rotateY up to about ±46°), so they angle away at the sides like a tunnel. Tiles fade in from far away and fade out in the last 260 before they pass you.
+- The tiles sit on 4 flat layers stacked in depth, 900 apart. Depth wraps around, so going deeper never ends.
+- At rest you see ONLY the layer you are on. It is drawn flat, at scale 1, and every other layer is fully invisible.
+- Within a layer, sideways position encodes perspective: a tile sits 200 + degree × 900 px from the centre in its perspective's direction (left, right, up or down), spread ±560 px across. Steering left takes you in among the "people who drive in" tiles, and so on.
+- Projection: the layer you are on is 760 away and scale = 760 / distance, so deeper layers are smaller. Tiles tilt only slightly with their horizontal screen position (rotateY up to about ±18° while travelling, 20% of that at rest), so a layer reads as nearly flat.
 Movement and physics
-- A current always carries you forward at 150 px/s. Scrolling adds speed (wheel delta × 3.2, up to ±2600, so you can also back up); the speed always eases back to 150 (rate 1.6 per second).
-- The pointer steers. Its offset from the screen centre (with a 10% dead zone) sets a sideways velocity of up to 620 px/s, eased in at rate 3 per second. Holding the pointer to one side keeps taking you further that way, up to 1900 px from the centre line. Arrow keys steer too.
-- Tiles part to let you through: a tile within 330 px of your path sideways, and within 1600 ahead, is pushed outward by up to 280 px, more strongly the closer it is.
-- While the pointer is over an article tile, or the reading panel is open, the current and the steering both drop to 12% so the tile can be read and clicked.
-- Heading line: "the current is taking you toward <perspective>".
+- Two-finger scroll moves you through depth, directly linked to the gesture (depth += wheel deltaY × 1.3). Scrolling the other way moves back.
+- THE KEY BEHAVIOUR: when you start scrolling, the deeper layers fade in gently (rate 5 per second), so the depth of the space is visible while you travel. This must feel calm and airy, never crowded:
+  - Each layer further away is much fainter: opacity × 0.42 per layer of distance (about 0.42, 0.18, 0.07), and slightly blurred (1.5px, 3px).
+  - On the deeper layers only the 40 article tiles show. The small background tiles only ever appear on the layer you are on.
+  - The layer you are leaving does not fly past your face. It fades out as it approaches and is gone by the time it has come 40% of a layer gap toward you.
+- When the scroll stops (no wheel event for 140ms), you settle onto a layer with an eased snap (rate 7 per second): the next layer in the direction you were going if you travelled more than 15% of the way, otherwise back to the one you left. Once you are within 5 px of it, the other layers fade out again (rate 3.5 per second), leaving just the new layer.
+- Tiles that come nearer than your layer part to let you through: one within 330 px of the centre of the screen is pushed outward by up to 280 px, more strongly the closer it gets to you.
+- The pointer steers sideways within the layer. Its offset from the screen centre (with a 10% dead zone) sets a sideways velocity of up to 620 px/s, eased in at rate 3 per second, up to 1100 px from the centre. Arrow keys steer too. Dragging also pans.
+- While the pointer is over an article tile, or the reading panel is open, steering drops to 12% so the tile can be read and clicked.
+- There is no automatic forward motion. Nothing moves in depth unless you scroll.
+- Heading line: "you are leaning toward <perspective>".
+- A small grey hint at the bottom centre: "two-finger scroll to go a layer deeper, or back · point to steer".
 
 TILES
-- 40 article tiles plus 72 small background tiles with no interaction. Each tile is a plain rectangle that looks like a miniature web page: a thin nav row (a dot and three short lines), a picture block (soft radial-gradient placeholder), a small headline and a few grey text lines. Corner radius 2px, a very faint shadow. No card, frame or padding around it.
+- 40 article tiles plus 72 small background tiles, shared evenly across the 4 layers with no interaction. Each tile is a plain rectangle that looks like a miniature web page: a thin nav row (a dot and three short lines), a picture block (soft radial-gradient placeholder), a small headline and a few grey text lines. Corner radius 2px, a very faint shadow. No card, frame or padding around it.
 - No caption is visible by default. Only while the pointer is over an article tile, show beneath it: a small grey source line, the title, and a grey "why" line (for example "further toward people who live on the street"). The hovered tile gets a 1px black outline. If tiles overlap, the nearest (largest on screen) wins.
 - Clicking a tile (a press that moves less than 6px) opens a reading panel on the right: picture, source, title, why line, one paragraph of placeholder text, and a greyed "read the original (not wired up)" chip. A close button or Esc closes it.
 

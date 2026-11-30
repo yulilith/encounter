@@ -84,7 +84,7 @@ body { --ground: #efefed; --text: #111; --soft: #7a7a78; --ink: #111; --glass: r
   <div id="world"></div>
 
   <div id="head" class="hud"><span id="headS">you are near</span><b id="headB">where you started</b></div>
-  <div id="how" class="hud">the current carries you · point to steer · scroll to go faster or back up</div>
+  <div id="how" class="hud">two-finger scroll to go a layer deeper, or back · point to steer</div>
 
   <aside id="detail" aria-live="polite">
     <button id="dClose">close</button>
@@ -104,10 +104,13 @@ const CONFIG = {
   dustCount: 72,
   intro: { rate: 2.6, zoomFrom: 1.9 },
   stream: {
-    focal: 900, depth: 4400, lateral: 1900, spread: 820,
-    baseSpeed: 150, wheelPush: 3.2, speedFriction: 1.6, maxSpeed: 2600,
+    focal: 760, layers: 4, layerGap: 900,       // the layer you are on sits `focal` away, so it is drawn at scale 1
+    lateral: 1100, spread: 560,
+    wheelGain: 1.3, idleMs: 140, commit: 0.15, snap: 7,   // scroll moves you in depth; when it stops you settle on a layer
+    showIn: 5, showOut: 3.5, settled: 5,        // how fast the other layers appear and fade
+    depthDim: 0.42, leaveFade: 0.4,             // each layer further away is this much fainter; the layer you leave is gone by this share of the gap
     steer: 620, steerEase: 3, deadZone: 0.1, slowOnMeet: 0.12,
-    partRadius: 330, partPush: 280, partDepth: 1600, near: 110, tilt: 46,
+    partRadius: 330, partPush: 280, near: 110, tilt: 18, restTilt: 0.2,
   },
 };
 
@@ -176,9 +179,9 @@ for (let i = 0; i < CONFIG.dustCount; i++) {
 // where each tile sits
 cards.forEach(c => {
   const S = CONFIG.stream, d = P[c.p].dir;
-  // a wide plane of lanes you fly through
-  const perp = [-d[1], d[0]], along = 260 + c.deg * (S.lateral - 100);
-  c.pos = { x: d[0] * along + perp[0] * c.u * S.spread, y: d[1] * along + perp[1] * c.u * S.spread, z: R() * S.depth };
+  // a stack of flat layers; within a layer, each perspective sits off to its own side
+  const perp = [-d[1], d[0]], along = 200 + c.deg * (S.lateral - 200);
+  c.pos = { x: d[0] * along + perp[0] * c.u * S.spread, y: d[1] * along + perp[1] * c.u * S.spread, z: (cards.indexOf(c) % S.layers) * S.layerGap };
   c.off = { x: 0, y: 0 }; c.blur = 0; c.vis = false; c.sx = 0; c.sy = 0; c.sc = 0;
 });
 
@@ -189,7 +192,7 @@ const st = {
   out: true, intro: 0, t: 0, met: null, open: null,
   ptr: { x: W / 2, y: H / 2, in: false, down: false, moved: 0, lx: 0, ly: 0 },
   keys: new Set(),
-  cam: { x: 0, y: 0, z: 0, vx: 0, vy: 0, speed: CONFIG.stream.baseSpeed },
+  cam: { x: 0, y: 0, z: 0, vx: 0, vy: 0, dir: 1, lastWheel: -1e9, show: 0 },
 };
 const body = document.body; body.classList.add('out');
 // ---------- reading panel ----------
@@ -231,7 +234,8 @@ space.addEventListener('pointerleave', () => { st.ptr.in = false; });
 space.addEventListener('wheel', e => {
   if (!st.out) return; e.preventDefault();
   if (e.target.closest('#detail')) return;
-  st.cam.speed = clamp(st.cam.speed + e.deltaY * CONFIG.stream.wheelPush, -CONFIG.stream.maxSpeed, CONFIG.stream.maxSpeed);
+  if (!e.deltaY) return;
+  const c = st.cam; c.z += e.deltaY * CONFIG.stream.wheelGain; c.dir = Math.sign(e.deltaY); c.lastWheel = performance.now();
 }, { passive: false });
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDetail(); return; }
@@ -271,9 +275,9 @@ function setHeading(vx, vy, mag, verb) {
   }
 }
 
-// A slow current carries you forward. You lean, and tiles part to let you through.
+// One layer at a time. Scrolling carries you to the next one, and only while you are between layers does the whole depth show.
 function stream(dt) {
-  const S = CONFIG.stream, c = st.cam, slow = st.met || st.open ? S.slowOnMeet : 1;
+  const S = CONFIG.stream, c = st.cam, slow = st.met || st.open ? S.slowOnMeet : 1, depth = S.layers * S.layerGap;
   let ax = axisX(), ay = axisY();
   if (!ax && !ay && st.ptr.in && !st.ptr.down && !st.open) {
     const nx = (st.ptr.x / W - 0.5) * 2, ny = (st.ptr.y / H - 0.5) * 2, m = Math.hypot(nx, ny);
@@ -282,19 +286,34 @@ function stream(dt) {
   const e = 1 - Math.exp(-S.steerEase * dt);
   c.vx += (ax * S.steer * slow - c.vx) * e; c.vy += (ay * S.steer * slow - c.vy) * e;
   c.x = clamp(c.x + c.vx * dt, -S.lateral, S.lateral); c.y = clamp(c.y + c.vy * dt, -S.lateral, S.lateral);
-  c.speed += (S.baseSpeed - c.speed) * (1 - Math.exp(-S.speedFriction * dt));
-  c.z += c.speed * slow * dt;
+
+  // once the scroll stops, settle on a layer: the next one if you went far enough, otherwise back
+  const scrolling = performance.now() - c.lastWheel < S.idleMs;
+  const frac = mod(c.z, S.layerGap) / S.layerGap, base = Math.floor(c.z / S.layerGap);
+  const target = (c.dir > 0 ? (frac > S.commit ? base + 1 : base) : (frac < 1 - S.commit ? base : base + 1)) * S.layerGap;
+  if (!scrolling) c.z += (target - c.z) * (1 - Math.exp(-S.snap * dt));
+  const between = scrolling || Math.abs(target - c.z) > S.settled;
+  c.show += ((between ? 1 : 0) - c.show) * (1 - Math.exp(-(between ? S.showIn : S.showOut) * dt));
+
+  const back = S.focal - S.near;   // how far a layer can come toward you before it has passed
   for (const k of cards) {
-    const p = k.pos, zc = mod(p.z - c.z, S.depth);
-    if (zc < S.near) { hide(k); continue; }
+    const p = k.pos, rel = mod(p.z - c.z + back, depth) - back, zc = rel + S.focal;
+    // at rest only the layer you are on is drawn; between layers everything is
+    const here = clamp(1 - Math.abs(rel) / (S.layerGap * 0.45), 0, 1);
+    // between layers the depth shows, but thinly: deeper layers are fainter, only article tiles show on them,
+    // and the layer you are leaving fades away before it can loom up in your face
+    const calm = rel <= 0 ? clamp(1 + rel / (S.layerGap * S.leaveFade), 0, 1) : Math.pow(S.depthDim, rel / S.layerGap);
+    const op = (k.dust ? here * calm : lerp(here, calm, c.show)) * clamp((zc - S.near) / 260, 0, 1) * clamp((depth - back - rel) / S.layerGap, 0, 1);
+    if (op < 0.02) { hide(k); continue; }
     let dx = p.x - c.x, dy = p.y - c.y;
-    const dl = Math.hypot(dx, dy), close = clamp(1 - zc / S.partDepth, 0, 1);
-    if (dl < S.partRadius) { const m = (S.partRadius - dl) / S.partRadius * S.partPush * close, ux = dl > 1 ? dx / dl : (k.u < 0 ? -1 : 1), uy = dl > 1 ? dy / dl : 0; dx += ux * m; dy += uy * m; }
+    // tiles that come nearer than your layer part to let you through
+    const dl = Math.hypot(dx, dy), close = clamp(-rel / back, 0, 1);
+    if (dl < S.partRadius && close > 0) { const m = (S.partRadius - dl) / S.partRadius * S.partPush * close, ux = dl > 1 ? dx / dl : (k.u < 0 ? -1 : 1), uy = dl > 1 ? dy / dl : 0; dx += ux * m; dy += uy * m; }
     const s = S.focal / zc, sx = W / 2 + dx * s, sy = H / 2 + dy * s;
-    const op = clamp((zc - S.near) / 260, 0, 1) * clamp((S.depth - zc) / 1400, 0, 1);
-    put(k, sx, sy, s, clamp(-(sx - W / 2) / W * S.tilt * 2, -60, 60), op * (k.dust ? 0.7 : 1), zc > 4200 ? 3 : zc > 2900 ? 2 : zc > 1900 ? 1 : 0, 100000 / zc);
+    const tilt = -(sx - W / 2) / W * S.tilt * 2 * lerp(S.restTilt, 1, c.show);
+    put(k, sx, sy, s, clamp(tilt, -60, 60), op * (k.dust ? 0.7 : 1), rel > S.layerGap * 2.5 ? 3 : rel > S.layerGap * 1.5 ? 2 : rel > S.layerGap * 0.5 ? 1 : 0, 100000 / zc);
   }
-  setHeading(c.x, c.y, Math.hypot(c.x, c.y) / S.lateral, 'the current is taking you toward');
+  setHeading(c.x, c.y, Math.hypot(c.x, c.y) / S.lateral, 'you are leaning toward');
 }
 
 function meet() {
