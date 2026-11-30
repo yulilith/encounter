@@ -20,9 +20,13 @@
   --ink: #23358f;
   --page: #fbfaf7;
   --rule: #dcd9d1;
-  --sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --read: "Newsreader", Georgia, serif;
-  --hand: "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
+  /* Typefaces (chosen 30 November): Krikikrak for titles and larger text, Aujournuit Regular for small text.
+     The earlier three stay as fallbacks. --start is the stand-in start page, which is not part of Encounter's own voice. */
+  --sans: "Aujournuit", "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --read: "Aujournuit", "Newsreader", Georgia, serif;
+  --hand: "Krikikrak", "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
+  --title: "Krikikrak", "Newsreader", Georgia, serif;
+  --start: "Newsreader", Georgia, serif;
 }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--ground); color: var(--text); font-family: var(--sans); }
 #space { position: fixed; inset: 0; overflow: hidden; background: var(--ground); color: var(--text); font: 400 16px/normal var(--sans); text-align: left; }
@@ -39,7 +43,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 .bar { display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: #eceef0; font-size: 12.5px; color: #4b4f55; }
 .bar i { font-style: normal; color: #868b92; letter-spacing: 8px; }
 .bar span { flex: 1; min-width: 0; padding: 6px 14px; background: #fff; border-radius: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#reader { overflow-y: auto; overflow-x: hidden; color: #1d1c1a; font-family: var(--read); }
+#reader { overflow-y: auto; overflow-x: hidden; color: #1d1c1a; font-family: var(--start); }
 .col { max-width: 640px; margin-inline: auto; padding: 44px 24px 130px; box-sizing: border-box; }
 .mast { font: 400 13px/1 var(--sans); padding-bottom: 12px; border-bottom: 1px solid var(--rule); margin-bottom: 34px; }
 .col h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.06; font-weight: 300; margin: 0 0 10px; text-wrap: balance; }
@@ -51,13 +55,13 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 .card { position: absolute; left: 0; top: 0; width: 680px; box-sizing: border-box; will-change: filter, opacity, transform; }
 .note { padding: 44px 48px; border-radius: 46px; background: var(--glass); box-shadow: inset 0 0 0 2px var(--glass-edge); display: grid; gap: 12px; }
 .src { font-size: 25px; color: var(--soft); }
-.note h2 { margin: 0; font: 300 54px/1.08 var(--read); text-wrap: balance; }
+.note h2 { margin: 0; font: 300 54px/1.08 var(--title); text-wrap: balance; }
 .note p { margin: 0; font: 300 37px/1.34 var(--read); }
 .why { font-family: var(--hand); font-size: 47px; line-height: 1; color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity .8s ease .25s, transform .8s ease .25s; min-height: 47px; }
 .card.met .why, .card.near .why { opacity: 1; transform: none; }
 .hub { padding: 38px 44px; border-radius: 999px; background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .75); text-align: center; display: grid; gap: 8px; width: 600px; }
 .hub .src { font-size: 23px; letter-spacing: .04em; }
-.hub h2 { margin: 0; font: 300 50px/1.1 var(--read); }
+.hub h2 { margin: 0; font: 300 50px/1.1 var(--title); }
 .hub p { margin: 0; font: 300 31px/1.35 var(--read); }
 .traces { display: grid; gap: 10px; margin-top: 6px; }
 .traces:empty { display: none; }
@@ -125,7 +129,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #space.out #detail, #space.out #detail * { cursor: auto; }
 #space.out #detail a, #space.out #detail button { cursor: pointer; }
 #detail .dsrc { font-size: 13px; color: var(--soft); margin: 0; }
-#detail h2 { margin: 0; font: 300 30px/1.12 var(--read); text-wrap: balance; }
+#detail h2 { margin: 0; font: 300 30px/1.12 var(--title); text-wrap: balance; }
 #detail .dbody { margin: 0; font: 300 18px/1.5 var(--read); color: #1d1c1a; }
 #detail .dwhy { margin: 0; font: 400 24px/1.1 var(--hand); color: var(--ink); }
 #dLink { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #fff; font: 400 14px var(--sans); text-decoration: none; }

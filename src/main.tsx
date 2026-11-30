@@ -8,6 +8,15 @@ import { startPresence } from "./shared/presence";
 import { startShared } from "./shared/store";
 import { App } from "./ui/App";
 import "./styles.css";
+import fonts from "./extension/fonts.json";
+
+/* The typefaces that are kept as files (not on Google Fonts) are loaded here for the web app; the extension loads its own. */
+const fontFiles = import.meta.glob("../extension/fonts/*.woff2", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+for (const f of fonts) {
+  const url = fontFiles["../extension/fonts/" + f.file];
+  if (!url || f.family === "Hanken Grotesk" || f.family === "Newsreader" || f.family === "Nanum Pen Script") continue;
+  new FontFace(f.family, `url("${url}")`, { style: f.style, weight: f.weight }).load().then(face => document.fonts.add(face), err => console.warn("a font could not be loaded", f.file, err));
+}
 
 const root = document.getElementById("root")!;
 
