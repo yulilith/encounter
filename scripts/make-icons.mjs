@@ -1,20 +1,22 @@
-/* Draws the extension's toolbar icon at each size Chrome asks for: one soft blob with no edge, made of the four
-   direction colours of the field (green to the left, lilac to the right, yellow above, blue below), on nothing.
+/* Draws the extension's toolbar icon at each size Chrome asks for: one soft blob with no edge, the pale colour of the
+   field's ground, with a little of two of the field's colours in it (lilac on one side, a trace of yellow above), on nothing.
    Run: node scripts/make-icons.mjs [folder]. No libraries: it writes the PNG bytes itself. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 
 /* ---------- What to tune ---------- */
-/* The four direction colours, as in DIRECTION_COLOURS (src/config.ts), and where each lies in the blob (-1 to 1 across the icon). */
+/* What the blob is coloured with, and where each colour lies in it (-1 to 1 across the icon). Mostly the ground, a little
+   darker than in the field so it shows on a white toolbar; the two colours are from DIRECTION_COLOURS (src/config.ts). */
+const GROUND = [206, 202, 195];
 const COLOURS = [
-  { rgb: [118, 232, 70], at: [-0.46, 0.16] },  // left
-  { rgb: [200, 166, 255], at: [0.36, -0.22] },  // right
-  { rgb: [255, 214, 100], at: [0.1, -0.42] }, // up
-  { rgb: [143, 188, 255], at: [-0.12, 0.42] }, // down
+  { rgb: GROUND, at: [-0.3, 0.2] },
+  { rgb: GROUND, at: [0.0, 0.4] },
+  { rgb: [200, 166, 255], at: [0.4, -0.2] }, // lilac
+  { rgb: [255, 214, 100], at: [-0.05, -0.5] }, // yellow
 ];
-const MUTE = 0; // how far the colours are pulled toward grey. The field uses 0.45; an icon this small needs its full colour to read
-const COLOUR_SPREAD = 0.33; // how far each colour reaches into the others: higher blends them more
-const CORE = { light: [255, 252, 246], strength: 0.22, spread: 0.2 }; // the pale middle, like the page you stand on
+const MUTE = 0.22; // how far the colours are pulled toward grey: 0 is the full colour, 1 is grey. The field uses 0.45
+const COLOUR_SPREAD = 0.36; // how far each colour reaches into the others: higher blends them more
+const CORE = { light: [255, 252, 246], strength: 0.28, spread: 0.26 }; // the pale middle, like the page you stand on
 /* The shape: a few soft lobes that run together, so it is a blob and not a disc. Centre, and how wide. */
 const LOBES = [[-0.2, 0.1, 0.42], [0.26, -0.2, 0.36], [0.1, 0.3, 0.3]];
 const FILL = 1.26; // how much of the icon the blob takes up
