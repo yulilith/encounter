@@ -188,8 +188,9 @@ export function render(els: Els) {
 
   /* The direction you are heading toward comes forward; the others sit back. */
   if (host.extension) {
-    /* They come and go with the step off the page and back, and let go when you enter a page. */
-    const shown = smooth(0.3, 0.9, k);
+    /* They come and go with the step off the page and back, and let go when you enter a page.
+       They belong to the field, so they also go while you are in your home space. */
+    const shown = smooth(0.3, 0.9, k) * (1 - HS.k);
     if (!dirEls.length || !dirEls[0].el.isConnected) dirEls = (["left", "right", "up", "down"] as const).map(d => ({ d, el: host.root.querySelector<HTMLElement>(".dir." + d)! })).filter(e => e.el);
     for (const { d, el } of dirEls) {
       const [ux, uy] = d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1];
