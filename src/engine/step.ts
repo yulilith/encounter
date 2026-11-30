@@ -7,7 +7,7 @@ import {
   MEET_AT, MEET_MIN_FLOW, MEET_PUSH, MEET_RADIUS, MEET_REST, MEET_SETTLE, MEET_SKIP_CLEAR, MEET_TIMEOUT_MS,
   MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_SAVE_POINTS, WALK_STEP, WHEEL_TAKE,
   STEER_BY_CURSOR, STEER_CURVE, STEER_DEAD, STEER_FULL, STEER_MAX_SPEED, STEER_MET_SPEED,
-  PAGE_FAR_SCALE, PAGE_MEET_RADIUS, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, REST_AT,
+  PAGE_FAR_SCALE, PAGE_MEET_RADIUS, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, PAGES_LOAD_AHEAD, REST_AT,
   DEPTH_BLUR, DEPTH_COMMIT, DEPTH_DIM, DEPTH_EXTEND_AHEAD, DEPTH_EXTEND_LEAN, DEPTH_HERE, DEPTH_IDLE_MS, DEPTH_LEAVE_FADE, DEPTH_LOAD_AHEAD,
   DEPTH_OVER, DEPTH_ROAM, DEPTH_SETTLED, DEPTH_SHOW_IN, DEPTH_SHOW_OUT, DEPTH_SNAP,
 } from "../config";
@@ -169,6 +169,8 @@ export function step(dt: number) {
     }
     const onMyLayer = !inLayers || !c.dir || Math.abs(away) < 0.3;
     if (mode && c.dir && !c.empty && (inLayers ? d < leanReach && away > -0.5 && away <= DEPTH_EXTEND_AHEAD : d < endReach)) nearing(c);
+    /* A found page starts loading straight away, wherever it is, so it is there by the time you reach it. */
+    if (PAGES_LOAD_AHEAD && c.dir && !c.empty && !c.loaded) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
     const sx = cam.x + dx, sy = cam.y + dy;
     /* An article's place with nothing in it, and nothing on its way, is not there at all. */
     const vis = (k > 0.03 || c === into) && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note) && (shows > 0.02 || c === into);
