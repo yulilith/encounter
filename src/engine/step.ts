@@ -1,6 +1,6 @@
 /* One tick of the walk: movement, heading, meeting, and what comes into focus. Ported from the reference. */
 import {
-  BLOOM_RATE, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
+  BLOOM_RATE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
   ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
   HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
@@ -179,7 +179,9 @@ export function step(dt: number) {
     if (!vis) { c.r = 0; continue; }
     const a = d > 1 ? (dx * head.x + dy * head.y) / d : 1;
     const along = smooth(FOCUS_AHEAD_DOT[0], FOCUS_AHEAD_DOT[1], a) * S.headK * (1 - smooth(FOCUS_AHEAD_DIST[0], FOCUS_AHEAD_DIST[1], d));
-    const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], d);
+    /* What is near the middle of the screen comes clear, and so does what is under the cursor you steer with. */
+    const dp = STEER_BY_CURSOR && S.ptrSeen ? Math.hypot(dx * far - (S.ptr.x - S.W / 2) / z, dy * far - (S.ptr.y - S.H / 2) / z) : d;
+    const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], Math.min(d, dp));
     c.r += (Math.max(along, near) - c.r) * Math.min(1, dt * FOCUS_RATE);
     /* You meet a thing when you come within reach of it while moving. */
     if (mode && !into && !S.met && !c.skip && !c.empty && onMyLayer && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
@@ -194,7 +196,9 @@ export function step(dt: number) {
       c.sx = px; c.sy = py; c.lastR = c.r;
       c.el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
       c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * shows);
-      c.el.style.filter = mine || blur < 0.3 ? "none" : `blur(${blur.toFixed(1)}px)`;
+      /* Blur changes in whole steps: a live page is drawn again every time its blur changes, which is what made walking stutter. */
+      const soft = mine || blur < BLUR_STEP / 2 ? "none" : `blur(${Math.round(blur / BLUR_STEP) * BLUR_STEP}px)`;
+      if (soft !== c.soft) { c.soft = soft; c.el.style.filter = soft; }
       c.el.style.borderRadius = (mine ? PAGE_RADIUS_OUT * k : PAGE_RADIUS_OUT) + "px";
       /* Nearer layers lie over deeper ones. */
       c.el.style.zIndex = mine ? (inLayers ? "1000" : "3") : inLayers ? String(Math.max(1, 500 - (c.step ?? 0))) : "";

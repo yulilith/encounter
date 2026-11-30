@@ -141,6 +141,7 @@ export const CARD_BLUR = 16; // most a far-off card is blurred, in pixels (was 4
 export const PAGE_BLUR_BASE = 2; // blur on the page you stepped off, as soon as you are off it
 export const PAGE_BLUR_FAR = 9; // and the most that is added as you walk away from it (was 26)
 export const CARD_BLUR_POW = 1.2;
+export const BLUR_STEP = 3; // a real page's blur moves in steps this big, in its own pixels, so it is not redrawn every frame
 export const CARD_MIN_SCALE = 0.93;
 export const CARD_MIN_OPACITY = 0.5;
 export const VIEW_MARGIN = 460;
@@ -177,6 +178,12 @@ export const KNOB_FACTOR = 1;
 export const KNOB_REACH = 46;
 export const KNOB_SPRING = 210;
 export const KNOB_DAMP = 15;
+/* Radii of the cursor's parts at rest and with the knob pulled all the way out. Pulled out, the knob's lobe is the head,
+   and each part trailing behind it must stay narrower than the one in front. */
+export const CURSOR_LOBE_R: [number, number] = [20, 28];
+export const CURSOR_BODY_R: [number, number] = [33, 21];
+export const CURSOR_TAIL1_R: [number, number] = [21, 15];
+export const CURSOR_TAIL2_R: [number, number] = [13, 9];
 export const DROPS = [
   { k: 260, d: 22, leash: 26 },
   { k: 130, d: 15, leash: 34 },

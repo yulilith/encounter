@@ -28,7 +28,7 @@ export type Card = {
   /** For an article's place: nothing is there (yet). While waiting, it shows that something is being looked for. */
   empty?: boolean; waiting?: boolean;
   /** For an article: its frame has been told to load. */
-  loaded?: boolean;
+  soft?: string; loaded?: boolean;
   strands: string[];
   /** For a crossing: the things that share its strand. */
   members: Card[];
