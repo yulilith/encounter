@@ -11,7 +11,7 @@ import { App } from "../ui/App";
 import css from "../styles.css?inline";
 import { findIn, restore, type KeptPage, type KeptWorld } from "../engine/kept";
 import fonts from "./fonts.json";
-import { PAGE_LIVE } from "../config";
+import { EXTENSION_CHECK_MS, PAGE_LIVE } from "../config";
 import { startLivePage } from "./livePage";
 import { readPage } from "./readPage";
 import { loadHomespace } from "../homespace/state";
@@ -28,14 +28,26 @@ let app: Root | null = null;
 const RETIRE = "encounter:retire";
 window.dispatchEvent(new Event(RETIRE));
 document.querySelectorAll("#" + HOST_ID).forEach(old => old.remove());
-window.addEventListener(RETIRE, () => {
+let retired = false;
+/** Packs this copy up for good: the interface is taken down, its frames stop, and the page is put back as it was. */
+function retire() {
+  if (retired) return;
+  retired = true; clearInterval(watch);
   try { app?.unmount(); } catch { /* already gone */ }
-  host.live?.stop(); host.live = null;
-  el?.remove();
-}, { once: true });
+  host.live?.stop(); host.live = null; host.resting = true;
+  el?.remove(); el = null;
+}
+window.addEventListener(RETIRE, retire, { once: true });
+
+/* A copy that has been cut off from the extension (the extension was reloaded or updated under it) can find no pages and
+   can't be reached by the icon any more. It does not wait to be told: it notices, and packs up by itself, wherever you are
+   in the walk. It is done a moment later and not on the spot, because this can be noticed in the middle of drawing a frame. */
+const cutOff = () => { try { return !chrome.runtime?.id; } catch { return true; } };
+const watch = window.setInterval(() => { if (cutOff()) retire(); }, EXTENSION_CHECK_MS);
 
 /** Asks the background worker something. A copy that has been cut off from the extension gets no answer, where the call itself would throw. */
 const tell = (msg: unknown): Promise<unknown> => {
+  if (cutOff()) { setTimeout(retire, 0); return Promise.resolve(undefined); }
   try { return chrome.runtime.sendMessage(msg).catch(() => undefined); } catch { return Promise.resolve(undefined); }
 };
 
@@ -79,7 +91,9 @@ function mount(): Promise<void> {
     if (back) restore(back.world, back.at);
     initDirections();
     host.keep = world => world ? tell({ type: "keep", world }) : Promise.resolve();
-    host.frameUrl = url => chrome.runtime.getURL("frame.html") + "#" + encodeURIComponent(url);
+    /* Asked for once: later, when pages are drawn again, the extension may no longer be there to ask. */
+    const frame = chrome.runtime.getURL("frame.html");
+    host.frameUrl = url => frame + "#" + encodeURIComponent(url);
     host.ask = tell;
     void loadFonts();
     /* Your home space, kept in the extension's own storage. */

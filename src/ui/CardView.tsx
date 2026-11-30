@@ -14,7 +14,7 @@ export function CardView({ card: c }: { card: Card }) {
   if (c.dir && c.empty) {
     return (
       <div className="card pagecard looking" data-card={c.id} style={{ visibility: "hidden", width: innerWidth, height: innerHeight }}>
-        <span className="look">{c.note || (walk.dirs ? `looking ${nameOf(c.dir as Place)}…` : "reading the page…")}</span>
+        <span key="look" className="look">{c.note || (walk.dirs ? `looking ${nameOf(c.dir as Place)}…` : "reading the page…")}</span>
       </div>
     );
   }
@@ -23,6 +23,8 @@ export function CardView({ card: c }: { card: Card }) {
     return (
       <div className="card pagecard" data-card={c.id} style={{ visibility: "hidden", width: innerWidth, height: innerHeight }}>
         <iframe key={c.link} data-src={c.link && host.frameUrl ? host.frameUrl(c.link) : undefined} title={c.title} tabIndex={-1} />
+        {/* Until the page has loaded, the place still says what was looked for here. The engine marks the frame "shown" when it is ready. */}
+        <span key="look" className="look">{c.dir !== "kept" && walk.dirs ? `looking ${nameOf(c.dir as Place)}…` : ""}</span>
         <span className="why">{c.why}</span>
       </div>
     );

@@ -7,7 +7,7 @@ import {
   MEET_AT, MEET_MIN_FLOW, MEET_PUSH, MEET_RADIUS, MEET_REST, MEET_SETTLE, MEET_SKIP_CLEAR, MEET_TIMEOUT_MS,
   MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_SAVE_POINTS, WALK_STEP, WHEEL_TAKE,
   STEER_BY_CURSOR, STEER_CURVE, STEER_DEAD, STEER_FULL, STEER_MAX_SPEED, STEER_MET_SPEED,
-  PAGE_FAR_SCALE, PAGE_MEET_RADIUS, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, PAGES_LOAD_AHEAD, REST_AT,
+  PAGE_FAR_SCALE, PAGE_MEET_RADIUS, PAGE_RADIUS_OUT, PAGE_REVEAL_MAX_MS, PAGE_SCALE_OUT, PAGES_LOAD_AHEAD, PAGES_LOADING_AT_ONCE, REST_AT,
   DEPTH_BLUR, DEPTH_COMMIT, DEPTH_DIM, DEPTH_EXTEND_AHEAD, DEPTH_EXTEND_LEAN, DEPTH_HERE, DEPTH_IDLE_MS, DEPTH_LEAVE_FADE, DEPTH_LOAD_AHEAD,
   DEPTH_OVER, DEPTH_ROAM, DEPTH_SETTLED, DEPTH_SHOW_IN, DEPTH_SHOW_OUT, DEPTH_SNAP,
 } from "../config";
@@ -59,6 +59,31 @@ function stepDepth(dt: number, now: number) {
   if (!scrolling) S.depth += (target - S.depth) * (1 - Math.exp(-dt * DEPTH_SNAP));
   const between = scrolling || Math.abs(target - S.depth) > DEPTH_SETTLED;
   S.depthShow += ((between ? 1 : 0) - S.depthShow) * (1 - Math.exp(-dt * (between ? DEPTH_SHOW_IN : DEPTH_SHOW_OUT)));
+}
+
+/* The frames that are loading now. Real pages are heavy, so only a few load at a time. */
+const loading = new Set<HTMLIFrameElement>();
+
+/** Starts loading a found page in its frame, if there is room. The page stays hidden until it has finished loading
+    (or a few seconds have passed), and then fades in whole. */
+function loadFrame(c: Card) {
+  const frame = c.el.querySelector("iframe");
+  if (!frame) return;
+  const src = frame.dataset.src;
+  if (!src) { c.loaded = true; return; }
+  /* The frame on screen is still the one of the page that lay here before: wait until the interface has drawn the new one. */
+  if (c.link && host.frameUrl && src !== host.frameUrl(c.link)) return;
+  /* This frame already holds this page: stepping off the same page a second time must not load everything again. */
+  if (frame.getAttribute("src") === src) { c.loaded = true; return; }
+  for (const f of loading) if (!f.isConnected) loading.delete(f);
+  if (loading.size >= PAGES_LOADING_AT_ONCE) return;
+  c.loaded = true;
+  frame.classList.remove("shown");
+  const show = () => { clearTimeout(latest); loading.delete(frame); frame.classList.add("shown"); };
+  const latest = window.setTimeout(show, PAGE_REVEAL_MAX_MS);
+  frame.addEventListener("load", show, { once: true });
+  loading.add(frame);
+  frame.src = src;
 }
 
 /* How much of the field showed last tick, so cards are redrawn while it gives way to your home space. */
@@ -176,7 +201,7 @@ export function step(dt: number) {
   const wide = (1 - S.view) / (1 - VIEW_WIDEST);
   const z = mix(1, S.Zm, k), vw = S.W / z / 2 + VIEW_MARGIN, vh = S.H / z / 2 + VIEW_MARGIN;
   const endReach = pathEndReach(), leanReach = Math.min(...cell()) * DEPTH_EXTEND_LEAN;
-  let over: Card | null = null;
+  let over: Card | null = null, next: Card | null = null, nextD = Infinity;
   for (const c of CARDS) {
     /* A place added while walking has no element until the interface has drawn it. */
     if (!c.el) { const el = host.root.querySelector<HTMLElement>(`[data-card="${c.id}"]`); if (!el) continue; c.el = el; }
@@ -192,8 +217,8 @@ export function step(dt: number) {
     }
     const onMyLayer = !inLayers || !c.dir || Math.abs(away) < 0.3;
     if (afield && c.dir && !c.empty && (inLayers ? d < leanReach && away > -0.5 && away <= DEPTH_EXTEND_AHEAD : d < endReach)) nearing(c);
-    /* A found page starts loading straight away, wherever it is, so it is there by the time you reach it. */
-    if (PAGES_LOAD_AHEAD && c.dir && c.dir !== "kept" && !c.empty && !c.loaded) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
+    /* A found page loads before you reach it, wherever it is. The nearest one still waiting is started after this loop. */
+    if (PAGES_LOAD_AHEAD && c.dir && !c.empty && !c.loaded && d < nextD) { next = c; nextD = d; }
     const sx = cam.x + dx, sy = cam.y + dy;
     /* An article's place with nothing in it, and nothing on its way, is not there at all. */
     const vis = (k > 0.03 || c === into) && fieldK > 0.02 && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note) && (shows > 0.02 || c === into);
@@ -214,7 +239,7 @@ export function step(dt: number) {
     if (afield && !into && !S.met && !c.skip && !c.empty && onMyLayer && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
     /* A real page: the same size as the page you stepped off. Its frame is only loaded once it comes into view. */
     if (c.dir) {
-      if (!c.empty && !c.loaded && away < DEPTH_LOAD_AHEAD) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
+      if (!PAGES_LOAD_AHEAD && !c.empty && !c.loaded && away < DEPTH_LOAD_AHEAD && d < nextD) { next = c; nextD = d; }
       /* A page you are entering comes out of its layer as it grows. */
       const mine = c === into, lens = mine ? mix(1, far, k) : far;
       const scale = (mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r)) * lens;
@@ -240,6 +265,7 @@ export function step(dt: number) {
   }
 
   lastFieldK = fieldK;
+  if (next) loadFrame(next);
   /* The cursor opens up over a page you can enter, and that page shows its caption. */
   if (over !== S.over) { S.over?.el?.classList.remove("near"); over?.el?.classList.add("near"); S.over = over; }
   S.overK += ((over || overKept() ? 1 : 0) - S.overK) * (1 - Math.exp(-dt * CURSOR_OPEN_RATE));

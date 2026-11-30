@@ -102,12 +102,15 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 
 /* A real page in the field: the page itself in a frame, the size of the page you stepped off */
 .card.pagecard { background: var(--page); overflow: visible; }
-/* A found page comes up inside its placeholder: the box stays where it was, its ground turns to paper and the page fades in. */
-@keyframes surface { from { opacity: 0; } to { opacity: 1; } }
+/* A found page comes up inside its placeholder. Nothing changes until the page has finished loading; then the box turns to
+   paper and the whole page fades in, so it is never seen being drawn piece by piece. The engine marks its frame "shown". */
 .card.pagecard { transition: background-color .9s ease, box-shadow .9s ease; }
-.card.pagecard iframe { animation: surface 1.1s ease both; }
-@media (prefers-reduced-motion: reduce) { .card.pagecard iframe { animation: none; } }
-.card.pagecard iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: inherit; pointer-events: none; background: var(--page); }
+.card.pagecard iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: inherit; pointer-events: none; background: var(--page); opacity: 0; transition: opacity .9s ease; }
+.card.pagecard iframe.shown { opacity: 1; }
+.card.pagecard:has(iframe:not(.shown)) { background: rgba(255, 255, 255, .28); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7); }
+.card.pagecard iframe ~ .look { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; pointer-events: none; transition: opacity .6s ease; }
+.card.pagecard iframe.shown ~ .look { opacity: 0; animation: none; }
+@media (prefers-reduced-motion: reduce) { .card.pagecard iframe, .card.pagecard iframe ~ .look { transition: none; } }
 .card.pagecard .why { position: absolute; left: 0; right: 0; top: calc(100% + 26px); text-align: center; font-size: 48px; min-height: 0; }
 /* A place where a page is being looked for */
 .card.pagecard.looking { background: rgba(255, 255, 255, .28); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7); display: grid; place-items: center; }
@@ -122,12 +125,12 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #space.into #key, #space.into #trouble, #space.into #whisper, #space.into .card .why { opacity: 0 !important; transition: opacity .35s ease; }
 /* Waiting breathes. */
 @keyframes breathe { 50% { opacity: .35; } }
-.dir small.wait, .card.pagecard.looking .look { animation: breathe 2.4s ease-in-out infinite; }
+.dir small.wait, .card.pagecard.looking .look, .card.pagecard iframe:not(.shown) ~ .look { animation: breathe 2.4s ease-in-out infinite; }
 /* What came back with you rises in. */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 #summary.on { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
 .dir.up { animation-delay: .05s; } .dir.right { animation-delay: .15s; } .dir.down { animation-delay: .25s; } .dir.left { animation-delay: .35s; }
-@media (prefers-reduced-motion: reduce) { .dir, #trouble, #key, #summary.on, .dir small.wait, .card.pagecard.looking .look { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dir, #trouble, #key, #summary.on, .dir small.wait, .card.pagecard.looking .look, .card.pagecard iframe:not(.shown) ~ .look { animation: none; } }
 .dir.left { left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%; justify-items: start; text-align: left; }
 .dir.right { right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; justify-items: end; text-align: right; }
 .dir.up { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; justify-items: center; text-align: center; }

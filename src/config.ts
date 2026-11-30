@@ -40,6 +40,7 @@ export const HOME_RATE = 4.6; // how fast the camera returns to the page on leav
 export const CURSOR_RATE = 10;
 export const LIVE_AT = 0.7; // how far into the transition before you can walk
 export const REST_AT = 0.004; // extension: how far back onto the page before the interface is put away
+export const EXTENSION_CHECK_MS = 1500; // extension: how often a copy on a page checks that the extension is still there (it is gone after the extension is reloaded), to pack itself up
 /* ---------- Directions and articles (extension) ---------- */
 export const LLM_MODEL = "claude-opus-5-5";
 /* How hard the model thinks: low | medium | high | xhigh | max. Lower is faster and cheaper. */
@@ -57,7 +58,9 @@ export const ARTICLE_STEPS = 3; // pages along each of the four directions, each
 export const CORNER_STEPS = 2; // pages along each diagonal, which hold both neighbouring perspectives
 export const PATH_EXTEND_STEPS = 2; // pages added to a path each time you near its end
 export const PATH_EXTEND_WITHIN = 2; // flat field only: how close to the last page of a path you come before more is looked for, in steps along it
-export const PAGES_LOAD_AHEAD = true; // a found page starts loading at once, so it is there when you reach it; false waits until it is near (DEPTH_LOAD_AHEAD) and in view
+export const PAGES_LOAD_AHEAD = true; // found pages load before you reach them, nearest first; false waits until a page is near (DEPTH_LOAD_AHEAD) and in view
+export const PAGES_LOADING_AT_ONCE = 3; // how many pages load at the same time. Real pages are heavy: started all at once they freeze the walk for a moment
+export const PAGE_REVEAL_MAX_MS = 4000; // a page is shown once it has finished loading, or after this long at the latest, so it is not seen being drawn piece by piece
 export const ARTICLE_SPACING = 1.42; // how far apart pages sit along a direction, in page widths (or heights)
 /* Pages are scattered, not laid on a grid. Distances are in steps (one step is ARTICLE_SPACING pages). */
 export const PAGE_REACH: [number, number] = [0.84, 1.3]; // how far out a page sits along left, right, up or down

@@ -89,7 +89,14 @@ export function release() {
 
 /** Opens what you met. A real page in the field is entered: it grows to fill the screen, the reverse of stepping off. */
 export function openDetail(c: Card) {
-  if (c.dir) { if (c.link && !S.into) { S.into = c; S.gone = false; $("space").classList.add("into"); S.hold = null; S.keys.clear(); ui.set({ whisper: false }); } return; }
+  if (c.dir) {
+    if (c.link && !S.into) {
+      S.into = c; S.gone = false; $("space").classList.add("into"); S.hold = null; S.keys.clear(); ui.set({ whisper: false });
+      /* A page entered while it is still loading shows what it has, so it is not an empty box that grows. */
+      c.el?.querySelector("iframe")?.classList.add("shown");
+    }
+    return;
+  }
   ui.set({ detail: c.id });
 }
 export const closeDetail = () => ui.set({ detail: null });
