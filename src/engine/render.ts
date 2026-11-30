@@ -1,7 +1,7 @@
 /* Draws one frame: the page dissolving, the colour field, the lines, the edge marks and the cursor.
    Ported from the reference. */
 import {
-  BLOOM_RADIUS, CURSOR_BODY_R, CURSOR_LOBE_R, CURSOR_TAIL1_R, CURSOR_TAIL2_R, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
+  BLOOM_RADIUS, CURSOR_BODY_R, CURSOR_KNOB_R, CURSOR_LOBE_R, CURSOR_TAIL1_R, CURSOR_TAIL2_R, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
   PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
@@ -156,9 +156,10 @@ export function render(els: Els) {
   const rel = (n: { x: number; y: number }) => [130 + n.x - ptr.x, 130 + n.y - ptr.y];
   const [b0, b1] = rel(drops[0]), [t10, t11] = rel(drops[1]), [t20, t21] = rel(drops[2]);
   const kx = b0 + knob.x, ky = b1 + knob.y, breathe = Math.sin(performance.now() / 900) * 0.7;
-  at(els.sBody, b0, b1, mix(CURSOR_BODY_R[0], CURSOR_BODY_R[1], stickT) + breathe * 1.6 * (1 - stickT));
+  const headR = mix(CURSOR_LOBE_R[0], CURSOR_LOBE_R[1], stickT) + breathe * 1.6 * (1 - stickT);
+  at(els.sBody, b0, b1, mix(CURSOR_BODY_R[0], CURSOR_BODY_R[1], stickT));
   at(els.sTail1, t10, t11, mix(CURSOR_TAIL1_R[0], CURSOR_TAIL1_R[1], stickT));
   at(els.sTail2, t20, t21, mix(CURSOR_TAIL2_R[0], CURSOR_TAIL2_R[1], stickT));
-  at(els.sLobe, kx, ky, mix(CURSOR_LOBE_R[0], CURSOR_LOBE_R[1], stickT));
-  at(els.sKnob, kx, ky, mix(28 + breathe, 24, stickT));
+  at(els.sLobe, kx, ky, headR);
+  at(els.sKnob, kx, ky, mix(CURSOR_KNOB_R[0] + breathe, CURSOR_KNOB_R[1], stickT));
 }

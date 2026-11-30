@@ -175,19 +175,21 @@ export const MARK_RANGE = 2600;
 
 /* ---------- The gooey cursor ---------- */
 export const KNOB_FACTOR = 1;
-export const KNOB_REACH = 46;
+export const KNOB_REACH = 40; // was 46
 export const KNOB_SPRING = 210;
 export const KNOB_DAMP = 15;
 /* Radii of the cursor's parts at rest and with the knob pulled all the way out. Pulled out, the knob's lobe is the head,
    and each part trailing behind it must stay narrower than the one in front. */
-export const CURSOR_LOBE_R: [number, number] = [20, 28];
-export const CURSOR_BODY_R: [number, number] = [33, 21];
-export const CURSOR_TAIL1_R: [number, number] = [21, 15];
-export const CURSOR_TAIL2_R: [number, number] = [13, 9];
+export const CURSOR_LOBE_R: [number, number] = [27, 23]; // the head (was 33, 28)
+export const CURSOR_KNOB_R: [number, number] = [23, 20]; // the grey middle of the head (was 28, 24)
+export const CURSOR_BODY_R: [number, number] = [24, 15];
+export const CURSOR_TAIL1_R: [number, number] = [17, 12];
+export const CURSOR_TAIL2_R: [number, number] = [12, 10]; // the tail's end stays round, not a point (was 6)
+export const CURSOR_OPACITY = 0.75; // one opacity for the whole cursor, head and tail, so it reads as one connected shape (was 0.92)
 export const DROPS = [
   { k: 260, d: 22, leash: 26 },
-  { k: 130, d: 15, leash: 34 },
-  { k: 80, d: 11, leash: 34 },
+  { k: 130, d: 15, leash: 20 }, // short leashes keep the tail one tapering shape, not a string of beads (were 34)
+  { k: 80, d: 11, leash: 14 },
 ];
 
 /* ---------- The colour field ---------- */

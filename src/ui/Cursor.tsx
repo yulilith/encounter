@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { CURSOR_OPACITY } from "../config";
 
 /* The gooey cursor blob. The engine moves its circles every frame. */
 export const Cursor = memo(function Cursor() {
@@ -16,7 +17,7 @@ export const Cursor = memo(function Cursor() {
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <g filter="url(#goo)" fill="#ffffff" opacity=".92">
+      <g filter="url(#goo)" fill="#ffffff" opacity={CURSOR_OPACITY}>
         <circle id="sTail2" cx="130" cy="130" r="13" />
         <circle id="sTail1" cx="130" cy="130" r="21" />
         <circle id="sBody" cx="130" cy="130" r="33" />
