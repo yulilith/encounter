@@ -1,6 +1,6 @@
 /* One tick of the walk: movement, heading, meeting, and what comes into focus. Ported from the reference. */
 import {
-  BLOOM_RATE, CLICK_FOCUS, CURSOR_OPEN_RATE, MEET_HOLDS, MEET_LEAVE, VIEW_EASE, VIEW_WIDEST, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
+  BLOOM_RATE, CLICK_FOCUS, MINIMAP_ARRIVE, MINIMAP_TRAVEL_RATE, CURSOR_OPEN_RATE, MEET_HOLDS, MEET_LEAVE, VIEW_EASE, VIEW_WIDEST, SHOW_WAKE, BLUR_STEP, CARD_BLUR, CARD_BLUR_POW, CARD_MIN_OPACITY, CARD_MIN_SCALE, COAST_MS, COAST_RATIO, CURSOR_RATE,
   ENTER_RATE, ENTER_RATE_REDUCED, FLOW_LAG, FOCUS_AHEAD_DIST, FOCUS_AHEAD_DOT, FOCUS_NEAR, FOCUS_RATE, FULL_FLOW,
   HEAD_AT, HEAD_FADE, HEAD_RISE, HEAD_TURN, HOLD_FULL, HOLD_GAP, HOLD_LIMIT, HOLD_MAX, HOLD_MIN,
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
@@ -121,7 +121,7 @@ export function step(dt: number) {
     let kx = 0, ky = 0;
     for (const kk of keys) if (KEYMAP[kk]) { kx += KEYMAP[kk][0]; ky += KEYMAP[kk][1]; }
     const n = Math.hypot(kx, ky);
-    if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; }
+    if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; S.goTo = null; }
   }
   /* The cursor steers: which way it lies from the middle of the screen is the way you go, and how far is how fast. */
   if (STEER_BY_CURSOR && live && S.ptrSeen && !S.overUi && !HS.drag && !ui.get().detail && !S.keys.size && activeEl()?.tagName !== "INPUT") {
@@ -130,7 +130,7 @@ export function step(dt: number) {
     const edge = far > 1 ? Math.min(S.W / 2 / Math.max(Math.abs(px) / far, 1e-6), S.H / 2 / Math.max(Math.abs(py) / far, 1e-6)) : 1;
     const ask = Math.pow(smooth(STEER_DEAD, STEER_FULL, far / edge), STEER_CURVE);
     /* Something you met holds you until you clearly head off again. */
-    if (ask > 0 && !(MEET_HOLDS && S.met && ask < STEER_MET_SPEED)) { wheel.x += px / far * ask * STEER_MAX_SPEED * dt; wheel.y += py / far * ask * STEER_MAX_SPEED * dt; }
+    if (ask > 0 && !(MEET_HOLDS && S.met && ask < STEER_MET_SPEED)) { wheel.x += px / far * ask * STEER_MAX_SPEED * dt; wheel.y += py / far * ask * STEER_MAX_SPEED * dt; S.goTo = null; } // steering yourself takes over from the map
   }
   const take = 1 - Math.exp(-dt * WHEEL_TAKE);
   let rx = live ? wheel.x * take : 0, ry = live ? wheel.y * take : 0;
@@ -164,6 +164,13 @@ export function step(dt: number) {
   } else S.headK *= Math.exp(-dt * HEAD_FADE);
 
   /* Travel */
+  /* A click on the minimap carries you to that spot, quickly at first and gently at the end. */
+  if (S.goTo && (!live || atHome)) S.goTo = null;
+  if (S.goTo) {
+    const f = 1 - Math.exp(-dt * MINIMAP_TRAVEL_RATE);
+    cam.x += (S.goTo.x - cam.x) * f; cam.y += (S.goTo.y - cam.y) * f;
+    if (Math.hypot(S.goTo.x - cam.x, S.goTo.y - cam.y) < MINIMAP_ARRIVE) S.goTo = null;
+  }
   if (live && atHome) travelHome(rx, ry);
   else if (live) {
     const met = S.met;

@@ -38,6 +38,8 @@ const World = memo(function World() {
       <div id="marks">
         {CARDS.filter(c => c.landmark).map(c => <div className="mark" data-mark={c.id} key={c.id}>{c.landmark}</div>)}
       </div>
+      {/* The minimap: the whole field in a corner. The engine draws it and walks you to where you click. */}
+      {host.extension && <canvas id="minimap" role="button" aria-label="map of the field. click a spot to walk there" title="click a spot to walk there" />}
     </>
   );
 });

@@ -394,3 +394,13 @@ export const SHELF_THUMB = 42; // size of a drawing on the shelf, in screen pixe
 export const SHELF_KEEPS = 30; // how many pages you met are remembered for the shelf; the oldest go first
 export const HOMESPACE_STAND_INS = 6; // web app only: things from the curated set put on the shelf as if you had met them, so there is something to drag
 export const HOMESPACE_STORE = "encounter-homespace"; // where your space is kept, in this browser only
+
+/* ---------- The minimap (extension) ---------- */
+export const MINIMAP_ON = true; // a small map of the field in the bottom left corner: where the pages lie and where you are. Click it to walk there
+export const MINIMAP_SIZE: [number, number] = [176, 124]; // its width and height on screen, in pixels
+export const MINIMAP_PAD = 0.7; // empty ground shown around the outermost pages, in page widths
+export const MINIMAP_OPACITY = 0.94;
+export const MINIMAP_FIT_RATE = 5; // how fast the map eases to a new size when a page is found further out
+export const MINIMAP_TRAVEL_RATE = 3.2; // how fast a click on the map carries you there: higher arrives sooner
+export const MINIMAP_CURSOR_RATE = 14; // how fast the walking cursor steps aside for a plain pointer over the map, and comes back
+export const MINIMAP_ARRIVE = 3; // within this many steps of the spot you clicked, you have arrived

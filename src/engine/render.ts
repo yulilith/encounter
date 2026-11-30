@@ -12,6 +12,7 @@ import { drawContours } from "../sketch/contours";
 import { tintAhead } from "./tint";
 import { host } from "../host";
 import { ui } from "./ui";
+import { onMinimap } from "./minimap";
 import { HS } from "../homespace/state";
 import { drawHomeGround } from "../homespace/step";
 
@@ -202,7 +203,7 @@ export function render(els: Els) {
 
   /* The gooey cursor */
   const { drops, knob, stickK, stickT } = S;
-  els.stick.style.opacity = String(ui.get().detail ? 0 : stickK);
+  els.stick.style.opacity = String(ui.get().detail ? 0 : stickK * (1 - onMinimap()));
   els.stick.style.transform = `translate(${ptr.x - 130}px, ${ptr.y - 130}px) scale(${mix(0.2, 1, stickK)})`;
   const at = (c: Element, x: number, y: number, r?: number) => {
     c.setAttribute("cx", x.toFixed(2)); c.setAttribute("cy", y.toFixed(2)); if (r) c.setAttribute("r", r.toFixed(2));

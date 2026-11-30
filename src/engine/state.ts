@@ -171,6 +171,8 @@ export const S = {
   wake: [] as { x: number; y: number; t: number; c: number[] }[], lastStamp: { x: 0, y: 0 },
   touching: false, dragging: false, touchX: 0, touchY: 0, downX: 0, downY: 0,
   hold: null as Hold | null,
+  /** Where a click on the minimap is carrying you, until you get there or steer away. */
+  goTo: null as { x: number; y: number } | null,
   stroke: { last: 0, n: 0, x: 0, y: 0, peak: 0, peakAt: 0, lastMag: 0, lifted: false, done: true },
   keys: new Set<string>(),
   myWalk: [[0, 0]] as [number, number][], walkSaved: 0, walkMet: [] as Card[], tracesLeft: 0,

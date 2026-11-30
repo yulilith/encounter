@@ -17,11 +17,11 @@ export const KEYMAP: Record<string, [number, number]> = {
 };
 
 /* Pointing at these is not walking. The direction labels are left out on purpose: they sit on the four axes, so pointing at one walks toward it. */
-const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met, #homeKey, #shelf, .thing, .kept";
+const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met, #homeKey, #shelf, .thing, .kept, #minimap";
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End"]);
 
 const closest = (t: EventTarget | null, sel: string) => (t instanceof Element ? t.closest(sel) : null);
-const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail, #shelf, .thing, .kept");
+const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail, #shelf, .thing, .kept, #minimap");
 
 export function attachInput(world: HTMLElement, signal: AbortSignal) {
   let wheelAt = 0, onPage = false;

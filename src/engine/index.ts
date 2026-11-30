@@ -6,6 +6,7 @@ import { attachInput } from "./input";
 import { render, type Els } from "./render";
 import { CARDS, measureCards as measure, S } from "./state";
 import { step } from "./step";
+import { drawMinimap, initMinimap } from "./minimap";
 
 /** Starts the frames again after the interface was put away. */
 export let wakeEngine: () => void = () => {};
@@ -59,11 +60,12 @@ export function startEngine(): () => void {
   const ac = new AbortController();
   addEventListener("resize", resize, { signal: ac.signal });
   attachInput(els.world, ac.signal);
+  initMinimap(host.root.getElementById("minimap") as HTMLCanvasElement | null, ac.signal);
 
   let prev = performance.now(), raf = 0;
   const loop = (now: number) => {
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
-    step(dt); render(els);
+    step(dt); render(els); drawMinimap(dt);
     /* Back on someone else's page: put the interface away and stop drawing until the next visit. */
     if (host.extension && !S.mode && S.k < REST_AT && Math.hypot(S.cam.x, S.cam.y) < 1) { host.resting = true; raf = 0; host.onRest?.(); return; }
     raf = requestAnimationFrame(loop);

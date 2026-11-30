@@ -118,6 +118,16 @@ Asked for by Lilith on 30 November. Within one tab's session, the field is one w
 - A page reached some other way (a typed address, a link inside a page) has no place in the kept world, so stepping off it starts a new one. Stepping off an earlier page of the world (after the browser's back button, say) returns you to the world at that page.
 - Tried and set aside the same day: scrolling to move in depth (switched off, `DEPTH_LAYERS`), and topography lines shaped by the pages (Lilith preferred the plainer first version).
 
+### The minimap (built 30 November)
+
+Asked for by Lilith on 30 November: walk all the way out and the field is blank, with nothing to say where you are or how to get back. A small map sits in the bottom left corner, as in a video game.
+
+- It shows the whole field: every found page as a small sheet, places still being looked for as faint outlines, the page you stepped off darker than the rest, your footsteps, a frame around what is on screen now, and a dot where you are. Past the map's edge the dot stays at the edge, on the side you went.
+- Click or drag on it and you are carried to that spot. Steering with the cursor or the keys takes over again at once.
+- Pointing at the map is not walking, and the walking cursor steps aside for a plain pointer over it.
+- It belongs to the field: it is not there on the page, while you enter a page, or in your home space.
+- Settings: `MINIMAP_*` in the config.
+
 ### Your home space (asked for 30 November; built as a mock, to try the interaction)
 
 Asked for by Lilith on 30 November: a place of your own, "your own corner of the internet", reached from a button at the top. It is a proof of concept for the interaction, not a working system. `HOMESPACE_ON` in the config takes it away.
