@@ -3,9 +3,11 @@ import { startEngine } from "../engine";
 import { plantLine, toggle } from "../engine/actions";
 import { CARDS, coarse } from "../engine/state";
 import { useUi } from "../engine/ui";
-import { TRACE_MAX_CHARS } from "../config";
+import { host } from "../host";
+import { STEER_BY_CURSOR, TRACE_MAX_CHARS } from "../config";
 import { CardView } from "./CardView";
 import { Cursor } from "./Cursor";
+import { Directions } from "./Directions";
 import { ReadingPanel } from "./ReadingPanel";
 import { StartPage } from "./StartPage";
 import { Summary } from "./Summary";
@@ -29,18 +31,19 @@ const World = memo(function World() {
   );
 });
 
-export function App() {
+export function App({ onReady }: { onReady?: () => void }) {
   const { mode, whisper, traceOpen, toast, toastOn } = useUi();
   const traceIn = useRef<HTMLInputElement>(null);
-  useEffect(() => startEngine(), []);
+  useEffect(() => { const stop = startEngine(); onReady?.(); return stop; }, []);
 
   return (
     <main id="space">
       <World />
       <div id="whisper" style={{ opacity: whisper ? 1 : 0 }}>
         where would you like to go?
-        <small>{coarse ? "drag to move" : "move with two fingers, drag, or use the arrow keys"}</small>
+        <small>{coarse ? "drag to move" : STEER_BY_CURSOR ? "move the cursor any way you want to walk. the further from the middle, the faster" : "move with two fingers, drag, or use the arrow keys"}</small>
       </div>
+      <Directions />
       <form
         id="trace"
         className={traceOpen ? "on" : ""}
@@ -60,9 +63,12 @@ export function App() {
       <div id="toast" className={toastOn ? "on" : ""} aria-live="polite">{toast}</div>
       <Summary />
       <ReadingPanel />
-      <button id="key" type="button" onClick={e => { toggle(); e.currentTarget.blur(); }}>
-        <kbd>E</kbd><span id="keyText">{mode ? "back to page" : "encounter"}</span>
-      </button>
+      {/* The extension is entered from its toolbar icon, so its button only ever leads back. */}
+      {(mode || !host.extension) && (
+        <button id="key" type="button" onClick={e => { toggle(); e.currentTarget.blur(); }}>
+          <kbd>{host.extension ? "esc" : "E"}</kbd><span id="keyText">{mode ? "back to page" : "encounter"}</span>
+        </button>
+      )}
       <Cursor />
     </main>
   );

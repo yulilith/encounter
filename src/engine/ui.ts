@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 export type Summary = {
   line: string;
   things: string[];
+  /** What each thing was when you met it. Articles can change under a place after you leave. */
+  kept: { title: string; src: string; link?: string }[];
   walk: [number, number][];
   met: [number, number][];
 };

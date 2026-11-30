@@ -1,13 +1,13 @@
 /* Colour that comes from the world, not from you: the crossings ahead and the crossings nearby. */
 import { TINT_AHEAD_POW, TINT_AHEAD_RANGE, TINT_NEAR_RANGE } from "../config";
 import { wrapX, wrapY } from "./math";
-import { HUBS, S } from "./state";
+import { GLOWS, S } from "./state";
 
 const GROUND_RGB = [238, 236, 232];
 
 function blend(weight: (dx: number, dy: number, d: number) => number, x: number, y: number): number[] {
   let r = 0, g = 0, b = 0, w = 0;
-  for (const h of HUBS) {
+  for (const h of GLOWS) {
     const dx = wrapX(h.x - x), dy = wrapY(h.y - y), a = weight(dx, dy, Math.hypot(dx, dy));
     r += h.colour[0] * a; g += h.colour[1] * a; b += h.colour[2] * a; w += a;
   }

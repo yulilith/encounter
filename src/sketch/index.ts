@@ -3,7 +3,7 @@ import { getStroke } from "perfect-freehand";
 import {
   INK_ROUGHNESS, INK_WIDTH, LANDMARK_GAP, PLANT_DROP, PLANT_OPACITY, PLANT_ROW, PLANT_SPACING, OTHER_FOLLOW_RATE, OTHER_OPACITY, OTHER_STILL_MS, LANDMARK_OPACITY, LANDMARK_SCALE, SPRITE_RES, TRAIL_OPACITY, TRAIL_SMOOTHING, TRAIL_STREAMLINE,
   TRAIL_TAPER, TRAIL_THINNING, TRAIL_VIEW_MARGIN, TRAIL_WIDTH, WALKER_ASIDE_GAP, WALKER_ASIDE_RATE, WALKER_BOB, WALKER_LEAN,
-  WALKER_INK_WIDTH, WALKER_MOVING_AT, WALKER_OPACITY, WALKER_ROUGHNESS, WALKER_SIZE, WALKER_STRIDE,
+  WALKER_INK_WIDTH, WALKER_MOVING_AT, WALKER_OPACITY, WALKER_ROUGHNESS, WALKER_SIZE, WALKER_STRIDE, SHOW_WALKER,
 } from "../config";
 import { smooth, wrapX, wrapY } from "../engine/math";
 import { byId, HUBS, reduce, S } from "../engine/state";
@@ -142,6 +142,7 @@ export function drawWalker(ctx: CanvasRenderingContext2D, z: number) {
   const { W, H, cam, k, met } = S;
   ctx.setTransform(S.DPR, 0, 0, S.DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   sharePresence(walker.face);
+  if (!SHOW_WALKER) return;
   const show = smooth(0.6, 1, k);
   if (show < 0.01) { walker.placed = false; return; }
   const poses = walkerPoses();

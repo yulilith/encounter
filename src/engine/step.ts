@@ -6,12 +6,15 @@ import {
   HOLD_MIN_DIST, HOLD_MIN_EVENTS, HOME_RATE, KEY_SPEED, KNOB_DAMP, KNOB_FACTOR, KNOB_REACH, KNOB_SPRING, LIVE_AT,
   MEET_AT, MEET_MIN_FLOW, MEET_PUSH, MEET_RADIUS, MEET_REST, MEET_SETTLE, MEET_SKIP_CLEAR, MEET_TIMEOUT_MS,
   MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_SAVE_POINTS, WALK_STEP, WHEEL_TAKE,
+  STEER_BY_CURSOR, STEER_CURVE, STEER_DEAD, STEER_FULL, STEER_MAX_SPEED, STEER_MET_SPEED,
+  PAGE_FAR_SCALE, PAGE_MEET_RADIUS, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, REST_AT,
 } from "../config";
 import { meet, release, saveMyWalk } from "./actions";
 import { KEYMAP } from "./input";
 import { mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, reduce, S } from "./state";
 import { tintAt } from "./tint";
+import { activeEl } from "../host";
 import { ui } from "./ui";
 
 function stepStick(dt: number, ux: number, uy: number) {
@@ -36,19 +39,35 @@ function stepStick(dt: number, ux: number, uy: number) {
 export function step(dt: number) {
   const { cam, flow, wheel, head, stroke, keys } = S;
   const mode = S.mode;
-  S.k += ((mode ? 1 : 0) - S.k) * (1 - Math.exp(-dt * (reduce ? ENTER_RATE_REDUCED : ENTER_RATE)));
+  const into = S.into;
+  S.k += ((mode && !into ? 1 : 0) - S.k) * (1 - Math.exp(-dt * (reduce ? ENTER_RATE_REDUCED : ENTER_RATE)));
   S.stickK += ((mode ? 1 : 0) - S.stickK) * (1 - Math.exp(-dt * CURSOR_RATE));
   const clockMs = performance.now();
   if (!mode && S.lateral && clockMs - S.lateralAt > SWIPE_REST_MS) S.lateral *= Math.exp(-dt * SWIPE_DECAY);
   const k = S.k;
 
-  const live = mode && k > LIVE_AT;
+  const live = mode && k > LIVE_AT && !into;
+  /* Entering a page in the field: the view closes in on it until it fills the screen, and then the tab goes there. */
+  if (into) {
+    const f = 1 - Math.exp(-dt * MEET_SETTLE * 2);
+    cam.x += (into.x - cam.x) * f; cam.y += (into.y - cam.y) * f;
+    if (k < REST_AT && !S.gone && into.link) { S.gone = true; location.assign(into.link); }
+  }
   /* Arrow keys and WASD walk too. */
   if (live && keys.size) {
     let kx = 0, ky = 0;
     for (const kk of keys) if (KEYMAP[kk]) { kx += KEYMAP[kk][0]; ky += KEYMAP[kk][1]; }
     const n = Math.hypot(kx, ky);
     if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; }
+  }
+  /* The cursor steers: which way it lies from the middle of the screen is the way you go, and how far is how fast. */
+  if (STEER_BY_CURSOR && live && S.ptrSeen && !S.overUi && !ui.get().detail && !S.keys.size && activeEl()?.tagName !== "INPUT") {
+    const px = S.ptr.x - S.W / 2, py = S.ptr.y - S.H / 2, far = Math.hypot(px, py);
+    /* Measured against the edge in that direction, so the corners are no faster than the sides. */
+    const edge = far > 1 ? Math.min(S.W / 2 / Math.max(Math.abs(px) / far, 1e-6), S.H / 2 / Math.max(Math.abs(py) / far, 1e-6)) : 1;
+    const ask = Math.pow(smooth(STEER_DEAD, STEER_FULL, far / edge), STEER_CURVE);
+    /* Something you met holds you until you clearly head off again. */
+    if (ask > 0 && !(S.met && ask < STEER_MET_SPEED)) { wheel.x += px / far * ask * STEER_MAX_SPEED * dt; wheel.y += py / far * ask * STEER_MAX_SPEED * dt; }
   }
   const take = 1 - Math.exp(-dt * WHEEL_TAKE);
   let rx = live ? wheel.x * take : 0, ry = live ? wheel.y * take : 0;
@@ -88,7 +107,7 @@ export function step(dt: number) {
       const dx = wrapX(met.x - cam.x), dy = wrapY(met.y - cam.y);
       cam.x += dx * (1 - Math.exp(-dt * MEET_SETTLE)); cam.y += dy * (1 - Math.exp(-dt * MEET_SETTLE));
       if (jt < MEET_REST) S.relaxed = true;
-      const typingTrace = document.activeElement?.id === "traceIn";
+      const typingTrace = activeEl()?.id === "traceIn";
       const turned = jt > MEET_PUSH && ux * S.metDir.x + uy * S.metDir.y < MEET_TURN_DOT;
       const pushedAgain = S.relaxed && jt > MEET_PUSH;
       const timedOut = !typingTrace && !ui.get().detail && clockMs - S.metAt > MEET_TIMEOUT_MS;
@@ -111,7 +130,8 @@ export function step(dt: number) {
   for (const c of CARDS) {
     const dx = wrapX(c.x - cam.x), dy = wrapY(c.y - cam.y), d = Math.hypot(dx, dy);
     const sx = cam.x + dx, sy = cam.y + dy;
-    const vis = k > 0.03 && Math.abs(dx) < vw && Math.abs(dy) < vh;
+    /* An article's place with nothing in it, and nothing on its way, is not there at all. */
+    const vis = (k > 0.03 || c === into) && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note);
     if (vis !== c.vis) { c.vis = vis; c.el.style.visibility = vis ? "visible" : "hidden"; }
     if (d > MEET_SKIP_CLEAR) c.skip = false;
     if (!vis) { c.r = 0; continue; }
@@ -120,7 +140,19 @@ export function step(dt: number) {
     const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], d);
     c.r += (Math.max(along, near) - c.r) * Math.min(1, dt * FOCUS_RATE);
     /* You meet a thing when you come within reach of it while moving. */
-    if (mode && !S.met && !c.skip && k > MEET_AT && d < MEET_RADIUS && fl > MEET_MIN_FLOW) meet(c, ux, uy);
+    if (mode && !into && !S.met && !c.skip && !c.empty && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
+    /* A real page: the same size as the page you stepped off. Its frame is only loaded once it comes into view. */
+    if (c.dir) {
+      if (!c.empty && !c.loaded) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
+      const mine = c === into, scale = mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r);
+      c.sx = sx; c.sy = sy; c.lastR = c.r;
+      c.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k));
+      c.el.style.filter = mine || c.r > 0.985 ? "none" : `blur(${(Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR / PAGE_SCALE_OUT).toFixed(1)}px)`;
+      c.el.style.borderRadius = (mine ? PAGE_RADIUS_OUT * k : PAGE_RADIUS_OUT) + "px";
+      c.el.style.zIndex = mine ? "3" : "";
+      continue;
+    }
     if (Math.abs(sx - c.sx) > 0.4 || Math.abs(sy - c.sy) > 0.4 || Math.abs(c.r - c.lastR) > 0.006) {
       c.sx = sx; c.sy = sy; c.lastR = c.r;
       c.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${mix(CARD_MIN_SCALE, 1, c.r)})`;

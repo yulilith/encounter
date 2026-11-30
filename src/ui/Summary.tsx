@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { byId } from "../engine/state";
 import { ui, useUi, type Summary as SummaryData } from "../engine/ui";
 
 /* What came back with you: shown when you step back onto the page. Milestone 6 fills this out. */
@@ -12,17 +11,17 @@ export function Summary() {
     return () => cancelAnimationFrame(id);
   }, [summary, summaryOn]);
 
-  const things = summary ? summary.things.map(id => byId[id]) : [];
+  const things = summary?.kept ?? [];
   return (
     <section id="summary" className={summaryOn ? "on" : ""} aria-label="What came back with you">
       <h3>what came back with you</h3>
       <p className="line">{summary?.line}</p>
       <canvas ref={map} aria-hidden="true" />
       <ul>
-        {things.map(c => (
-          <li key={c.id}>
+        {things.map((c, i) => (
+          <li key={i}>
             {c.link?.startsWith("https://") ? <a href={c.link} target="_blank" rel="noopener">{c.title}</a> : c.title}
-            <span>{c.kind === "hub" ? "where strands cross" : c.src}</span>
+            <span>{c.src || "where strands cross"}</span>
           </li>
         ))}
         {!things.length && <li>nothing stopped you this time. slow down near something to meet it.</li>}

@@ -2,10 +2,12 @@
 import {
   CLICK_FOCUS, CLICK_SLOP, DRAG, HOLD_CANCEL_PX, HOLD_IGNORE_MAG, PEEK_MS, POINTER_GAIN, STROKE_GAP_MS,
   SWIPE_BIAS, SWIPE_ENTER, SWIPE_MAX, WHEEL_LINE,
+  STEER_BY_CURSOR,
 } from "../config";
 import { closeDetail, enter, exit, isTyping, meet, openDetail } from "./actions";
 import { clamp } from "./math";
 import { byId, S } from "./state";
+import { activeEl, host, targetOf } from "../host";
 import { ui } from "./ui";
 
 export const KEYMAP: Record<string, [number, number]> = {
@@ -13,20 +15,33 @@ export const KEYMAP: Record<string, [number, number]> = {
   arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
 };
 
+/* Pointing at these is not walking. The direction labels are left out on purpose: they sit on the four axes, so pointing at one walks toward it. */
+const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met";
+const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End"]);
+
 const closest = (t: EventTarget | null, sel: string) => (t instanceof Element ? t.closest(sel) : null);
 const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail");
 
 export function attachInput(world: HTMLElement, signal: AbortSignal) {
+  let wheelAt = 0, onPage = false;
   const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void, opts: AddEventListenerOptions = {}) =>
     addEventListener(type, fn, { ...opts, signal });
 
+  /* On someone else's page, keys are heard first and kept from the page while you are in the field,
+     so the page underneath doesn't scroll or run its own shortcuts. */
+  const ext = host.extension, keyOpts = { capture: ext };
   on("keydown", e => {
+    if (ext && !S.mode) return;
+    if (ext && (e.metaKey || e.ctrlKey)) return; // the browser's own shortcuts
+    if (ext) e.stopImmediatePropagation();
+    const t = targetOf(e);
     if (e.key === "Escape") {
-      if (isTyping(e.target)) { (e.target as HTMLElement).blur(); return; }
+      if (isTyping(t)) { (t as HTMLElement).blur(); return; }
       if (ui.get().detail) { closeDetail(); return; }
       exit(); return;
     }
-    if (isTyping(e.target)) return;
+    if (isTyping(t)) return;
+    if (ext && SCROLL_KEYS.has(e.key)) e.preventDefault();
     if (S.mode && e.key === "Enter" && S.met) { e.preventDefault(); openDetail(S.met); return; }
     const kk = e.key.toLowerCase();
     if (S.mode && KEYMAP[kk]) { e.preventDefault(); S.keys.add(kk); return; }
@@ -34,19 +49,22 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
     e.preventDefault(); if (e.repeat) return;
     if (!S.mode) { enter(); S.enteredByPress = !(e.metaKey || e.ctrlKey); S.pressAt = performance.now(); }
     else { exit(); S.enteredByPress = false; }
-  });
+  }, keyOpts);
   on("keyup", e => {
     const kk = e.key.toLowerCase(); S.keys.delete(kk);
+    if (ext) { if (S.mode) e.stopImmediatePropagation(); return; }
     if (kk !== "e") return;
     /* Holding E is a peek: it springs back on release. */
-    if (S.enteredByPress && performance.now() - S.pressAt > PEEK_MS && !isTyping(document.activeElement)) exit();
+    if (S.enteredByPress && performance.now() - S.pressAt > PEEK_MS && !isTyping(activeEl())) exit();
     S.enteredByPress = false;
-  });
+  }, keyOpts);
+  if (ext) on("keypress", e => { if (S.mode) e.stopImmediatePropagation(); }, keyOpts);
   on("blur", () => { S.enteredByPress = false; S.keys.clear(); });
 
   on("pointermove", e => {
     if (S.hold && Math.hypot(e.clientX - S.ptr.x, e.clientY - S.ptr.y) > HOLD_CANCEL_PX) S.hold = null;
-    S.ptr.x = e.clientX; S.ptr.y = e.clientY;
+    S.ptr.x = e.clientX; S.ptr.y = e.clientY; S.ptrSeen = true;
+    S.overUi = !!closest(targetOf(e), STEER_PAUSE);
     if (S.mode && (S.touching || S.dragging)) {
       S.wheel.x += (S.touchX - e.clientX) * POINTER_GAIN * DRAG; S.wheel.y += (S.touchY - e.clientY) * POINTER_GAIN * DRAG;
       S.touchX = e.clientX; S.touchY = e.clientY;
@@ -55,22 +73,29 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
   on("pointerdown", e => { S.downX = e.clientX; S.downY = e.clientY; }, { capture: true });
   on("pointerdown", e => {
     S.ptr.x = e.clientX; S.ptr.y = e.clientY;
-    if (isUi(e.target)) return;
+    if (isUi(targetOf(e))) return;
     if (e.pointerType !== "mouse") { S.touching = true; S.touchX = e.clientX; S.touchY = e.clientY; }
-    else if (S.mode && e.button === 0) {
+    else if (S.mode && e.button === 0 && !STEER_BY_CURSOR) {
       S.dragging = true; S.touchX = e.clientX; S.touchY = e.clientY;
-      if (isTyping(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      const a = activeEl(); if (isTyping(a)) (a as HTMLElement).blur();
     }
   });
   on("pointerup", e => { if (e.pointerType !== "mouse") S.touching = false; else S.dragging = false; });
   on("pointercancel", () => { S.touching = false; S.dragging = false; });
 
   on("wheel", e => {
-    if (closest(e.target, "#summary, #detail")) return;
+    if (closest(targetOf(e), "#summary, #detail")) return;
     const unit = e.deltaMode === 1 ? WHEEL_LINE : 1;
     const dx = e.deltaX * unit, dy = e.deltaY * unit;
     if (S.mode) {
       e.preventDefault();
+      /* Two fingers over the page you stepped off scroll that page. Anywhere else, they walk.
+         Which one is settled when a stroke begins, so the page sliding under your fingers mid-walk doesn't take over. */
+      const b = S.pageBox, t = performance.now();
+      if (t - wheelAt > STROKE_GAP_MS) onPage = !!host.live && S.ptrSeen && S.ptr.x > b.x && S.ptr.x < b.x + b.w && S.ptr.y > b.y && S.ptr.y < b.y + b.h;
+      wheelAt = t;
+      if (onPage && host.live) { host.live.scrollBy(dx / b.scale, dy / b.scale); S.hold = null; S.stroke.done = true; return; }
+      if (STEER_BY_CURSOR) return; // the cursor steers; two fingers only scroll the page
       const now = performance.now(), mag = Math.hypot(dx, dy), st = S.stroke;
       if (!mag) { st.lifted = true; S.hold = null; return; }
       if (S.hold && mag < HOLD_IGNORE_MAG) return;
@@ -80,8 +105,8 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
       if (mag >= st.peak) { st.peak = mag; st.peakAt = now; }
       S.wheel.x += dx * DRAG; S.wheel.y += dy * DRAG; return;
     }
-    /* On the page, a sideways two-finger swipe steps off it. */
-    if (Math.abs(dx) > Math.abs(dy) * SWIPE_BIAS) {
+    /* On the page, a sideways two-finger swipe steps off it. (The extension is entered from its icon only.) */
+    if (!ext && Math.abs(dx) > Math.abs(dy) * SWIPE_BIAS) {
       e.preventDefault(); S.lateral = clamp(S.lateral + dx, -SWIPE_MAX, SWIPE_MAX); S.lateralAt = performance.now();
       if (Math.abs(S.lateral) > SWIPE_ENTER) enter();
     }
@@ -92,7 +117,7 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
     if (!S.mode || Math.hypot(e.clientX - S.downX, e.clientY - S.downY) > CLICK_SLOP) return;
     const el = closest(e.target, ".card") as HTMLElement | null;
     const c = el && byId[el.dataset.card ?? ""];
-    if (!c) return;
+    if (!c || c.empty) return;
     if (c !== S.met && c.r < CLICK_FOCUS) return;
     if (c !== S.met) meet(c, 0, 0);
     openDetail(c);

@@ -1,6 +1,8 @@
 /* Everything the walk loop reads and writes each frame. Kept out of React on purpose:
    React builds the structure once, and the engine moves it. */
-import { CROSSING_BLOB_COLOURS, DROPS } from "../config";
+import { ARTICLE_SIDESTEP, ARTICLE_SPACING, ARTICLE_STEPS, CORNER_STEPS, CROSSING_BLOB_COLOURS, DIRECTION_GLOW_REACH, DROPS, PAGE_SCALE_OUT } from "../config";
+import { DIRS, PLACES, dirsOf, isCorner, type Dir, type Place } from "../directions/types";
+import { seeded } from "../world/random";
 import { setWorld, WORLD } from "../world";
 import type { WorldContent } from "../world/types";
 
@@ -15,6 +17,14 @@ export type Card = {
   landmark?: string;
   /** For a crossing: which drawing marks it. */
   sketch?: string;
+  /** For an article: which direction (or corner between two) it lies in, and how many steps out. */
+  dir?: Place; step?: number;
+  /** For an empty place: a few words on why nothing is there. */
+  note?: string;
+  /** For an article's place: nothing is there (yet). While waiting, it shows that something is being looked for. */
+  empty?: boolean; waiting?: boolean;
+  /** For an article: its frame has been told to load. */
+  loaded?: boolean;
   strands: string[];
   /** For a crossing: the things that share its strand. */
   members: Card[];
@@ -38,6 +48,37 @@ export let CARDS: Card[] = [];
 export let HUBS: Card[] = [];
 export let byId: Record<string, Card> = {};
 export let hubOf: Record<string, Card> = {};
+/** Where the colour of the field comes from: the crossings, or in the extension the four directions. */
+export let GLOWS: { x: number; y: number; colour: [number, number, number] }[] = [];
+
+const NONE: [number, number, number] = [238, 236, 232];
+const UNIT: Record<Dir, [number, number]> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+/** The extension's world: no curated things, only places along the four directions where articles will appear. */
+export function initDirections() {
+  /* The field is a loose grid, one cell the size of the page you stepped off plus a gap. The four directions run
+     along its two axes; each corner runs out along a diagonal. */
+  const cellX = innerWidth * PAGE_SCALE_OUT * ARTICLE_SPACING, cellY = innerHeight * PAGE_SCALE_OUT * ARTICLE_SPACING;
+  const places: Card[] = [];
+  for (const place of PLACES) {
+    let ux = 0, uy = 0;
+    for (const d of dirsOf(place)) { ux += UNIT[d][0]; uy += UNIT[d][1]; }
+    const rnd = seeded("articles-" + place), steps = isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS;
+    for (let i = 0; i < steps; i++) {
+      const sx = (rnd() * 2 - 1) * ARTICLE_SIDESTEP, sy = (rnd() * 2 - 1) * ARTICLE_SIDESTEP;
+      places.push({
+        id: `${place}-${i}`, kind: "note", title: "", body: "", why: "", strands: [], members: [],
+        x: ux * (i + 1) * cellX + sx, y: uy * (i + 1) * cellY + sy, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
+      });
+    }
+  }
+  CARDS = places; HUBS = [];
+  byId = Object.fromEntries(CARDS.map(c => [c.id, c])); hubOf = {};
+  GLOWS = DIRS.map((dir, i) => {
+    const [ux, uy] = UNIT[dir], reach = ARTICLE_STEPS * (ux ? innerWidth : innerHeight) * PAGE_SCALE_OUT * ARTICLE_SPACING * DIRECTION_GLOW_REACH;
+    return { x: ux * reach, y: uy * reach, colour: CROSSING_BLOB_COLOURS[(i * 2) % CROSSING_BLOB_COLOURS.length] };
+  });
+}
 
 /** Called once, with the loaded content, before anything is drawn. */
 export function initWorld(content: WorldContent) {
@@ -54,6 +95,7 @@ export function initWorld(content: WorldContent) {
   HUBS = crossings;
   byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
   hubOf = Object.fromEntries(crossings.map(h => [h.strands[0], h]));
+  GLOWS = crossings;
 }
 
 export type Hold = { x: number; y: number; speed: number; at: number };
@@ -61,10 +103,16 @@ export type Hold = { x: number; y: number; speed: number; at: number };
 export const S = {
   W: 1, H: 1, Zm: 0.5, DPR: 1,
   mode: false, k: 0, stickK: 0, moved: false, enteredByPress: false, pressAt: 0, lateral: 0, lateralAt: 0, enteredAt: 0,
-  cam: { x: 0, y: 0 }, flow: { x: 0, y: 0 }, wheel: { x: 0, y: 0 }, ptr: { x: 0, y: 0 }, head: { x: 0, y: 1 },
+  cam: { x: 0, y: 0 }, flow: { x: 0, y: 0 }, wheel: { x: 0, y: 0 }, ptr: { x: 0, y: 0 }, ptrSeen: false,
+  /** The cursor is over a button, a label, the reading panel or the thing you met: pointing there is not walking. */
+  overUi: false,
+  /** Where the start page is on screen right now. */
+  pageBox: { x: 0, y: 0, w: 0, h: 0, scale: 1 }, head: { x: 0, y: 1 },
   knob: { x: 0, y: 0, vx: 0, vy: 0 },
   drops: DROPS.map(d => ({ x: 0, y: 0, vx: 0, vy: 0, ...d })),
   headK: 0, jt: 0, stickT: 0,
+  /** The page in the field you clicked: it is growing to fill the screen, and then the tab goes there. */
+  into: null as Card | null, gone: false,
   met: null as Card | null, metAt: 0, metDir: { x: 0, y: 0 }, relaxed: false,
   wake: [] as { x: number; y: number; t: number; c: number[] }[], lastStamp: { x: 0, y: 0 },
   touching: false, dragging: false, touchX: 0, touchY: 0, downX: 0, downY: 0,

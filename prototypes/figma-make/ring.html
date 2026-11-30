@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Encounter: ring (basic)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400&family=Nanum+Pen+Script&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap">
+<style>
+/* Encounter, ring layout, basic look. Interaction prototype only: it opens straight into the space, and the articles and perspectives are placeholders. */
+:root {
+  color-scheme: light;
+  --ground: #eeece8; --text: #2b2a27; --soft: #6f6c66; --ink: #23358f;
+  --glass: rgba(255, 255, 255, .64); --glass-edge: rgba(255, 255, 255, .8);
+  --page: #fbfaf7; --rule: #dcd9d1;
+  --sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --read: "Newsreader", Georgia, serif;
+  --hand: "Nanum Pen Script", "Bradley Hand", cursive;
+    --panel: rgba(255, 255, 255, .78); --chip: #eceae5; --shadow: rgba(50, 50, 80, .14);
+}
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; transition: background .6s ease, color .6s ease; background: var(--ground); color: var(--text); font-family: var(--sans); }
+#space { position: fixed; inset: 0; overflow: hidden; transition: background .6s ease; background: var(--ground); touch-action: none; user-select: none; }
+body.out #space { cursor: grab; }
+body.out.dragging #space { cursor: grabbing; }
+
+/* tiles: each one is just the website, as a plain rectangle. Words appear only under the pointer. */
+.tile { visibility: hidden; position: absolute; left: 0; top: 0; box-sizing: border-box; will-change: transform, opacity; transform-origin: 50% 50%; backface-visibility: hidden; }
+.tile.t { cursor: pointer; }
+.site { position: relative; overflow: hidden; border-radius: 3px; background: #fbfaf7; color: #1d1c1a; box-shadow: 0 12px 44px var(--shadow); display: flex; flex-direction: column; }
+.site .nav { display: flex; align-items: center; gap: 5px; padding: 6px 9px; flex: none; }
+.site .nav i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .75; }
+.site .nav u { height: 2px; width: 16px; background: currentColor; opacity: .28; }
+.site .nav u:first-of-type { margin-left: auto; }
+.site .pic { flex: 1 1 40%; min-height: 0; }
+.site .txt { padding: 9px 10px 12px; flex: none; }
+.site h3 { margin: 0 0 7px; font: 400 10.5px/1.12 var(--read); text-wrap: balance; }
+.site s { display: block; height: 2px; margin-top: 4px; background: currentColor; opacity: .2; }
+.site.v1 { background: #1c1c1f; color: #f1efe9; }
+.site.v2 h3 { font: 400 10px/1.15 var(--sans); }
+.site.v3 .pic { position: absolute; inset: 0; }
+.site.v3 .nav, .site.v3 .txt { position: relative; color: #fff; }
+.site.v3 .txt { margin-top: auto; }
+.site.v3 h3 { font-size: 13px; }
+.site.v4 .txt { order: -1; } .site.v4 h3 { font: 300 15px/1.05 var(--read); }
+.tile.met .site { box-shadow: 0 0 0 1.5px var(--ink), 0 18px 60px rgba(50, 50, 80, .2); }
+.cap { position: absolute; left: 0; top: calc(100% + 9px); width: max(100%, 230px); opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+.tile.met .cap { opacity: 1; transform: none; }
+.cap .src { font-size: 11px; color: var(--soft); }
+.cap h2 { margin: 2px 0 3px; font: 300 17px/1.15 var(--read); text-wrap: balance; }
+.cap .why { font: 400 22px/1 var(--hand); color: var(--ink); }
+.b1 { filter: blur(1.5px); } .b2 { filter: blur(4px); } .b3 { filter: blur(8px); }
+
+/* HUD */
+.hud { position: absolute; opacity: 0; pointer-events: none; transition: opacity .7s ease; z-index: 6000; }
+body.out .hud { opacity: 1; }
+#head { left: 0; right: 0; top: 22px; text-align: center; font-size: 14px; color: var(--soft); }
+#head b { display: block; font: 400 30px/1 var(--hand); color: var(--ink); margin-top: 4px; }
+#how { left: 50%; bottom: 70px; translate: -50% 0; font-size: 12.5px; color: var(--soft); white-space: nowrap; }
+#detail { position: absolute; top: 16px; right: 16px; bottom: 72px; width: min(380px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px 26px; border-radius: 28px; background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--glass-edge), 0 20px 80px var(--shadow); backdrop-filter: blur(22px); display: grid; align-content: start; gap: 14px; z-index: 7000; opacity: 0; pointer-events: none; translate: 30px 0; transition: opacity .45s ease, translate .45s ease; cursor: auto; overflow: auto; }
+#detail.on { opacity: 1; pointer-events: auto; translate: 0 0; }
+#detail .dthumb { height: 170px; border-radius: 16px; }
+#detail .dsrc { font-size: 13px; color: var(--soft); margin: 0; }
+#detail h2 { margin: 0; font: 300 30px/1.12 var(--read); text-wrap: balance; }
+#detail .dbody { margin: 0; font: 300 18px/1.5 var(--read); }
+#detail .dwhy { margin: 0; font: 400 26px/1.1 var(--hand); color: var(--ink); }
+#detail .orig { justify-self: start; padding: 9px 16px; border-radius: 999px; background: var(--chip); font-size: 13.5px; color: var(--soft); }
+#dClose { justify-self: end; border: 0; background: var(--chip); border-radius: 999px; padding: 6px 12px; font: 400 13px var(--sans); color: var(--text); cursor: pointer; margin-bottom: -6px; }
+
+/* basic look: neutral ground, crisp tiles, plain sans text */
+body { --ground: #efefed; --text: #111; --soft: #7a7a78; --ink: #111; --glass: rgba(255, 255, 255, .72); --glass-edge: rgba(0, 0, 0, .06);
+  --panel: rgba(255, 255, 255, .9); --chip: #e6e6e4; --shadow: rgba(0, 0, 0, .08); --tmax: 0; }
+.site { border-radius: 2px; box-shadow: 0 2px 14px rgba(0, 0, 0, .07); }
+.tile.met .site { box-shadow: 0 0 0 1px #111, 0 8px 30px rgba(0, 0, 0, .12); }
+.b1 { filter: none; } .b2 { filter: blur(1.5px); } .b3 { filter: blur(3px); }
+#head b, .edge, .cap .why, #detail .dwhy { font: 400 13px/1.3 var(--sans); color: var(--soft); }
+#head b { color: var(--text); font-size: 15px; margin-top: 6px; }
+.cap h2 { font: 400 14px/1.25 var(--sans); }
+#detail h2 { font: 400 24px/1.15 var(--sans); }
+#detail .dbody { font: 300 16px/1.5 var(--sans); }
+
+</style>
+
+<main id="space">
+  <div id="world"></div>
+
+  <div id="head" class="hud"><span id="headS">you are near</span><b id="headB">where you started</b></div>
+  <div id="how" class="hud">drag to turn · scroll to walk the way you face · arrow keys</div>
+
+  <aside id="detail" aria-live="polite">
+    <button id="dClose">close</button>
+    <div class="dthumb" id="dThumb"></div>
+    <p class="dsrc" id="dSrc"></p>
+    <h2 id="dTitle"></h2>
+    <p class="dwhy" id="dWhy"></p>
+    <p class="dbody">Placeholder text. In the real build this would be the opening of a real article, found from the page you were on.</p>
+    <span class="orig">read the original (not wired up)</span>
+  </aside>
+</main>
+
+<script>
+// ---------- tuning, all in one place ----------
+const CONFIG = {
+  seed: 7,
+  dustCount: 72,
+  intro: { rate: 2.6, zoomFrom: 1.9 },
+  ring: {
+    focal: 720, radii: [760, 1420, 2080], rowGap: 270, sectorSpread: 40,
+    turnFriction: 4, maxTurn: 2.4, walkFriction: 3, dragTurn: 0.0042, wheelWalk: 2.4, keyTurn: 2.6, keyWalk: 1500,
+    maxRadius: 2300, lookMax: 260, near: 140, fogStart: 900, fogEnd: 3200,
+  },
+};
+
+// ---------- fake content ----------
+// Placeholder perspectives. What the directions really are is an open design question.
+const P = [
+  { name: 'people who drive in', hue: 28, dir: [-1, 0], yaw: -90 },
+  { name: 'people who live on the street', hue: 150, dir: [1, 0], yaw: 90 },
+  { name: 'what other cities found', hue: 215, dir: [0, -1], yaw: 0 },
+  { name: 'what it costs, and who pays', hue: 320, dir: [0, 1], yaw: 180 },
+];
+const TITLES = [
+  ['The forty-minute drive nobody on the council makes', 'Where do you park a van full of bread?', 'A market town, a car park, and a habit', 'Park and ride, three years on', 'My mother cannot walk six blocks', 'The delivery window is five to seven', 'Why the outer towns feel shut out', 'A taxi driver counts his fares', 'Loading bays are not a detail', 'Notes from a tradesman with a ladder'],
+  ['The first quiet summer in thirty years', 'Children on the street after dinner', 'What we hear now that the engines are gone', 'A flat above a bar, before and after', 'The neighbours I met on the pavement', 'Who the benches are for', 'Sleeping with the window open', 'A street is also a front room', 'Late noise did not leave with the cars', 'Living where everyone else visits'],
+  ['Ten years after one city closed its high street', 'The street that reopened to cars', 'Small towns are not capital cities', 'What changed for shops, by the numbers', 'A superblock from above', 'Lessons from a winter city', 'When the buses were rerouted', 'A trial is not a decision', 'The street that was always a market', 'What failed, and why, in four places'],
+  ['Who pays for the paving', 'Rents rose on the closed blocks', 'The budget line for bollards', 'A shop ledger across two summers', 'What the parking meters used to bring in', 'Property owners and the quiet premium', 'The cost of a bus detour', 'Grants, and what comes after them', 'Insurance for a street with no kerb', 'Counting what a pavement earns'],
+];
+const KINDS = ['local paper', 'trade blog', 'city report', 'research journal', 'radio segment', 'letter to the editor'];
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(CONFIG.seed);
+const pick = a => a[Math.floor(R() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const mod = (a, n) => ((a % n) + n) % n;
+
+function thumbCss(hue) {
+  const h2 = hue + (R() * 70 - 35), h3 = hue + (R() * 120 - 60);
+  return `radial-gradient(circle at ${10 + R() * 80}% ${10 + R() * 80}%, hsl(${h2} 78% ${62 + R() * 14}%) 0, transparent ${45 + R() * 25}%),` +
+         `radial-gradient(circle at ${10 + R() * 80}% ${10 + R() * 80}%, hsl(${h3} 65% ${70 + R() * 12}%) 0, transparent ${40 + R() * 30}%),` +
+         `hsl(${hue} 34% ${86 + R() * 6}%)`;
+}
+function siteHtml(c, title) {
+  const v = c.variant, hue = P[c.p].hue, n = 2 + Math.floor(R() * 4);
+  let lines = ''; for (let i = 0; i < n; i++) lines += `<s style="width:${i === n - 1 ? 30 + R() * 40 : 82 + R() * 18}%"></s>`;
+  const paper = v === 2 ? `background:hsl(${hue} 42% 90%)` : '';
+  return `<div class="site v${v}" style="height:${c.th}px;${paper}"><div class="nav"><i></i><u></u><u></u><u></u></div>` +
+    `<div class="pic" style="background:${c.css}"></div><div class="txt">${title ? `<h3>${title}</h3>` : ''}${lines}</div></div>`;
+}
+function whyFor(c) {
+  const far = c.deg < 0.33 ? 'a step toward' : c.deg < 0.66 ? 'further toward' : 'far out toward';
+  return `${far} ${P[c.p].name}`;
+}
+
+const world = document.getElementById('world');
+const cards = [];
+P.forEach((per, p) => TITLES[p].forEach((title, i) => {
+  const c = { p, title, src: pick(KINDS), deg: (i + 0.25 + R() * 0.5) / TITLES[p].length, u: R() * 2 - 1, v: R() * 2 - 1, phase: R() * 6.28,
+              row: (i % 3) - 1, w: 190 + Math.floor(R() * 70), dust: false, variant: Math.floor(R() * 5) };
+  c.th = Math.floor(c.w * (0.66 + R() * 0.62));
+  c.css = thumbCss(per.hue);
+  const el = document.createElement('article');
+  el.className = 'tile t'; el.style.width = c.w + 'px';
+  el.innerHTML = siteHtml(c, title) + `<div class="cap"><div class="src">${c.src} · placeholder</div><h2>${title}</h2><div class="why">${whyFor(c)}</div></div>`;
+  c.h = c.th; c.el = el; el._c = c; world.appendChild(el); cards.push(c);
+}));
+for (let i = 0; i < CONFIG.dustCount; i++) {
+  const p = i % 4;
+  const c = { p, deg: R() * 1.15, u: R() * 2.6 - 1.3, v: R() * 2 - 1, phase: R() * 6.28, row: 0, w: 46 + Math.floor(R() * 70), dust: true, any: R(), variant: Math.floor(R() * 4) };
+  c.th = Math.floor(c.w * (0.7 + R() * 0.7)); c.h = c.th; c.css = thumbCss(P[p].hue);
+  const el = document.createElement('div');
+  el.className = 'tile'; el.style.width = c.w + 'px';
+  el.innerHTML = siteHtml(c, '');
+  c.el = el; world.appendChild(el); cards.push(c);
+}
+// where each tile sits
+cards.forEach(c => {
+  const G = CONFIG.ring;
+  // concentric curved walls around the walker
+  const k = c.dust ? -1 : Math.min(2, Math.floor(c.deg * 3));
+  c.pos = { th: (P[c.p].yaw + c.u * G.sectorSpread + (c.dust ? c.any * 360 : 0)) * Math.PI / 180,
+           r: c.dust ? 2500 + c.any * 1100 : G.radii[k] + c.v * 60, y: c.dust ? c.v * 720 : c.row * G.rowGap + c.v * 30 };
+  c.off = { x: 0, y: 0 }; c.blur = 0; c.vis = false; c.sx = 0; c.sy = 0; c.sc = 0;
+});
+
+// ---------- state ----------
+let W = innerWidth, H = innerHeight;
+addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
+const st = {
+  out: true, intro: 0, t: 0, met: null, open: null,
+  ptr: { x: W / 2, y: H / 2, in: false, down: false, moved: 0, lx: 0, ly: 0 },
+  keys: new Set(),
+  cam: { yaw: 0, vyaw: 0, x: 0, z: 0, v: 0, look: 0 },
+};
+const body = document.body; body.classList.add('out');
+// ---------- reading panel ----------
+const detail = document.getElementById('detail');
+function openDetail(c) {
+  st.open = c;
+  document.getElementById('dThumb').style.background = c.css;
+  document.getElementById('dSrc').textContent = c.src + ' · placeholder';
+  document.getElementById('dTitle').textContent = c.title;
+  document.getElementById('dWhy').textContent = whyFor(c);
+  detail.classList.add('on');
+}
+function closeDetail() { st.open = null; detail.classList.remove('on'); }
+document.getElementById('dClose').onclick = closeDetail;
+
+// ---------- input ----------
+const space = document.getElementById('space');
+space.addEventListener('pointerdown', e => {
+  if (!st.out || e.target.closest('#detail')) return;
+  const p = st.ptr; p.down = true; p.moved = 0; p.lx = e.clientX; p.ly = e.clientY; p.target = e.target;
+  space.setPointerCapture(e.pointerId); body.classList.add('dragging');
+});
+space.addEventListener('pointermove', e => {
+  const p = st.ptr; p.x = e.clientX; p.y = e.clientY; p.in = true;
+  if (!p.down) return;
+  const dx = e.clientX - p.lx, dy = e.clientY - p.ly; p.lx = e.clientX; p.ly = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
+  const c = st.cam; c.yaw -= dx * CONFIG.ring.dragTurn; c.vyaw = lerp(c.vyaw, -dx * CONFIG.ring.dragTurn * 60, 0.5); c.look = clamp(c.look - dy, -CONFIG.ring.lookMax, CONFIG.ring.lookMax);
+});
+space.addEventListener('pointerup', e => {
+  const p = st.ptr; if (!p.down) return; p.down = false; body.classList.remove('dragging');
+  if (p.moved < 6) {
+    const t = p.target && p.target.closest ? p.target : null;
+    if (t && t.closest('.tile.t')) openDetail(t.closest('.tile.t')._c);
+    else if (st.met) openDetail(st.met);
+    else closeDetail();
+  }
+});
+space.addEventListener('pointerleave', () => { st.ptr.in = false; });
+space.addEventListener('wheel', e => {
+  if (!st.out) return; e.preventDefault();
+  if (e.target.closest('#detail')) return;
+  st.cam.v += e.deltaY * CONFIG.ring.wheelWalk; st.cam.vyaw += e.deltaX * 0.004;
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeDetail(); return; }
+  if (!st.out) return;
+  st.keys.add(e.key);
+});
+addEventListener('keyup', e => st.keys.delete(e.key));
+const key = (...k) => k.some(x => st.keys.has(x));
+const axisX = () => (key('ArrowRight', 'd') ? 1 : 0) - (key('ArrowLeft', 'a') ? 1 : 0);
+const axisY = () => (key('ArrowDown', 's') ? 1 : 0) - (key('ArrowUp', 'w') ? 1 : 0);
+
+// ---------- drawing ----------
+function put(c, sx, sy, sc, rot, op, blur, z) {
+  const el = c.el, k = st.intro;
+  if (op * k < 0.02 || sx < -500 || sx > W + 500 || sy < -500 || sy > H + 500) { if (c.vis) { el.style.visibility = 'hidden'; c.vis = false; } return; }
+  if (!c.vis) { el.style.visibility = 'visible'; c.vis = true; }
+  // the intro pulls everything back from close to the eye, as if the view zoomed out
+  const zf = lerp(CONFIG.intro.zoomFrom, 1, k);
+  sx = W / 2 + (sx - W / 2) * zf; sy = H / 2 + (sy - H / 2) * zf; sc *= zf;
+  c.sx = sx; c.sy = sy; c.sc = sc;
+  el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-50%) scale(${sc.toFixed(3)}) perspective(900px) rotateY(${rot.toFixed(1)}deg)`;
+  el.style.opacity = (op * k).toFixed(2);
+  el.style.zIndex = z | 0;
+  if (blur !== c.blur) { el.classList.remove('b' + c.blur); if (blur) el.classList.add('b' + blur); c.blur = blur; }
+}
+function hide(c) { if (c.vis) { c.el.style.visibility = 'hidden'; c.vis = false; } }
+
+let heading = { p: -1 };
+function setHeading(vx, vy, mag, verb) {
+  let best = 0, bd = -2;
+  P.forEach((per, i) => { const d = per.dir[0] * vx + per.dir[1] * vy; if (d > bd) { bd = d; best = i; } });
+  const near = mag < 0.1, p = near ? -1 : best;
+  if (p !== heading.p) {
+    heading.p = p;
+    document.getElementById('headS').textContent = near ? 'you are near' : verb;
+    document.getElementById('headB').textContent = near ? 'where you started' : P[p].name;
+  }
+}
+
+// You stand inside curved walls. You turn to choose, then walk the way you face.
+function ring(dt) {
+  const G = CONFIG.ring, c = st.cam;
+  c.vyaw += axisX() * G.keyTurn * dt * 3; c.v -= axisY() * G.keyWalk * dt * 3;
+  if (!st.ptr.down) c.yaw += c.vyaw * dt;
+  c.vyaw = clamp(c.vyaw, -G.maxTurn, G.maxTurn) * Math.exp(-G.turnFriction * dt);
+  c.x += Math.sin(c.yaw) * c.v * dt; c.z += Math.cos(c.yaw) * c.v * dt; c.v *= Math.exp(-G.walkFriction * dt);
+  const cr = Math.hypot(c.x, c.z); if (cr > G.maxRadius) { c.x *= G.maxRadius / cr; c.z *= G.maxRadius / cr; }
+  const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
+  for (const k of cards) {
+    const p = k.pos, dx = Math.sin(p.th) * p.r - c.x, dz = Math.cos(p.th) * p.r - c.z;
+    const xc = dx * cs - dz * sn, zc = dx * sn + dz * cs;
+    if (zc < G.near) { hide(k); continue; }
+    const s = G.focal / zc, fog = clamp(1 - (zc - G.fogStart) / (G.fogEnd - G.fogStart), 0.12, 1), nearFade = clamp((zc - G.near) / 220, 0, 1);
+    const rot = clamp(-(p.th - c.yaw - Math.atan2(xc, zc) * 0.0) * 180 / Math.PI, -1e9, 1e9);
+    const a = mod(rot + 180, 360) - 180;
+    put(k, W / 2 + xc * s, H / 2 + (p.y + c.look) * s + Math.sin(st.t * 0.5 + k.phase) * 3, s, clamp(a, -72, 72), fog * nearFade * (k.dust ? 0.7 : 1),
+        zc > 2400 ? 3 : zc > 1700 ? 2 : zc > 1150 ? 1 : 0, 100000 / zc);
+  }
+  setHeading(sn, -cs, 0.3 + cr / G.maxRadius * 0.7, 'you are facing');
+}
+
+function meet() {
+  // words only appear for the rectangle the pointer is actually over; the nearest one wins
+  let best = null;
+  if (st.out && st.ptr.in && !st.ptr.down) for (const k of cards) {
+    if (k.dust || !k.vis) continue;
+    if (Math.abs(k.sx - st.ptr.x) < k.w * k.sc / 2 && Math.abs(k.sy - st.ptr.y) < k.h * k.sc / 2 && (!best || k.sc > best.sc)) best = k;
+  }
+  if (best !== st.met) { if (st.met) st.met.el.classList.remove('met'); if (best) best.el.classList.add('met'); st.met = best; }
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; st.t += dt;
+  st.intro += ((st.out ? 1 : 0) - st.intro) * (1 - Math.exp(-CONFIG.intro.rate * dt));
+  ring(dt);
+  meet();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

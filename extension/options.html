@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Encounter settings</title>
+  <style>
+    body { margin: 0; background: #eeece8; color: #2b2a27; font: 300 16px/1.5 "Helvetica Neue", Arial, sans-serif; }
+    main { max-width: 520px; margin: 72px auto; padding: 0 24px; }
+    h1 { font-weight: 300; font-size: 30px; margin: 0 0 8px; }
+    p { margin: 0 0 16px; color: #6f6c66; }
+    label { display: block; font-size: 13px; color: #6f6c66; margin-bottom: 6px; }
+    input { width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; padding: 12px 20px; font: 300 16px inherit; background: #fff; outline: none; }
+    input:focus { box-shadow: inset 0 0 0 1.5px #23358f; }
+    .row { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+    button { border: 0; border-radius: 999px; padding: 9px 18px; font: 400 14px inherit; cursor: pointer; background: #23358f; color: #fff; }
+    button.quiet { background: #e2dfd8; color: #2b2a27; }
+    #said { font-size: 14px; color: #23358f; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Encounter</h1>
+    <p>Encounter uses Claude to name the directions for a page and to find real articles along them. It needs an Anthropic API key, made at console.anthropic.com.</p>
+    <p>The key is kept in this browser only. It is sent to Anthropic's API and nowhere else. Each time you step off a page, the page's title and text are sent to Anthropic with it.</p>
+    <label for="key">Anthropic API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+    <div class="row">
+      <button id="save" type="button">Save</button>
+      <button id="clear" type="button" class="quiet">Remove key</button>
+      <span id="said" aria-live="polite"></span>
+    </div>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

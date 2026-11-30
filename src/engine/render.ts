@@ -1,15 +1,22 @@
 /* Draws one frame: the page dissolving, the colour field, the lines, the edge marks and the cursor.
    Ported from the reference. */
 import {
-  BLOOM_RADIUS, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
+  BLOOM_RADIUS, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
   PAGE_RADIUS_OUT, PAGE_SCALE_OUT, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
-import { CARDS, HUBS, S, type Card } from "./state";
+import { CARDS, GLOWS, HUBS, S, type Card } from "./state";
 import { drawLandmarks, drawOthers, drawPlants, drawTrail, drawWalker } from "../sketch";
 import { drawWear } from "../sketch/wear";
 import { tintAhead } from "./tint";
+import { host } from "../host";
 import { ui } from "./ui";
+
+/* A cut-out in a full-screen layer, so the real page underneath shows through where the start page is. */
+function hole(el: HTMLElement, ox: number, oy: number, x: number, y: number, w: number, h: number, r: number) {
+  const W = el.offsetWidth, H = el.offsetHeight, X = x + ox, Y = y + oy, R = Math.min(r, w / 2, h / 2);
+  el.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z M${X + R} ${Y}H${X + w - R}A${R} ${R} 0 0 1 ${X + w} ${Y + R}V${Y + h - R}A${R} ${R} 0 0 1 ${X + w - R} ${Y + h}H${X + R}A${R} ${R} 0 0 1 ${X} ${Y + h - R}V${Y + R}A${R} ${R} 0 0 1 ${X + R} ${Y}Z")`;
+}
 
 export type Els = {
   world: HTMLElement; page: HTMLElement; edges: HTMLElement; stick: HTMLElement;
@@ -23,7 +30,7 @@ export type Els = {
 let BLOBS: number[][] | null = null;
 function blobs(): number[][] {
   return BLOBS ??= [
-    ...HUBS.map(h => [h.x, h.y, ...h.colour, CROSSING_BLOB_RADIUS]),
+    ...GLOWS.map(h => [h.x, h.y, ...h.colour, CROSSING_BLOB_RADIUS]),
     ...HUBS.map((h, i) => {
       const n = HUBS[(i + 1) % HUBS.length];
       return [(h.x + n.x) / 2 * OUTSKIRT_REACH, (h.y + n.y) / 2 * OUTSKIRT_REACH, ...OUTSKIRT_COLOURS[i % OUTSKIRT_COLOURS.length], OUTSKIRT_RADIUS];
@@ -55,7 +62,7 @@ function drawLines(els: Els, z: number) {
   /* The sketch layer: a landmark at each crossing, and your own trail behind you */
   drawLandmarks(lctx, z, a);
   drawPlants(lctx, z, a);
-  drawTrail(lctx, z, a);
+  if (SHOW_TRAIL) drawTrail(lctx, z, a);
   drawOthers(lctx, z, a);
 }
 
@@ -66,11 +73,29 @@ export function render(els: Els) {
 
   /* The page shrinks, rounds its corners and blurs into the field */
   const d = Math.hypot(cam.x, cam.y), page = els.page.style;
-  page.transform = `scale(${mix(1, PAGE_SCALE_OUT, k)})`;
+  const ps = mix(1, PAGE_SCALE_OUT, k), blur = k > 0.02 ? `blur(${(k * PAGE_BLUR_BASE + Math.min(d / 90, PAGE_BLUR_FAR) * k).toFixed(1)}px)` : "none";
+  const fade = mix(1, 0.86 - Math.min(d / 3000, 0.5), k);
+  page.transform = `scale(${ps})`;
   page.borderRadius = PAGE_RADIUS_OUT * k + "px";
   page.boxShadow = k > 0.01 || lateral ? `0 0 ${180 * Math.max(k, 0.3)}px ${70 * k}px rgba(255,255,255,${0.55 * k})` : "none";
-  page.filter = k > 0.02 ? `blur(${(k * 3 + Math.min(d / 90, 26) * k).toFixed(1)}px)` : "none";
-  page.opacity = String(mix(1, 0.86 - Math.min(d / 3000, 0.5), k));
+  const box = S.pageBox, cx = W / 2 - cam.x * z + lateral * SWIPE_PUSH, cy = H / 2 - cam.y * z;
+  box.scale = z * ps; box.w = W * box.scale; box.h = H * box.scale; box.x = cx - box.w / 2; box.y = cy - box.h / 2;
+  if (host.live) {
+    /* The real page is underneath. It is moved to match, the field is cut open over it, and this element
+       becomes a veil that blurs and pales it. */
+    const seen = box.x < W && box.x + box.w > 0 && box.y < H && box.y + box.h > 0;
+    if (seen) host.live.frame(cx - W / 2, cy - H / 2, box.scale);
+    const r = PAGE_RADIUS_OUT * k * box.scale;
+    if (seen) { hole(els.bg, els.bg.offsetWidth * 3 / 56, els.bg.offsetHeight * 3 / 56, box.x, box.y, box.w, box.h, r); hole(els.lines, 0, 0, box.x, box.y, box.w, box.h, r); }
+    else els.bg.style.clipPath = els.lines.style.clipPath = "none";
+    page.backdropFilter = blur; page.background = `rgba(238, 236, 232, ${(1 - fade).toFixed(3)})`;
+    page.filter = "none"; page.opacity = "1";
+  } else {
+    page.backdropFilter = "none"; page.background = "";
+    els.bg.style.clipPath = els.lines.style.clipPath = "none";
+    page.filter = blur;
+    page.opacity = String(fade);
+  }
 
   /* The colour field */
   const glow = Math.max(k, Math.min(Math.abs(lateral) / SWIPE_ENTER, 1) * 0.8);

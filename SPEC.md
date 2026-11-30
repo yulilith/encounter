@@ -1,197 +1,168 @@
-# Encounter: build spec
+# Encounter: build spec (version 2)
 
 Lilith Yu · VIS 2489 · final build and demo
 
-`reference/encounter-space.html` is the current prototype. Keep its feel (the pale colour field, the gooey cursor blob, the glass cards with a handwritten "why", the reading panel), its movement code (trackpad, drag, keys, touch, "hold to keep walking") and its meet logic. This spec replaces its content model and adds paths, landmarks, plants and burrows.
+Revised 29 November 2026. This version records a change of idea: Encounter becomes a way to steer toward different perspectives on whatever page you are reading, using real articles found with an LLM. The earlier spec (one shared, hand-curated field) is kept at `docs/SPEC-v1-shared-field.md`.
+
+Anything marked **Open** has not been decided. Don't build it on a guess; ask.
+
+`reference/encounter-space.html` is still the reference for feel and movement: the pale colour field, the gooey cursor blob, the glass cards with a handwritten "why", the reading panel, the enter/exit transition, and the movement code (trackpad, drag, keys, touch, "hold to keep walking").
 
 ---
 
 ## 1. What this is
 
-*Encounter* is a proposed new verb for meeting information online. Search hunts for what you already want. A feed delivers more of what you already liked. Both are trees, with one slot for everything. Encounter is a mode you can enter from a web page: the page dissolves into a field of the things it touches, and you wander it. What you meet depends on where you choose to walk and on what other people have left there. It never depends on a ranking.
+*Encounter* is a proposed new verb for meeting information online. A feed decides what you see next. Encounter lets you steer instead.
 
-The theory behind it, in one line each:
-- **Alexander, "A City Is Not a Tree":** life happens where sets overlap, so a thing on two strands sits *between* them, and the overlap is a place.
-- **Lynch, *The Image of the City*:** wandering needs landmarks and paths, or it becomes being lost.
-- **Halprin, *The RSVP Cycles*:** an open score sets a few rules and leaves the rest to chance.
-- **Flusser, "The Gesture of Searching":** searching should reach "out broadly for attractive possibilities."
-- **Chayka, *Filterworld*:** the feed is "the culture of presets."
+On any web page, you enter encounter mode by clicking the extension. The page gives way to the encounter interface, and you can move in different directions to explore different perspectives on what you were reading. The direction you steer in decides the kind of thing you are given next.
 
-## 2. Rules the build must never break
+One example, and only an example: reading an article on some subject, steering left might bring articles from a more liberal perspective, and steering right might bring articles from a more Republican perspective.
 
-1. **The system decides *where* things are. People decide *what* is there. The walker decides *which way* to go.**
-2. **One world, the same for everyone.** No personalization of any kind. Two people at the same spot see the same things.
-3. **No ranking by engagement.** No counts, likes, view numbers or "popular" sorting anywhere in the interface or the placement code.
-4. **Every thing says why it is where it is,** in a short handwritten line ("where sugar crosses eating together", "linked from the page you were reading").
-5. **The ground grows back.** Paths, plants and gathering spots fade without use, so nothing popular freezes into a new algorithm.
-6. **Nothing to do with commerce.** No market, shop, trade, prices or business metaphors in the landscape.
-7. **Abstract, not a map.** The world is invented. No real geography, no compass directions, no satellite or street-map look.
-8. **No AI in the loop for the core experience.** Placement is deterministic and explainable from links, strands and people's traces.
+The point is to see different perspectives, and for the walker, not a feed, to choose the direction of what is recommended.
 
-## 3. Decisions already made
+The theory from version 1 (Alexander, Lynch, Halprin, Flusser, Chayka) is in `docs/SPEC-v1-shared-field.md` and `docs/proposal-rough-draft.md`. **Open:** which of it still carries the argument, and whether the proposal draft needs revising to match.
 
-| Topic | Decision |
-|---|---|
-| Who shares the world | One public, shared world. Traces from every visitor are visible to everyone. No names on traces ("someone, 2 days ago"). |
-| Geography | Invented and abstract. Keep the current pale field and soft colour blobs. |
-| Directions | **No fixed meanings.** Structure comes from strands, landmarks and paths. The old "toward you / toward others" lanes and their labels are removed. |
-| Carried question | **Removed.** No "what are you carrying?" input, no Claude threads, no tinting. |
-| Gestures | **Wander** across the surface. **Dig** down into one thing. Also **open** (read a card) and **plant** (leave a note). |
-| Look | Small line sketches (landmarks, paths, plants, the walker) over the existing abstract field. Slightly cuter and more tactile than now, never cartoonish or game-like. |
-| Content | **Phase 1:** a curated world (the Cambridge food set). **Phase 2:** live from Wikipedia. Build the content layer behind one interface so both plug in. |
+## 2. What changed from version 1
 
-## 4. World model
+| Topic | Version 1 | Version 2 |
+|---|---|---|
+| Purpose | Wander a field of things a page touches | Steer toward different perspectives on the page you are on |
+| Where it runs | A web app with one start essay | Probably a browser extension, on any web page |
+| Content | Hand-curated (17 Cambridge food things), Wikipedia later | Real articles, no made-up ones |
+| How content is found | Deterministic placement, no AI | An LLM is hooked up to the tool |
+| What directions mean | Nothing fixed | Directions stand for perspectives |
+| Other people | Central: one shared world, shared paths and lines | Kept, but not the main thing. Prototype first without multiple people at once, then go from there |
 
-```ts
-type Thing = {
-  id: string;
-  title: string;
-  src: string;            // small line above the title, e.g. "Somerville, around 1917"
-  body: string;           // one or two sentences
-  link?: string;          // https only; "read the original"
-  strands: string[];      // strand ids this thing belongs to (1 to 3)
-  links?: string[];       // ids of things this one links to, in the author's order (used by dig)
-  why?: string;           // optional override; otherwise generated from strands
-};
+## 3. Rules
 
-type Strand = { id: string; title: string; body: string };  // a crossing = one landmark
+Version 1 had eight rules the build must never break. The new idea changes some of them directly. They are listed here with their status so none is dropped or kept by accident.
 
-type Walk  = { id: string; pts: [number, number][]; at: number };            // a visitor's route
-type Stop  = { id: string; thing: string; at: number };                       // a visitor met a thing
-type Plant = { id: string; thing?: string; x: number; y: number; text: string; at: number; visits: number };
-type Burrow = { id: string; thing: string; at: number; depth: number };       // someone dug here
-```
+| # | Version 1 rule | Status in version 2 |
+|---|---|---|
+| 1 | The system decides *where*, people decide *what*, the walker decides *which way* | **Changed.** The walker still decides which way. *What* is there is now real articles found with an LLM. **Open:** how to restate this rule. |
+| 2 | One world, the same for everyone; no personalization | **Changed.** The walk now starts from whatever page the walker is on, so there is no single shared world. **Open:** whether two people entering from the same page should get the same things, and whether anything about the walker beyond the current page and their steering may be used. |
+| 3 | No ranking by engagement; no counts, likes or "popular" | Not mentioned in the change. Kept unless Lilith says otherwise. |
+| 4 | Every thing says why it is where it is | Not mentioned. Kept unless Lilith says otherwise. **Open:** what the why line says for an article the LLM found. |
+| 5 | The ground grows back (paths, plants, gathering spots fade) | Belongs to the shared layer, which is deferred (section 7). |
+| 6 | Nothing to do with commerce | Not mentioned. Kept unless Lilith says otherwise. |
+| 7 | Abstract, not a map; no real geography | Not mentioned. Kept unless Lilith says otherwise. |
+| 8 | No AI in the loop | **Reversed.** An LLM is part of the core experience. |
 
-### Placement (deterministic, explainable)
+`CLAUDE.md` still lists the version 1 rules. Until it is updated, this section is the one to follow.
 
-This is already implemented in the reference file (`ITEMS` and `HUBS`, the centroid placement and `relax()`). Keep it, minus the left/right clamp:
-
-1. **Crossings.** Each strand has one crossing, placed on a loose ring or Poisson-disc layout around the start page, using a seeded random so every visitor gets the same world.
-2. **Things.** Each thing goes at the average position of its strands' crossings, plus a small seeded jitter. A thing on two strands lands between them.
-3. **Spacing.** Relax overlaps by pushing card rectangles apart. Crossings stay fixed.
-4. **The start page sits at the centre.** Things it links to directly get a small pull toward the centre.
-5. **The why line.** One strand: "on the strand of *x*". Two or more: "where *x* crosses *y*". Things the start page mentions: "the page you were reading mentions this".
-
-The world wraps around the way the reference file's does (`PX`, `PY`), or has soft edges with landmarks near them. Either is fine; make it a setting.
-
-## 5. Interactions
+## 4. The experience
 
 **Enter and leave**
-- Press `E`, swipe sideways with two fingers, or click the button to enter. Hold `E` to peek (it springs back on release). Press `Esc` or `E` again to leave.
-- Keep the reference transition: the page shrinks, rounds its corners and blurs into the field.
+- On any web page, click the extension's icon in the Chrome toolbar to enter encounter mode. There is no `E` key to enter and no popup. (Decided 29 November; this replaces "press `E`".)
+- To leave: press `Esc`, click "back to page", or click the icon again.
+- The version 1 transition carries over, and the start page is the real page, not a picture (decided 29 November). The extension shrinks and moves the page itself and draws the field around it. A picture of the page is the fallback where that can't work (an open dialog or pop-over, a full-screen page), and `PAGE_LIVE` in the config switches back to the picture everywhere.
+- While you are off the page, two fingers over the page's frame scroll the page; anywhere else they walk. Which one is settled when the gesture begins. The page takes no clicks, so no link can be followed and you can't go back or forward.
 
-**Wander**
-- Two-finger trackpad, mouse drag, touch drag, arrow keys or WASD.
-- Keep "hold to keep walking" from the reference file.
-- Only things ahead of you or near you come into focus; everything else stays blurred.
-- Your own trail draws faintly behind you as you walk.
+**Steer**
+- You move in different directions. Each direction leads toward a different perspective on the subject of the page.
+- **The directions are generated from the content of the page you started on** (decided 29 November). They are not the same on every page. Left/right as liberal/Republican was only an example.
+- **There are four: left, right, up and down.** Left and right are generally opposite each other, and up and down are generally opposite each other.
+- **Each direction has a text label, and the walker can click a label to edit that direction** (Lilith: "maybe"; to be tried).
+- As you steer one way, what you are given leans further that way ("even more" of that perspective).
+- **Open:**
+  - What distance means beyond "more of that perspective", and whether there is an end.
 
-**Meet**
-- You meet a thing when you come within the meet radius while moving, then slow down. The camera settles on it and the why line appears.
-- Turning away, pushing on, or a timeout releases it.
+**How you move** (decided 30 November, built)
+- The cursor steers. Its direction from the middle of the screen is the way you walk; the further from the middle, the faster. Near the middle you stand still.
+- Pointing at a button, a direction label, the reading panel or the thing you have met is not walking.
+- Two fingers no longer walk and dragging no longer walks; two fingers over the page's frame still scroll the page. Arrow keys still walk. `STEER_BY_CURSOR` in the config switches back.
+- No line is drawn behind you and there is no walker figure (`SHOW_TRAIL`, `SHOW_WALKER`).
+- Far things are blurred less than before; some blur stays, so that things come clear as you get near.
 
-**Open**
-- Click the met card, or press `Enter`. The reading panel from the reference file opens with:
-  - title, source line, body and why line;
-  - a "read the original ↗" button;
-  - the strands it sits on;
-  - "walk on to": its crossings and its neighbours on those strands. Clicking one walks you there.
-  - the lines other walkers left here.
+**Any direction** (decided 30 November, built)
+- The field is a map with two axes. The four directions run along the axes; each corner between two neighbouring directions runs out along a diagonal.
+- A corner holds pages that share both neighbouring perspectives at once. Their why line reads `between "label" and "label"`.
+- There are three pages along each direction and two along each diagonal (`ARTICLE_STEPS`, `CORNER_STEPS`). That makes eight searches for a new page.
+- A corner with nothing in it says so where its first page would have been.
+- Retyping a direction searches that direction and the two corners beside it again.
 
-**Dig** (the rabbit hole)
-- With a thing met, press `Space`, or click "dig here" on the card or in the panel.
-- The view sinks under the surface into a burrow: a narrow vertical tunnel. Things appear in a column, in the order that thing links to them (`links`, the author's order, never ranked).
-- You can scroll or walk down the tunnel and meet things the same way. At any tunnel item you can dig again, which goes deeper (show depth as rings or soil layers), or climb out (`Esc` or "back up").
-- Leaving a burrow leaves a hole sketch on the surface at that thing. Burrows other people dug show as holes too, and their depth shows in the drawing.
+**Things in the field are the pages themselves** (decided 30 November, built)
+- There are no written cards, no side panel and no "read the original" link in the extension. Each thing is the real web page, shown live in a frame the size of the page you stepped off. Under it, one handwritten line says why it is there (`further toward "label"`).
+- Clicking a page (or pressing Enter on the one you met) enters it: it grows to fill the screen, the reverse of stepping off, and then the tab goes to that address for real. From there you can click the Encounter icon again.
+- A page's frame is only loaded when it first comes into view. Pages in the field are looked at, not used: they take no clicks and cannot move the tab.
+- Pointing at a direction label walks toward it; clicking it still edits it.
+- **How it is allowed:** many sites tell browsers not to show them inside another page. While you are off the page in a tab, the extension removes those instructions (`X-Frame-Options` and `Content-Security-Policy` headers) for frames in that tab only, and puts things back when you step back or the tab goes elsewhere. This needs permission for all sites, which Lilith approved on 30 November. Chrome warns about it at install.
+- **Known limits:** cookie banners, paywalls and pop-ups show up inside the frames as they would on the site; a few sites still come up blank; each frame is a full live page, so many at once is heavy.
 
-**Plant**
-- With a thing met, a small input reads "leave a line here for whoever comes next". `Enter` plants it.
-- The plant is a small sketch next to the thing. It grows a stage when other people stop at it, and wilts after a long time with no visits. The text shows on the card and in the panel. Maximum 140 characters.
+**Asked for on 30 November, not built yet**
+- *Better articles.* The directions' labels and the articles under them don't match well enough, and one source can repeat. To be worked on separately.
 
-**Leave**
-- On exit, show "what came back with you": a small map of your walk, the things you met (linked), the strands you crossed, and any lines or burrows you left.
-- Keep the visited things in a small **pocket** (a corner tray in the interface) during the session, not on a side of the map.
+**Meet and open**
+- What you meet are real articles, not invented ones.
+- **Open:** whether the version 1 card (source line, title, short body, why line), the reading panel and "read the original" carry over as they are; and what "walk on to" becomes.
 
-## 6. Emergence: how the shared world changes
+**Version 1 gestures not mentioned in the change**
+- Dig (burrows), plant (leave a line), the exit summary and the pocket. **Open:** keep, change or drop each.
 
-Make every number below a named constant.
+## 5. Content and the LLM
 
-**Paths (desire lines)**
-- Rasterize every saved walk onto a coarse grid, for example 80-unit cells.
-- Each cell has a wear value that decays with a half-life (start with 7 days for the exhibition, 30 minutes for testing).
-- Draw wear as texture, never as a number:
-  - low wear: faint flattened grass strokes;
-  - medium: a dotted path;
-  - high: a solid pale path with a little gravel.
-- Use `perfect-freehand` strokes along the main walk lines for the path shapes.
+Built on 29 November, and tested only against stand-in answers so far (no API key was available on the build machine).
 
-**Gathering spots**
-- Where at least N stops (start with 8) cluster within a radius over a window of time, a small sketched landmark appears: a bench, then a few stones, then a little shelter as it grows.
-- It fades if the area goes quiet.
+- **Provider:** Claude through the Anthropic API (`@anthropic-ai/sdk`), model `claude-opus-5-5`, with its built-in web search. The model, effort and limits are constants in `src/config.ts`.
+- **Two questions are asked of the LLM:**
+  1. *Directions.* Given the page's title and text, name two axes along which perspectives on its subject differ; each end gets a short label and one sentence on what writing from there argues. The first axis is left/right, the second up/down.
+  2. *Articles.* For one direction, search the web for three real articles from that perspective, ordered from leaning gently to leaning most strongly, each with its source and a neutral one- or two-sentence summary.
+- **When:** the directions are asked for as you step off; then all four directions and the four corners are searched at once. The result for a page is remembered until the tab is reloaded, so stepping off the same page again costs nothing.
+- **Real links only:** a card is made only for an address that actually came back in the model's web search results. Anything the model wrote from memory is dropped. Links must be https. (The extension cannot open the links itself to check them without permission for every site.)
+- **Each page says why it is there:** `toward "label"`, `further toward "label"`, `furthest toward "label"`. The title, source and summary the model returns are no longer shown.
+- **Editing a direction:** click its label and retype it. Articles that way are searched again for the new wording. The opposite direction stays as it was.
+- **No commerce:** the search is told to leave out shops and product pages.
+- **Limits to know:** pages longer than 20,000 characters are cut at that length before being sent. The model decides what counts as a perspective and which article belongs to it, and it can be wrong or unfair.
+- **Open:**
+  - Whether there should be more than three steps, or more articles the further you go.
+  - Whether the cost and wait of searching all four directions at once is acceptable, or whether a direction should only be searched when you head that way.
 
-**Plants**
-- Stages are seed, sprout, small plant, flowering. Growth comes from distinct visits; long neglect makes it wilt.
-- Never show the visit count.
+## 6. Tech
 
-**Burrow holes**
-- Their size reflects how deep people have dug at that thing, again without a number.
+- **Form:** a Chrome extension (decided 29 November). It must really run on real pages, not be faked. **Open:** whether the phone still matters.
+- **Already built** (version 1, milestones 1 to 4, in this repo): the Vite + React + TypeScript app, the walk engine (movement, hold to keep walking, meet and release, focus and blur), the enter/exit transition, the reading panel, the sketch layer (landmarks, trail, walker), deterministic placement of the curated world, live presence and saved walks and lines on playhtml, and path wear. **Open:** which of this is reused inside the extension.
+- **Libraries in use:** `roughjs`, `perfect-freehand`, `simplex-noise`, `playhtml`, `@anthropic-ai/sdk`. Ask before adding others.
+- **The extension (built):** `npm run build:extension` writes `dist-extension/`. Load it in Chrome at `chrome://extensions` with Developer mode on, using "Load unpacked". Source: `extension/` (manifest, background worker, fonts, icons) and `src/extension/` (content script, page reading). The interface runs in an isolated container (a shadow root) so a site's styles can't reach it. Clicking the icon gives access to that one tab only. It reads the page's title, address and main text and keeps them for the LLM step; nothing is sent anywhere yet. The cards in the field are still the version 1 Cambridge set, as stand-ins. Nothing on screen shows what was read from the page (removed at Lilith's request, 29 November). Other walkers and saved walks are switched off in the extension.
+- **The key:** you paste your Anthropic API key into the extension's settings page. It is kept in that browser's extension storage, is used only by the background worker, and never enters a web page, the repo or the built files. This is right for a demo on your own laptop; a public release would need a small server instead.
+- **What leaves the browser:** each time you step off a page, its title, address and text go to Anthropic. Nothing else is sent anywhere.
+- **Supabase:** the planned move of saved data to Supabase after the crit belonged to the shared layer. It is on hold with that layer.
 
-## 7. Visual direction
+## 7. Other people
 
-- Keep the reference palette tokens, the fonts (Hanken Grotesk, Newsreader, Nanum Pen Script), the glass cards, the paper-and-blue-ink handwriting and the gooey cursor.
-- Add a **sketch layer** drawn in thin ink lines, using `roughjs` for hand-drawn shapes:
-  - crossings as landmarks: one small drawing per strand, such as a tree, a well, a gate, a lamp post, a bridge or a kite; pick for the strand, not literally;
-  - paths and grass tufts;
-  - plants, holes and benches;
-  - the walker as a small sketched figure that bobs while moving.
+- Still part of the idea, but not the main thing.
+- First prototype: one person, no other walkers at the same time.
+- Then go from there. **Open:** what the shared layer becomes in version 2 (live presence, saved walks and path wear, lines left on things), and what it attaches to when every walk starts from a different page.
+- The version 1 code for this (playhtml presence, saved walks, lines, wear) stays in the repo and is switched off or left out of the first prototype.
 
-  Lines are dark ink at low opacity, with a slight wobble.
-- Cute means small and tactile: a little bounce when a plant grows, a puff of soil when you dig. Keep motion subtle and respect `prefers-reduced-motion`.
-- Cards stay blurred until you're near, so the field reads as landscape first and text second.
+## 8. Version 1 content
 
-## 8. Tech
+The curated Cambridge food set (`content/world.json`) is no longer the content of the project. **Open:** whether it stays as an offline fallback for the demo or is removed.
 
-- **App:** Vite, React and TypeScript. React handles panels and overlays. The world renders on Canvas 2D: the colour field, the sketch layer and paths. Cards can stay as positioned DOM elements, as in the reference file, for crisp text and blur.
-- **Libraries:** `roughjs` (sketches), `perfect-freehand` (paths and trails) and `simplex-noise` (wobble and grass), or similar.
-- **Shared data:** Supabase, using Postgres plus Realtime and anonymous sign-in.
-  - Tables: `walks`, `stops`, `plants`, `burrows`, all mirroring the types above.
-  - Row-level security: anyone can insert, everyone can read, and only the owner (Lilith) can delete.
-  - Limit text to 140 characters and rate-limit inserts per session. Store no names or emails.
-- **Content adapters:**
-  - `curated`: loads `content/world.json` (things and strands).
-  - `wikipedia` (Phase 2): from an article title, fetch its links with `prop=links`, its categories with `prop=categories` (hiding hidden and maintenance categories) and short extracts. Categories become strands. Use the MediaWiki API with `origin=*`.
-- **Hosting:** Vercel or Netlify, on a public URL.
-- **Must run on** a laptop with a trackpad (the main demo), a mouse, and a phone (touch, simplified).
+## 9. Milestones
 
-## 9. Content, Phase 1
+Version 1 milestones 1 to 4 are built. Milestones 5 (dig) and 6 (exit summary) are on hold; they belong to the earlier idea and have not been carried over.
 
-Use the 17 fact-checked Cambridge and Boston food things and 7 strands from the reference file (`ITEMS`, `HUBS`), and the start essay "What Cambridgeport Used to Make" (`PAGE`). Remove any commerce framing from the strand names. "Made for other people" should be reworded, for example to "Kitchens that fed many." Add `links` to each thing so dig has something to tunnel through: for each thing, 4 to 8 related things or new short entries, in a sensible reading order.
+The first goal of version 2: a single-person prototype where, on a real web page, clicking the extension enters the encounter interface and steering in different directions brings real articles from different perspectives, with an LLM behind it.
 
-## 10. Milestones (MoSCoW)
+Order agreed on 29 November: the extension first, then the LLM.
 
-**Must, for the final critique**
-1. A Vite project that ports the reference movement, enter/exit transition, meet logic and reading panel.
-2. The curated content adapter and deterministic placement, without lanes.
-3. The sketch layer: crossing landmarks, your own trail and the walker figure.
-4. Shared walks and plants on Supabase, with the path wear texture.
-5. Dig into one level of burrow, in the author's order.
-6. The exit summary.
+- **Extension shell: built** (29 November). On a real page, click the icon, the page dissolves into the field, walk, come back.
+- **LLM and real articles: built** (29 November), not yet run against the real API. The Cambridge cards are gone from the extension; the web app keeps them for testing.
 
-**Should, for the exhibition**
-- Burrows deeper than one level, and burrow holes on the surface.
-- Gathering-spot landmarks.
-- Plant growth stages.
-- A moderation view for the owner.
+**Open:** the Must / Should / Could list for version 2. Lilith sets it; nothing in the old list is assumed.
 
-**Could**
-- The Wikipedia adapter, so a visitor can start from any article.
-- Presence: other walkers visible as faint figures in real time.
+**Won't, carried over unless Lilith says otherwise:** commerce, real maps, counts or likes, ranking by engagement, made-up articles.
 
-**Won't**
-- Personalization, a carried question, AI selection of content, real maps, commerce, counts or likes.
+## 10. Open questions, gathered
 
-## 11. Open questions to settle while building
-
-- Whether the world wraps around or has soft edges with landmarks near them.
-- Exact decay rates and thresholds. Tune them by watching real people in the crit.
-- What a burrow looks like on a phone.
+1. ~~What the directions are.~~ Settled: four, generated from the page, opposite in pairs, shown as labels the walker can edit.
+2. ~~What happens to the opposite when a direction is edited, and what lies on the diagonals.~~ Settled: the opposite stays; diagonals hold pages that share both neighbouring perspectives.
+3. ~~What exactly the LLM does, and where real articles come from.~~ Settled: see section 5.
+4. Who decides what a perspective is, and how mislabelling is handled (section 5).
+5. How rules 1 and 2 are restated, and whether rules 3, 4, 6 and 7 stand (section 3).
+6. ~~Browser extension: confirmed or not, and which browser.~~ Settled: a Chrome extension, entered by clicking its icon.
+7. ~~Where the LLM key lives.~~ Settled for the demo: the extension's settings page.
+8. What happens to dig, plant, the exit summary and the pocket (section 4).
+9. What the shared layer becomes later (section 7).
+10. Whether the proposal draft and the theory change with the idea (section 1).
+11. The new milestone list (section 9).

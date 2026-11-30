@@ -1,11 +1,13 @@
 /* Starts the walk loop against the DOM that React has already built. Returns a stop function. */
-import { BG_DOWNSCALE, NARROW_WIDTH, ZOOM_OUT, ZOOM_OUT_NARROW } from "../config";
+import { BG_DOWNSCALE, NARROW_WIDTH, REST_AT, ZOOM_OUT, ZOOM_OUT_NARROW } from "../config";
+import { $, host } from "../host";
 import { attachInput } from "./input";
 import { render, type Els } from "./render";
 import { CARDS, measureCards as measure, S } from "./state";
 import { step } from "./step";
 
-const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
+/** Starts the frames again after the interface was put away. */
+export let wakeEngine: () => void = () => {};
 
 export function startEngine(): () => void {
   const bg = $<HTMLCanvasElement>("bg"), lines = $<HTMLCanvasElement>("lines"), top = $<HTMLCanvasElement>("sketchTop");
@@ -18,7 +20,7 @@ export function startEngine(): () => void {
   for (const c of CARDS) {
     c.el = els.world.querySelector<HTMLElement>(`[data-card="${c.id}"]`)!;
     c.vis = false; c.sx = c.sy = 1e9; c.lastR = -1;
-    const mark = document.querySelector<HTMLElement>(`[data-mark="${c.id}"]`);
+    const mark = host.root.querySelector<HTMLElement>(`[data-mark="${c.id}"]`);
     if (mark) els.marks.push({ c, el: mark });
   }
 
@@ -44,9 +46,12 @@ export function startEngine(): () => void {
   const loop = (now: number) => {
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
     step(dt); render(els);
+    /* Back on someone else's page: put the interface away and stop drawing until the next visit. */
+    if (host.extension && !S.mode && S.k < REST_AT && Math.hypot(S.cam.x, S.cam.y) < 1) { host.resting = true; raf = 0; host.onRest?.(); return; }
     raf = requestAnimationFrame(loop);
   };
-  raf = requestAnimationFrame(loop);
+  wakeEngine = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
+  if (!host.resting) raf = requestAnimationFrame(loop);
 
-  return () => { ac.abort(); cancelAnimationFrame(raf); };
+  return () => { ac.abort(); cancelAnimationFrame(raf); raf = 0; wakeEngine = () => {}; };
 }

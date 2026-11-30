@@ -38,6 +38,25 @@ export const ENTER_RATE_REDUCED = 30;
 export const HOME_RATE = 4.6; // how fast the camera returns to the page on leaving
 export const CURSOR_RATE = 10;
 export const LIVE_AT = 0.7; // how far into the transition before you can walk
+export const REST_AT = 0.004; // extension: how far back onto the page before the interface is put away
+/* ---------- Directions and articles (extension) ---------- */
+export const LLM_MODEL = "claude-opus-5-5";
+export const LLM_EFFORT = "low" as const; // how hard the model thinks: low | medium | high | xhigh | max. Lower is faster and cheaper
+export const LLM_MAX_TOKENS = 16000; // ceiling on one answer
+export const SEARCH_MAX_USES = 5; // web searches the model may run for one direction
+export const SEARCH_MAX_CONTINUES = 3; // times a paused search is carried on before giving up
+export const SUMMARY_MAX_WORDS = 45; // length of the summary on a card
+export const ARTICLE_STEPS = 3; // pages along each of the four directions, each leaning further
+export const CORNER_STEPS = 2; // pages along each diagonal, which hold both neighbouring perspectives
+export const ARTICLE_SPACING = 1.42; // how far apart pages sit along a direction, in page widths (or heights)
+export const ARTICLE_SIDESTEP = 120; // how far a card may sit off its direction's line, so they don't form a ruler
+export const DIRECTION_GLOW_REACH = 0.9; // where each direction's colour sits, as a share of its furthest step
+export const DIRECTION_LABEL_MAX_CHARS = 40;
+export const PAGE_MEET_RADIUS = 520; // how close to a page's middle you come before you meet it (pages are bigger than the old cards)
+export const PAGE_FAR_SCALE = 0.94; // how much smaller a far-off page is drawn
+export const PAGE_LIVE = true; // extension: move the real page itself (true) or a picture of it (false)
+export const PAGE_TEXT_MAX_CHARS = 20000; // extension: how much of the page's text is kept
+export const PAGE_PARA_MIN_CHARS = 40; // extension: shorter blocks are taken for menus and captions, not the article
 export const PEEK_MS = 450; // holding E longer than this springs back on release
 export const SWIPE_ENTER = 340; // sideways two-finger travel that enters
 export const SWIPE_MAX = 400;
@@ -51,6 +70,13 @@ export const SWIPE_DECAY = 9;
 export const DRAG = -1;
 export const POINTER_GAIN = 1.8;
 export const KEY_SPEED = 620;
+/* Steering by where the cursor is: its direction from the middle of the screen is the way you walk, and its distance is how fast. */
+export const STEER_BY_CURSOR = true; // false brings back two fingers and dragging
+export const STEER_DEAD = 0.14; // within this share of the way to the screen's edge, you stand still
+export const STEER_FULL = 0.92; // at this share of the way to the edge, you are at full speed
+export const STEER_MAX_SPEED = 1500; // world units a second at full speed
+export const STEER_CURVE = 1.6; // above 1, speed builds slowly near the middle and quickly near the edge
+export const STEER_MET_SPEED = 0.45; // share of full speed the cursor must ask for before you walk on from something you met
 export const WHEEL_LINE = 18;
 export const WHEEL_TAKE = 15;
 export const FLOW_LAG = 13;
@@ -77,12 +103,14 @@ export const COAST_RATIO = 5;
 /* ---------- Focus: only what is ahead of you or near you comes clear ---------- */
 export const FOCUS_AHEAD_DOT: [number, number] = [0.8, 0.975];
 export const FOCUS_AHEAD_DIST: [number, number] = [1500, 2500];
-export const FOCUS_NEAR: [number, number] = [300, 620];
+export const FOCUS_NEAR: [number, number] = [350, 950];
 export const FOCUS_RATE = 5;
-export const CARD_BLUR = 46;
+export const CARD_BLUR = 16; // most a far-off card is blurred, in pixels (was 46)
+export const PAGE_BLUR_BASE = 2; // blur on the page you stepped off, as soon as you are off it
+export const PAGE_BLUR_FAR = 9; // and the most that is added as you walk away from it (was 26)
 export const CARD_BLUR_POW = 1.2;
 export const CARD_MIN_SCALE = 0.93;
-export const CARD_MIN_OPACITY = 0.38;
+export const CARD_MIN_OPACITY = 0.5;
 export const VIEW_MARGIN = 460;
 export const BLOOM_RATE = 1.1;
 
@@ -164,6 +192,8 @@ export const LANDMARK_OPACITY = 0.62;
 export const LANDMARK_GAP = 26; // between the card's top edge and the drawing's feet
 
 /* Your own trail: blue ink, like everything a person leaves. Sizes in screen pixels. */
+export const SHOW_TRAIL = false; // the line drawn behind you as you walk
+export const SHOW_WALKER = false; // the small figure at the middle of the screen
 export const TRAIL_WIDTH = 5;
 export const TRAIL_THINNING = 0.5;
 export const TRAIL_SMOOTHING = 0.6;
