@@ -17,20 +17,25 @@ export const dirsOf = (p: Place): readonly Dir[] => (isCorner(p) ? CORNERS[p] : 
 /** One direction you can walk in: a short label, and a sentence on what writing from there tends to argue. */
 export type Direction = { label: string; lean: string };
 
-export type Directions = { subject: string } & Record<Dir, Direction>;
+/** subject is what the four perspectives are perspectives on, and what the searches are made under: the page's own subject, or the
+    wider question it is one case of when the page is about one small thing. leftRight and upDown say what each axis disagrees about. */
+export type Directions = { subject: string; leftRight?: string; upDown?: string } & Record<Dir, Direction>;
 
-/** A real page found on the web. */
-export type Article = { url: string; title: string; source: string; summary: string };
+/** A real page found on the web. why is one sentence on what the piece argues or shows that puts it where it is. */
+export type Article = { url: string; title: string; source: string; summary: string; why?: string };
 
 /** What a search along one direction came back with, and enough about how it went to explain an empty result. */
-export type Found = { articles: Article[]; searches: number; seen: number; offered: number; stop: string };
+export type Found = { articles: Article[]; searches: number; seen: number; offered: number; stop: string; tokens?: { in: number; out: number }; dropped?: { url: string; why: string }[] };
+
+/** A page already lying on a path, told to the search that continues the path so it goes on from there. */
+export type Passed = { url: string; title: string };
 
 export type PageBrief = { title: string; site: string; url: string; text: string };
 
 /* Messages from the interface to the background worker, and what comes back. */
 export type Ask =
   | { type: "directions"; page: PageBrief }
-  | { type: "articles"; page: PageBrief; subject: string; direction: Direction; opposite: Direction; also?: Direction; alsoOpposite?: Direction; count: number }
+  | { type: "articles"; page: PageBrief; subject: string; direction: Direction; opposite: Direction; also?: Direction; alsoOpposite?: Direction; count: number; already?: Passed[] }
   | { type: "settings" };
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; reason: "nokey" | "error"; message: string };

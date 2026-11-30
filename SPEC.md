@@ -74,6 +74,14 @@ Version 1 had eight rules the build must never break. The new idea changes some 
 - No line is drawn behind you and there is no walker figure (`SHOW_TRAIL`, `SHOW_WALKER`).
 - Far things are blurred less than before; some blur stays, so that things come clear as you get near.
 
+**Layers in depth** (decided 30 November, built; `DEPTH_LAYERS` in the config switches back to the flat field)
+- Each step along a path is now a layer behind the one before. Every layer has the same eight places: the four directions and the four corners between them, one step out from the middle.
+- At rest only the layer you are on is drawn. Two fingers move you in depth; while you are between layers the deeper ones show, faintly, and when you stop you settle on a layer.
+- The page you stepped off is in the middle of the first layer. It fades as you go deeper and comes back when you return.
+- The cursor still steers, now only sideways within a layer. Two fingers no longer scroll the page you stepped off.
+- A path is carried on (more pages looked for) only in the directions you lean toward, so which way goes deeper is still the walker's choice.
+- **Open:** what a layer means. Nothing new has been attached to it: a deeper layer holds the next pages the search found that way, exactly as a further step did before.
+
 **Any direction** (decided 30 November, built)
 - The field is a map with two axes. The four directions run along the axes; each corner between two neighbouring directions runs out along a diagonal.
 - A corner holds pages that share both neighbouring perspectives at once. Their why line reads `between "label" and "label"`.

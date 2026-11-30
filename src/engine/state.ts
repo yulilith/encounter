@@ -1,6 +1,10 @@
 /* Everything the walk loop reads and writes each frame. Kept out of React on purpose:
    React builds the structure once, and the engine moves it. */
-import { ARTICLE_SIDESTEP, ARTICLE_SPACING, ARTICLE_STEPS, CORNER_STEPS, CROSSING_BLOB_COLOURS, DIRECTION_GLOW_REACH, DROPS, PAGE_SCALE_OUT } from "../config";
+import {
+  ARTICLE_SIDESTEP, ARTICLE_SPACING, ARTICLE_STEPS, CORNER_STEPS, PATH_EXTEND_WITHIN, CROSSING_BLOB_COLOURS, DIRECTION_GLOW_REACH, DROPS, PAGE_SCALE_OUT,
+  DEPTH_GLOW_STEPS, DEPTH_LAYERS, DEPTH_NEAREST, DEPTH_SPREAD,
+} from "../config";
+import { host } from "../host";
 import { DIRS, PLACES, dirsOf, isCorner, type Dir, type Place } from "../directions/types";
 import { seeded } from "../world/random";
 import { setWorld, WORLD } from "../world";
@@ -39,6 +43,7 @@ export type Card = {
   sx: number; sy: number; bloom: number; trip: boolean; traced: number; leftTrace: boolean;
 };
 
+/* el is missing for a moment on a place added mid-walk, until the interface has drawn it; the walk loop waits for it. */
 const live = () => ({
   el: null as unknown as HTMLElement, w: 680, h: 400,
   r: 0, lastR: -1, vis: false, skip: false, seen: false, sx: 1e9, sy: 1e9, bloom: 0, trip: false, traced: 0, leftTrace: false,
@@ -54,28 +59,46 @@ export let GLOWS: { x: number; y: number; colour: [number, number, number] }[] =
 const NONE: [number, number, number] = [238, 236, 232];
 const UNIT: Record<Dir, [number, number]> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 
+/* The field is a loose grid, one cell the size of the page you stepped off plus a gap. The four directions run
+   along its two axes; each corner runs out along a diagonal. */
+export const cell = () => [innerWidth * PAGE_SCALE_OUT * ARTICLE_SPACING, innerHeight * PAGE_SCALE_OUT * ARTICLE_SPACING];
+
+/** True when steps along a path are layers in depth, not places further out across the field. */
+export const layered = () => DEPTH_LAYERS && host.extension;
+/** How big a layer is drawn, this many layers away from the one you are on (negative: it has come past you). */
+export const depthScale = (away: number) => 1 / Math.max(DEPTH_NEAREST, 1 + away * DEPTH_SPREAD);
+
+/** One place for a page: the given number of steps out along a direction or corner. Where it sits never changes between visits. */
+function placeAt(place: Place, i: number): Card {
+  const [cellX, cellY] = cell();
+  let ux = 0, uy = 0;
+  for (const d of dirsOf(place)) { ux += UNIT[d][0]; uy += UNIT[d][1]; }
+  const rnd = seeded("articles-" + place);
+  for (let n = 0; n < i * 2; n++) rnd();
+  const sx = (rnd() * 2 - 1) * ARTICLE_SIDESTEP, sy = (rnd() * 2 - 1) * ARTICLE_SIDESTEP;
+  return {
+    id: `${place}-${i}`, kind: "note", title: "", body: "", why: "", strands: [], members: [],
+    /* In layers, every step of a path lies one step out sideways, and its number is how deep it is. */
+    x: ux * (DEPTH_LAYERS ? 1 : i + 1) * cellX + sx, y: uy * (DEPTH_LAYERS ? 1 : i + 1) * cellY + sy, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
+  };
+}
+
+/** Carries a path on: makes sure it has at least this many places. The new ones are drawn the next time the interface updates. */
+export function lengthenPath(place: Place, steps: number) {
+  for (let i = CARDS.filter(c => c.dir === place).length; i < steps; i++) { const c = placeAt(place, i); CARDS.push(c); byId[c.id] = c; }
+}
+
+/** How near the walker must come to the last page of a path before the path is carried on. */
+export const pathEndReach = () => Math.min(...cell()) * PATH_EXTEND_WITHIN;
+
 /** The extension's world: no curated things, only places along the four directions where articles will appear. */
 export function initDirections() {
-  /* The field is a loose grid, one cell the size of the page you stepped off plus a gap. The four directions run
-     along its two axes; each corner runs out along a diagonal. */
-  const cellX = innerWidth * PAGE_SCALE_OUT * ARTICLE_SPACING, cellY = innerHeight * PAGE_SCALE_OUT * ARTICLE_SPACING;
   const places: Card[] = [];
-  for (const place of PLACES) {
-    let ux = 0, uy = 0;
-    for (const d of dirsOf(place)) { ux += UNIT[d][0]; uy += UNIT[d][1]; }
-    const rnd = seeded("articles-" + place), steps = isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS;
-    for (let i = 0; i < steps; i++) {
-      const sx = (rnd() * 2 - 1) * ARTICLE_SIDESTEP, sy = (rnd() * 2 - 1) * ARTICLE_SIDESTEP;
-      places.push({
-        id: `${place}-${i}`, kind: "note", title: "", body: "", why: "", strands: [], members: [],
-        x: ux * (i + 1) * cellX + sx, y: uy * (i + 1) * cellY + sy, colour: NONE, ...live(), dir: place, step: i, empty: true, waiting: false,
-      });
-    }
-  }
+  for (const place of PLACES) for (let i = 0; i < (isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS); i++) places.push(placeAt(place, i));
   CARDS = places; HUBS = [];
   byId = Object.fromEntries(CARDS.map(c => [c.id, c])); hubOf = {};
   GLOWS = DIRS.map((dir, i) => {
-    const [ux, uy] = UNIT[dir], reach = ARTICLE_STEPS * (ux ? innerWidth : innerHeight) * PAGE_SCALE_OUT * ARTICLE_SPACING * DIRECTION_GLOW_REACH;
+    const [ux, uy] = UNIT[dir], reach = (DEPTH_LAYERS ? DEPTH_GLOW_STEPS : ARTICLE_STEPS) * (ux ? innerWidth : innerHeight) * PAGE_SCALE_OUT * ARTICLE_SPACING * DIRECTION_GLOW_REACH;
     return { x: ux * reach, y: uy * reach, colour: CROSSING_BLOB_COLOURS[(i * 2) % CROSSING_BLOB_COLOURS.length] };
   });
 }
@@ -103,6 +126,8 @@ export type Hold = { x: number; y: number; speed: number; at: number };
 export const S = {
   W: 1, H: 1, Zm: 0.5, DPR: 1,
   mode: false, k: 0, stickK: 0, moved: false, enteredByPress: false, pressAt: 0, lateral: 0, lateralAt: 0, enteredAt: 0,
+  /** Which layer you are on (whole numbers at rest), which way you last scrolled, when, and how much of the other layers shows. */
+  depth: 0, depthDir: 1, depthAt: -1e9, depthShow: 0,
   cam: { x: 0, y: 0 }, flow: { x: 0, y: 0 }, wheel: { x: 0, y: 0 }, ptr: { x: 0, y: 0 }, ptrSeen: false,
   /** The cursor is over a button, a label, the reading panel or the thing you met: pointing there is not walking. */
   overUi: false,

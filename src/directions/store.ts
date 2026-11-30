@@ -2,8 +2,8 @@
    along each direction and in each corner between two. Lives in the interface; the questions themselves are
    answered by the extension's background worker. */
 import { useSyncExternalStore } from "react";
-import { ARTICLE_STEPS, CORNER_STEPS, DIRECTION_LABEL_MAX_CHARS } from "../config";
-import { CARDS, measureCards, type Card } from "../engine/state";
+import { ARTICLE_STEPS, CORNER_STEPS, DIRECTION_LABEL_MAX_CHARS, PATH_EXTEND_STEPS } from "../config";
+import { CARDS, lengthenPath, measureCards, type Card } from "../engine/state";
 import { host, type PageInfo } from "../host";
 import {
   OPPOSITE, PLACES, dirsOf, isCorner,
@@ -35,7 +35,13 @@ const ask = async <T,>(msg: Ask): Promise<Answer<T>> =>
   (await host.ask?.(msg) as Answer<T> | undefined) ?? { ok: false, reason: "error", message: "the extension's background worker did not answer" };
 
 const slots = (place: Place) => CARDS.filter(c => c.dir === place).sort((a, b) => (a.step ?? 0) - (b.step ?? 0));
-const HOW_FAR = ["", "further ", "furthest "];
+const HOW_FAR = ["", "further ", "further still ", "far out "];
+const firstSteps = (place: Place) => (isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS);
+
+/* The pages found so far along each path, nearest first, and whether more is being looked for beyond them.
+   "done" means the last look beyond found nothing, so the path ends there. */
+const paths = each<Article[]>(() => []);
+const onward = each<"idle" | "wait" | "done">(() => "idle");
 
 /** What a place is called, from the labels of the one or two directions it belongs to. */
 export function nameOf(place: Place): string {
@@ -49,15 +55,19 @@ function clear(c: Card, waiting: boolean, note = "") {
   c.title = c.body = c.why = ""; c.src = c.link = undefined; c.seen = false; c.leftTrace = false;
 }
 
-function fill(place: Place, found: Article[]) {
+function fill(place: Place) {
+  const found = paths[place];
+  lengthenPath(place, found.length);
   slots(place).forEach((c, i) => {
     const a = found[i];
+    /* A page already lying there stays as it is, so its frame isn't loaded again. */
+    if (a && !c.empty && c.link === a.url) return;
     /* A corner with nothing in it says so, once, where its first page would have been. */
     if (!a) { clear(c, false, !found.length && i === 0 && isCorner(place) ? `nothing found ${nameOf(place)}` : ""); return; }
     c.empty = false; c.waiting = false; c.note = ""; c.seen = false; c.loaded = false;
     c.title = a.title; c.src = a.source; c.body = a.summary; c.link = a.url;
-    /* Every thing says why it is where it is. */
-    c.why = HOW_FAR[Math.min(i, HOW_FAR.length - 1)] + nameOf(place);
+    /* Under each page: one sentence on what it is about. Only if the search gave none does it say where it lies instead. */
+    c.why = a.summary.trim() || HOW_FAR[Math.min(i, HOW_FAR.length - 1)] + nameOf(place);
   });
 }
 
@@ -65,22 +75,40 @@ let page: PageBrief | null = null, run = 0;
 /* One walk per page is remembered, so stepping off the same page twice doesn't search (or cost) twice. */
 const remembered = new Map<string, { subject: string; dirs: Record<Dir, Direction>; found: Partial<Record<Place, Article[]>> }>();
 
-async function search(place: Place, mine: number) {
+/** Looks for the pages of a place. With further, it carries the path on from the pages already there, onto wider ground. */
+async function search(place: Place, mine: number, further = false) {
   if (!page || !walk.dirs) return;
   const mineDirs = dirsOf(place).map(d => walk.dirs![d]), [direction, also] = mineDirs;
   const [first, second] = dirsOf(place), memory = remembered.get(page.url);
-  walk.state[place] = "wait"; walk.note[place] = ""; slots(place).forEach(c => clear(c, true)); changed();
+  if (!further) paths[place] = [];
+  const have = paths[place], count = further ? PATH_EXTEND_STEPS : firstSteps(place);
+  onward[place] = further ? "wait" : "idle";
+  if (!further) { walk.state[place] = "wait"; walk.note[place] = ""; }
+  lengthenPath(place, have.length + count);
+  slots(place).forEach((c, i) => { if (i >= have.length) clear(c, i < have.length + count); });
+  changed();
   const r = await ask<Found>({
-    type: "articles", page, subject: walk.subject, count: isCorner(place) ? CORNER_STEPS : ARTICLE_STEPS,
+    type: "articles", page, subject: walk.subject, count,
     direction, opposite: walk.dirs[OPPOSITE[first]],
     ...(also ? { also, alsoOpposite: walk.dirs[OPPOSITE[second]] } : {}),
+    ...(have.length ? { already: have.map(a => ({ url: a.url, title: a.title })) } : {}),
   });
-  /* Stale if you have stepped off another page, or retyped one of this place's directions, since asking. */
-  if (mine !== run || !walk.dirs || dirsOf(place).some((d, i) => walk.dirs![d] !== mineDirs[i])) return;
-  if (!r.ok) { walk.state[place] = "error"; walk.trouble = r.reason === "nokey" ? "nokey" : r.message; slots(place).forEach(c => clear(c, false)); }
+  /* Stale if you have stepped off another page, or this place has been looked for afresh, since asking. */
+  if (mine !== run || !walk.dirs || paths[place] !== have || dirsOf(place).some((d, i) => walk.dirs![d] !== mineDirs[i])) return;
+  if (further) {
+    /* Nothing more, or something went wrong: the path ends where it is, and isn't asked about again on this walk. */
+    const more = r.ok ? r.value.articles : [];
+    if (!r.ok) walk.trouble = r.reason === "nokey" ? "nokey" : r.message;
+    paths[place] = [...have, ...more];
+    onward[place] = more.length ? "idle" : "done";
+    fill(place);
+    if (memory && more.length) memory.found[place] = paths[place];
+  }
+  else if (!r.ok) { walk.state[place] = "error"; walk.trouble = r.reason === "nokey" ? "nokey" : r.message; slots(place).forEach(c => clear(c, false)); }
   else {
     const f = r.value;
-    fill(place, f.articles);
+    paths[place] = f.articles;
+    fill(place);
     walk.state[place] = f.articles.length ? "ready" : "none";
     if (!f.articles.length) walk.note[place] =
       f.stop === "max_tokens" ? "the answer was cut short"
@@ -94,12 +122,20 @@ async function search(place: Place, mine: number) {
   changed();
 }
 
+/** Called by the walk loop while you are close to a page on a path. If it is the last page there, more is looked for beyond it. */
+export function nearing(c: Card) {
+  const place = c.dir;
+  if (!place || onward[place] !== "idle" || walk.state[place] !== "ready") return;
+  if (c.step !== paths[place].length - 1) return;
+  void search(place, run, true);
+}
+
 /** Called as you step off a page. */
 export async function startWalk(info: PageInfo) {
   const mine = ++run;
   page = { title: info.title, site: info.site, url: info.url, text: info.text };
   walk.trouble = ""; walk.subject = ""; walk.dirs = null;
-  for (const p of PLACES) { walk.state[p] = "wait"; walk.note[p] = ""; slots(p).forEach(c => clear(c, true)); }
+  for (const p of PLACES) { walk.state[p] = "wait"; walk.note[p] = ""; paths[p] = []; onward[p] = "idle"; slots(p).forEach((c, i) => clear(c, i < firstSteps(p))); }
   changed();
 
   const memory = remembered.get(page.url);
@@ -107,7 +143,7 @@ export async function startWalk(info: PageInfo) {
     walk.subject = memory.subject; walk.dirs = { ...memory.dirs };
     for (const p of PLACES) {
       const found = memory.found[p];
-      if (found) { fill(p, found); walk.state[p] = "ready"; } else void search(p, mine);
+      if (found) { paths[p] = found; fill(p); slots(p).forEach((c, i) => { if (i >= found.length) clear(c, false); }); walk.state[p] = "ready"; } else void search(p, mine);
     }
     changed();
     return;

@@ -3,14 +3,22 @@ import { startEngine } from "../engine";
 import { plantLine, toggle } from "../engine/actions";
 import { CARDS, coarse } from "../engine/state";
 import { useUi } from "../engine/ui";
+import { useWalk } from "../directions/store";
 import { host } from "../host";
-import { STEER_BY_CURSOR, TRACE_MAX_CHARS } from "../config";
+import { DEPTH_LAYERS, STEER_BY_CURSOR, TRACE_MAX_CHARS } from "../config";
 import { CardView } from "./CardView";
 import { Cursor } from "./Cursor";
 import { Directions } from "./Directions";
 import { ReadingPanel } from "./ReadingPanel";
 import { StartPage } from "./StartPage";
 import { Summary } from "./Summary";
+
+/* The things in the field. In the extension a path grows as you walk it, so this list is drawn again when places are added;
+   the places already there keep their elements, which the engine goes on moving. */
+function Cards() {
+  useWalk();
+  return <>{CARDS.map(c => <CardView key={c.id} card={c} />)}</>;
+}
 
 /* Built once. After this the engine moves these elements directly, so they must never re-render. */
 const World = memo(function World() {
@@ -20,7 +28,7 @@ const World = memo(function World() {
       <canvas id="lines" aria-hidden="true" />
       <div id="world">
         <StartPage />
-        {CARDS.map(c => <CardView key={c.id} card={c} />)}
+        <Cards />
       </div>
       <canvas id="sketchTop" aria-hidden="true" />
       <div id="edges" />
@@ -41,7 +49,7 @@ export function App({ onReady }: { onReady?: () => void }) {
       <World />
       <div id="whisper" style={{ opacity: whisper ? 1 : 0 }}>
         where would you like to go?
-        <small>{coarse ? "drag to move" : STEER_BY_CURSOR ? "move the cursor any way you want to walk. the further from the middle, the faster" : "move with two fingers, drag, or use the arrow keys"}</small>
+        <small>{coarse ? "drag to move" : STEER_BY_CURSOR ? (DEPTH_LAYERS && host.extension ? "move the cursor to lean any way. scroll with two fingers to go deeper, or back" : "move the cursor any way you want to walk. the further from the middle, the faster") : "move with two fingers, drag, or use the arrow keys"}</small>
       </div>
       <Directions />
       <form

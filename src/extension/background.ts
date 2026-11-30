@@ -56,7 +56,7 @@ async function answer(msg: Ask): Promise<Answer<unknown>> {
   try {
     const value = await whileAwake<unknown>(() => msg.type === "directions"
       ? askDirections(apiKey, msg.page)
-      : askArticles(apiKey, msg.page, msg.subject, msg.direction, msg.opposite, msg.count, msg.also, msg.alsoOpposite));
+      : askArticles(apiKey, msg.page, msg.subject, msg.direction, msg.opposite, msg.count, msg.also, msg.alsoOpposite, msg.already));
     return { ok: true, value };
   } catch (err) {
     console.warn("[encounter]", err);

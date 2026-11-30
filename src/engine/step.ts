@@ -8,13 +8,16 @@ import {
   MEET_TURN_DOT, SWIPE_DECAY, SWIPE_REST_MS, VIEW_MARGIN, WAKE_LIFE, WAKE_STEP, WALK_SAVE_POINTS, WALK_STEP, WHEEL_TAKE,
   STEER_BY_CURSOR, STEER_CURVE, STEER_DEAD, STEER_FULL, STEER_MAX_SPEED, STEER_MET_SPEED,
   PAGE_FAR_SCALE, PAGE_MEET_RADIUS, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, REST_AT,
+  DEPTH_BLUR, DEPTH_COMMIT, DEPTH_DIM, DEPTH_EXTEND_AHEAD, DEPTH_EXTEND_LEAN, DEPTH_HERE, DEPTH_IDLE_MS, DEPTH_LEAVE_FADE, DEPTH_LOAD_AHEAD,
+  DEPTH_OVER, DEPTH_ROAM, DEPTH_SETTLED, DEPTH_SHOW_IN, DEPTH_SHOW_OUT, DEPTH_SNAP,
 } from "../config";
 import { meet, release, saveMyWalk } from "./actions";
 import { KEYMAP } from "./input";
-import { mix, smooth, wrapX, wrapY } from "./math";
-import { CARDS, reduce, S } from "./state";
+import { clamp, mix, smooth, wrapX, wrapY } from "./math";
+import { CARDS, cell, depthScale, layered, pathEndReach, reduce, S } from "./state";
+import { nearing } from "../directions/store";
 import { tintAt } from "./tint";
-import { activeEl } from "../host";
+import { activeEl, host } from "../host";
 import { ui } from "./ui";
 
 function stepStick(dt: number, ux: number, uy: number) {
@@ -36,6 +39,25 @@ function stepStick(dt: number, ux: number, uy: number) {
   S.stickT = Math.min(1, Math.hypot(knob.x, knob.y) / KNOB_REACH);
 }
 
+/* Layers: two fingers carry you in depth. When they stop you settle on a layer: the next one if you went far enough, otherwise back.
+   Only while you are between layers do the others show. */
+function stepDepth(dt: number, now: number) {
+  if (!S.mode || S.into) {
+    if (!S.mode) S.depth -= S.depth * (1 - Math.exp(-dt * HOME_RATE));
+    S.depthShow *= Math.exp(-dt * DEPTH_SHOW_OUT);
+    return;
+  }
+  let deepest = 0;
+  for (const c of CARDS) if (c.dir && (!c.empty || c.waiting) && (c.step ?? 0) > deepest) deepest = c.step!;
+  S.depth = clamp(S.depth, -DEPTH_OVER, deepest + DEPTH_OVER);
+  const scrolling = now - S.depthAt < DEPTH_IDLE_MS;
+  const base = Math.floor(S.depth), frac = S.depth - base;
+  const target = clamp(S.depthDir > 0 ? (frac > DEPTH_COMMIT ? base + 1 : base) : (frac < 1 - DEPTH_COMMIT ? base : base + 1), 0, deepest);
+  if (!scrolling) S.depth += (target - S.depth) * (1 - Math.exp(-dt * DEPTH_SNAP));
+  const between = scrolling || Math.abs(target - S.depth) > DEPTH_SETTLED;
+  S.depthShow += ((between ? 1 : 0) - S.depthShow) * (1 - Math.exp(-dt * (between ? DEPTH_SHOW_IN : DEPTH_SHOW_OUT)));
+}
+
 export function step(dt: number) {
   const { cam, flow, wheel, head, stroke, keys } = S;
   const mode = S.mode;
@@ -47,6 +69,8 @@ export function step(dt: number) {
   const k = S.k;
 
   const live = mode && k > LIVE_AT && !into;
+  const inLayers = layered();
+  if (inLayers) stepDepth(dt, clockMs);
   /* Entering a page in the field: the view closes in on it until it fills the screen, and then the tab goes there. */
   if (into) {
     const f = 1 - Math.exp(-dt * MEET_SETTLE * 2);
@@ -113,6 +137,8 @@ export function step(dt: number) {
       const timedOut = !typingTrace && !ui.get().detail && clockMs - S.metAt > MEET_TIMEOUT_MS;
       if (turned || pushedAgain || timedOut) release();
     } else { cam.x += rx; cam.y += ry; }
+    /* In layers there is nothing further out sideways than one step, so you can't walk off into empty ground. */
+    if (inLayers) { const [cx, cy] = cell(); cam.x = clamp(cam.x, -cx * DEPTH_ROAM, cx * DEPTH_ROAM); cam.y = clamp(cam.y, -cy * DEPTH_ROAM, cy * DEPTH_ROAM); }
     const last = S.myWalk[S.myWalk.length - 1];
     if (Math.hypot(cam.x - last[0], cam.y - last[1]) > WALK_STEP) {
       S.myWalk.push([cam.x, cam.y]);
@@ -127,11 +153,25 @@ export function step(dt: number) {
 
   /* Only the direction you choose comes clear */
   const z = mix(1, S.Zm, k), vw = S.W / z / 2 + VIEW_MARGIN, vh = S.H / z / 2 + VIEW_MARGIN;
+  const endReach = pathEndReach(), leanReach = Math.min(...cell()) * DEPTH_EXTEND_LEAN;
   for (const c of CARDS) {
+    /* A place added while walking has no element until the interface has drawn it. */
+    if (!c.el) { const el = host.root.querySelector<HTMLElement>(`[data-card="${c.id}"]`); if (!el) continue; c.el = el; }
     const dx = wrapX(c.x - cam.x), dy = wrapY(c.y - cam.y), d = Math.hypot(dx, dy);
+    /* Coming up to a page on a path: if it is the last one there, the path is carried on. */
+    /* In layers: how many layers away this page is, how big that makes it, and how much of it shows. */
+    let away = 0, far = 1, shows = 1;
+    if (inLayers && c.dir) {
+      away = (c.step ?? 0) - S.depth; far = depthScale(away);
+      const here = clamp(1 - Math.abs(away) / DEPTH_HERE, 0, 1);
+      const calm = away <= 0 ? clamp(1 + away / DEPTH_LEAVE_FADE, 0, 1) : Math.pow(DEPTH_DIM, away);
+      shows = mix(here, calm, S.depthShow);
+    }
+    const onMyLayer = !inLayers || !c.dir || Math.abs(away) < 0.3;
+    if (mode && c.dir && !c.empty && (inLayers ? d < leanReach && away > -0.5 && away <= DEPTH_EXTEND_AHEAD : d < endReach)) nearing(c);
     const sx = cam.x + dx, sy = cam.y + dy;
     /* An article's place with nothing in it, and nothing on its way, is not there at all. */
-    const vis = (k > 0.03 || c === into) && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note);
+    const vis = (k > 0.03 || c === into) && Math.abs(dx) < vw && Math.abs(dy) < vh && !(c.empty && !c.waiting && !c.note) && (shows > 0.02 || c === into);
     if (vis !== c.vis) { c.vis = vis; c.el.style.visibility = vis ? "visible" : "hidden"; }
     if (d > MEET_SKIP_CLEAR) c.skip = false;
     if (!vis) { c.r = 0; continue; }
@@ -140,17 +180,22 @@ export function step(dt: number) {
     const near = 1 - smooth(FOCUS_NEAR[0], FOCUS_NEAR[1], d);
     c.r += (Math.max(along, near) - c.r) * Math.min(1, dt * FOCUS_RATE);
     /* You meet a thing when you come within reach of it while moving. */
-    if (mode && !into && !S.met && !c.skip && !c.empty && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
+    if (mode && !into && !S.met && !c.skip && !c.empty && onMyLayer && k > MEET_AT && d < (c.dir ? PAGE_MEET_RADIUS : MEET_RADIUS) && fl > MEET_MIN_FLOW) meet(c, ux, uy);
     /* A real page: the same size as the page you stepped off. Its frame is only loaded once it comes into view. */
     if (c.dir) {
-      if (!c.empty && !c.loaded) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
-      const mine = c === into, scale = mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r);
-      c.sx = sx; c.sy = sy; c.lastR = c.r;
-      c.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
-      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k));
-      c.el.style.filter = mine || c.r > 0.985 ? "none" : `blur(${(Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR / PAGE_SCALE_OUT).toFixed(1)}px)`;
+      if (!c.empty && !c.loaded && away < DEPTH_LOAD_AHEAD) { const frame = c.el.querySelector("iframe"); if (frame?.dataset.src) { frame.src = frame.dataset.src; c.loaded = true; } }
+      /* A page you are entering comes out of its layer as it grows. */
+      const mine = c === into, lens = mine ? mix(1, far, k) : far;
+      const scale = (mine ? mix(1, PAGE_SCALE_OUT, k) : PAGE_SCALE_OUT * mix(PAGE_FAR_SCALE, 1, c.r)) * lens;
+      const px = cam.x + dx * lens, py = cam.y + dy * lens;
+      const blur = Math.pow(1 - c.r, CARD_BLUR_POW) * CARD_BLUR / PAGE_SCALE_OUT + Math.max(0, away) * DEPTH_BLUR / (PAGE_SCALE_OUT * S.Zm * far);
+      c.sx = px; c.sy = py; c.lastR = c.r;
+      c.el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+      c.el.style.opacity = mine ? "1" : String(mix(CARD_MIN_OPACITY, 1, c.r) * smooth(0.05, 0.5, k) * shows);
+      c.el.style.filter = mine || blur < 0.3 ? "none" : `blur(${blur.toFixed(1)}px)`;
       c.el.style.borderRadius = (mine ? PAGE_RADIUS_OUT * k : PAGE_RADIUS_OUT) + "px";
-      c.el.style.zIndex = mine ? "3" : "";
+      /* Nearer layers lie over deeper ones. */
+      c.el.style.zIndex = mine ? (inLayers ? "1000" : "3") : inLayers ? String(Math.max(1, 500 - (c.step ?? 0))) : "";
       continue;
     }
     if (Math.abs(sx - c.sx) > 0.4 || Math.abs(sy - c.sy) > 0.4 || Math.abs(c.r - c.lastR) > 0.006) {

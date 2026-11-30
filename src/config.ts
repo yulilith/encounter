@@ -41,13 +41,21 @@ export const LIVE_AT = 0.7; // how far into the transition before you can walk
 export const REST_AT = 0.004; // extension: how far back onto the page before the interface is put away
 /* ---------- Directions and articles (extension) ---------- */
 export const LLM_MODEL = "claude-opus-5-5";
-export const LLM_EFFORT = "low" as const; // how hard the model thinks: low | medium | high | xhigh | max. Lower is faster and cheaper
+/* How hard the model thinks: low | medium | high | xhigh | max. Lower is faster and cheaper. */
+export const DIRECTIONS_EFFORT = "medium" as const; // naming the four directions: one short call per page, and everything else hangs on it
+export const SEARCH_EFFORT = "medium" as const; // searching one place and judging what it finds against the label
 export const LLM_MAX_TOKENS = 16000; // ceiling on one answer
 export const SEARCH_MAX_USES = 5; // web searches the model may run for one direction
 export const SEARCH_MAX_CONTINUES = 3; // times a paused search is carried on before giving up
-export const SUMMARY_MAX_WORDS = 45; // length of the summary on a card
-export const ARTICLE_STEPS = 3; // pages along each of the four directions, each leaning further
+export const SEARCH_SPARES = 2; // extra pages a search may offer, used when one is ruled out (publication already in the field, address not from the search)
+export const SEARCH_PAGE_EXCERPT_CHARS = 1500; // how much of the starting page's text a search is shown
+export const PUBLICATION_MEMORY_PAGES = 30; // starting pages whose used publications the worker remembers, so places of one field don't repeat them
+export const SUMMARY_MAX_WORDS = 22; // length of the one sentence under a page saying what it is about
+export const WHY_MAX_WORDS = 30; // length of the sentence saying why a page belongs to its direction
+export const ARTICLE_STEPS = 3; // pages along each of the four directions, each on wider ground than the one before
 export const CORNER_STEPS = 2; // pages along each diagonal, which hold both neighbouring perspectives
+export const PATH_EXTEND_STEPS = 2; // pages added to a path each time you near its end
+export const PATH_EXTEND_WITHIN = 1.5; // how close to the last page of a path you come before more is looked for, in steps along it
 export const ARTICLE_SPACING = 1.42; // how far apart pages sit along a direction, in page widths (or heights)
 export const ARTICLE_SIDESTEP = 120; // how far a card may sit off its direction's line, so they don't form a ruler
 export const DIRECTION_GLOW_REACH = 0.9; // where each direction's colour sits, as a share of its furthest step
@@ -57,6 +65,29 @@ export const PAGE_FAR_SCALE = 0.94; // how much smaller a far-off page is drawn
 export const PAGE_LIVE = true; // extension: move the real page itself (true) or a picture of it (false)
 export const PAGE_TEXT_MAX_CHARS = 20000; // extension: how much of the page's text is kept
 export const PAGE_PARA_MIN_CHARS = 40; // extension: shorter blocks are taken for menus and captions, not the article
+/* ---------- Layers in depth (extension). Each step along a path is a layer behind the one before, and two fingers move between them.
+   What a layer means beyond "the next pages found this way" is still open (SPEC section 4). ---------- */
+export const DEPTH_LAYERS = true; // false brings back the flat field, where each step along a path lies further out sideways
+export const DEPTH_SCROLL_PER_LAYER = 620; // two-finger travel, in pixels, that carries you one layer
+export const DEPTH_IDLE_MS = 140; // with no scrolling for this long, you settle on a layer
+export const DEPTH_COMMIT = 0.15; // share of the way to the next layer you must go before you settle there and not back
+export const DEPTH_SNAP = 7; // how fast you settle
+export const DEPTH_SETTLED = 0.006; // within this much of a layer, you have arrived
+export const DEPTH_OVER = 0.12; // how far past the first or last layer a scroll can pull before it springs back
+export const DEPTH_SPREAD = 0.6; // each layer further away is drawn at 1 / (1 + layers away × this)
+export const DEPTH_NEAREST = 0.3; // the least that divisor may be, for a layer coming toward you
+export const DEPTH_SHOW_IN = 5; // how fast the other layers appear once you start moving between layers
+export const DEPTH_SHOW_OUT = 3.5; // and how fast they go once you have settled
+export const DEPTH_HERE = 0.45; // at rest, a layer this far from yours (in layers) is not drawn at all
+export const DEPTH_DIM = 0.42; // between layers, each layer further away is this much fainter
+export const DEPTH_LEAVE_FADE = 0.4; // the layer you leave is gone by the time it has come this share of a layer toward you
+export const DEPTH_BLUR = 5; // blur added per layer away, in screen pixels
+export const DEPTH_LOAD_AHEAD = 1.5; // a page's frame is loaded once its layer is within this many layers ahead
+export const DEPTH_ROAM = 1.35; // how far sideways you can go, in steps between pages
+export const DEPTH_EXTEND_LEAN = 0.75; // a path is carried on only when you are this close to its page sideways, in steps: you choose which way goes deeper
+export const DEPTH_EXTEND_AHEAD = 1; // and within this many layers of its last page
+export const DEPTH_GLOW_STEPS = 1.6; // where each direction's colour sits, in steps out, now that every layer lies one step out
+
 export const PEEK_MS = 450; // holding E longer than this springs back on release
 export const SWIPE_ENTER = 340; // sideways two-finger travel that enters
 export const SWIPE_MAX = 400;
