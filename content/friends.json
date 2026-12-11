@@ -1,0 +1,888 @@
+{
+ "note": "Made-up friends for the sample plants (11 December 2026). The people are invented; every page is real and was checked by scripts/check-friends.mjs. Each line of text is a plain description of the page written for this project, not a quotation from it.",
+ "friends": {
+  "pine": {
+   "about": "type, ferries and bread",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Johnston_(typeface)",
+     "Johnston (typeface)",
+     "Wikipedia",
+     "Edward Johnston drew this alphabet for the London Underground in 1916, and a version of it is still on the signs."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Staten_Island_Ferry",
+     "Staten Island Ferry",
+     "Wikipedia",
+     "The ferry between Manhattan and Staten Island runs day and night, and has been free to ride since 1997."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Sourdough",
+     "Sourdough",
+     "Wikipedia",
+     "Sourdough rises with wild yeast and bacteria kept alive in a starter, not with packaged yeast."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Desire_path",
+     "Desire path",
+     "Wikipedia",
+     "A desire path is the track worn into the ground where people actually walk, instead of where the paving tells them to."
+    ],
+    [
+     "https://www.robinsloan.com/notes/home-cooked-app/",
+     "An app can be a home-cooked meal",
+     "robinsloan.com",
+     "Robin Sloan made a messaging app for only his own family, and compares it to cooking at home."
+    ],
+    [
+     "https://www.youtube.com/watch?v=ji5_MqicxSo",
+     "Randy Pausch's Last Lecture: Achieving Your Childhood Dreams",
+     "YouTube · Carnegie Mellon University",
+     "Randy Pausch gave this talk at Carnegie Mellon in 2007, after learning that his cancer was terminal."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Third_place",
+     "Third place",
+     "Wikipedia",
+     "Third places are where people who are not family or colleagues get to know each other."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Risograph",
+     "Risograph",
+     "Wikipedia",
+     "Risograph prints are made one colour at a time, so the layers often sit slightly out of line."
+    ]
+   ]
+  },
+  "plum": {
+   "about": "interfaces, shorebirds and notes",
+   "things": [
+    [
+     "https://worrydream.com/LadderOfAbstraction/",
+     "Up and Down the Ladder of Abstraction",
+     "worrydream.com",
+     "Bret Victor's interactive essay on designing a system by moving between concrete cases and abstract views of it."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/As_We_May_Think",
+     "As We May Think",
+     "Wikipedia",
+     "Vannevar Bush's 1945 essay imagined the memex, a desk that stores a person's books and records and links them by trails."
+    ],
+    [
+     "https://numinous.productions/ttft/",
+     "How can we develop transformative tools for thought?",
+     "numinous.productions",
+     "Andy Matuschak and Michael Nielsen ask why so few new tools for thinking get made, and try one built on spaced repetition."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Bar-tailed_godwit",
+     "Bar-tailed godwit",
+     "Wikipedia",
+     "Bar-tailed godwits fly from Alaska to New Zealand without stopping, the longest non-stop flight known for a bird."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Zettelkasten",
+     "Zettelkasten",
+     "Wikipedia",
+     "A Zettelkasten is a box of small linked notes; the sociologist Niklas Luhmann kept about 90,000 of them."
+    ],
+    [
+     "https://paulgraham.com/greatwork.html",
+     "How to Do Great Work",
+     "paulgraham.com",
+     "Paul Graham says curiosity is the best guide to what to work on."
+    ],
+    [
+     "https://maggieappleton.com/garden-history",
+     "A Brief History & Ethos of the Digital Garden",
+     "maggieappleton.com",
+     "A digital garden is a set of notes that grow in public over time, not posts in date order."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Commonplace_book",
+     "Commonplace book",
+     "Wikipedia",
+     "Readers have long copied passages into a commonplace book under headings, to find them again."
+    ],
+    [
+     "https://gwern.net/spaced-repetition",
+     "Spaced Repetition for Efficient Learning",
+     "gwern.net",
+     "The essay explains why reviewing a fact just before you would forget it works better than cramming."
+    ]
+   ]
+  },
+  "fern": {
+   "about": "streets, mending and meetings",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Woonerf",
+     "Woonerf",
+     "Wikipedia",
+     "A woonerf is a Dutch 'living street' where walkers and cyclists come first and cars move at walking pace."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Kintsugi",
+     "Kintsugi",
+     "Wikipedia",
+     "Kintsugi is the Japanese practice of mending broken pottery with lacquer and gold, so that the repair shows."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Overview_effect",
+     "Overview effect",
+     "Wikipedia",
+     "The overview effect is the shift some astronauts report after seeing the whole Earth from space."
+    ],
+    [
+     "https://paulgraham.com/makersschedule.html",
+     "Maker's Schedule, Manager's Schedule",
+     "paulgraham.com",
+     "Paul Graham on why a single meeting can cost a maker a whole afternoon."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Third_place",
+     "Third place",
+     "Wikipedia",
+     "Ray Oldenburg's 'third place' is somewhere that is neither home nor work, like a café, a barbershop or a library."
+    ],
+    [
+     "https://paulgraham.com/greatwork.html",
+     "How to Do Great Work",
+     "paulgraham.com",
+     "The essay argues that great work comes from effort that compounds over many years."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Desire_path",
+     "Desire path",
+     "Wikipedia",
+     "Some planners wait to see where people wear a path into the grass, and pave that."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/A_Pattern_Language",
+     "A Pattern Language",
+     "Wikipedia",
+     "Christopher Alexander's patterns run from whole regions down to a window seat."
+    ]
+   ]
+  },
+  "moss": {
+   "about": "slow things",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Pando_(tree)",
+     "Pando (tree)",
+     "Wikipedia",
+     "Pando is a grove of quaking aspen in Utah that is a single organism joined by one root system."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Clock_of_the_Long_Now",
+     "Clock of the Long Now",
+     "Wikipedia",
+     "A mechanical clock designed to keep time for 10,000 years."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Lichen",
+     "Lichen",
+     "Wikipedia",
+     "A lichen is a partnership of a fungus with algae or cyanobacteria, living together as one body."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Wabi-sabi",
+     "Wabi-sabi",
+     "Wikipedia",
+     "Wabi-sabi is a Japanese aesthetic that finds beauty in things that are imperfect, impermanent and incomplete."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Slow_movement_(culture)",
+     "Slow movement (culture)",
+     "Wikipedia",
+     "The slow movement grew out of a 1986 protest against a McDonald's opening in Rome."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Kintsugi",
+     "Kintsugi",
+     "Wikipedia",
+     "In kintsugi the break is treated as part of the object's history, not something to hide."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports",
+     "Ambient 1: Music for Airports",
+     "Wikipedia",
+     "Eno wanted music that could be listened to closely or ignored."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Voyager_Golden_Record",
+     "Voyager Golden Record",
+     "Wikipedia",
+     "The records carry greetings in dozens of languages, music, and sounds such as wind and birdsong."
+    ]
+   ]
+  },
+  "maple": {
+   "about": "words that don't translate, and print",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Saudade",
+     "Saudade",
+     "Wikipedia",
+     "Saudade is a Portuguese word for a longing for someone or something absent, which may never return."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Wis%C5%82awa_Szymborska",
+     "Wisława Szymborska",
+     "Wikipedia",
+     "The Polish poet Wisława Szymborska won the Nobel Prize in Literature in 1996."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Letters_to_a_Young_Poet",
+     "Letters to a Young Poet",
+     "Wikipedia",
+     "Ten letters Rainer Maria Rilke wrote to a young cadet who had asked him whether his poems were any good."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Fl%C3%A2neur",
+     "Flâneur",
+     "Wikipedia",
+     "The flâneur is the stroller of nineteenth-century Paris, who walks the city in order to watch it."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Risograph",
+     "Risograph",
+     "Wikipedia",
+     "A Risograph is a Japanese stencil duplicator that prints one ink colour at a time."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Commonplace_book",
+     "Commonplace book",
+     "Wikipedia",
+     "A commonplace book gathers other people's sentences, which sets it apart from a diary."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude",
+     "One Hundred Years of Solitude",
+     "Wikipedia",
+     "The novel is a landmark of magical realism, written in Spanish and translated into dozens of languages."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ursula_K._Le_Guin",
+     "Ursula K. Le Guin",
+     "Wikipedia",
+     "Le Guin wrote novels, stories, poems, essays and translations over nearly sixty years."
+    ]
+   ]
+  },
+  "cedar": {
+   "about": "radio, records and rice",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Numbers_station",
+     "Numbers station",
+     "Wikipedia",
+     "Numbers stations are shortwave broadcasts of voices reading strings of numbers, believed to be messages for spies."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports",
+     "Ambient 1: Music for Airports",
+     "Wikipedia",
+     "Brian Eno's 1978 album, made to be played in airport terminals."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Voyager_Golden_Record",
+     "Voyager Golden Record",
+     "Wikipedia",
+     "Two gold-plated records of sounds and images from Earth, sent out on the Voyager spacecraft in 1977."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Talking_drum",
+     "Talking drum",
+     "Wikipedia",
+     "The West African talking drum can be squeezed to change its pitch, and so mimic the tones of speech."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Jollof_rice",
+     "Jollof rice",
+     "Wikipedia",
+     "Jollof rice is a West African dish of rice cooked with tomato and pepper; who makes it best is a long-running argument."
+    ],
+    [
+     "https://www.youtube.com/watch?v=rGyQHyDMZZI",
+     "Fujii Kaze: Tiny Desk Concerts JAPAN",
+     "YouTube · NPR Music",
+     "Fujii Kaze plays for NPR Music's Tiny Desk Concerts JAPAN."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Overview_effect",
+     "Overview effect",
+     "Wikipedia",
+     "The term 'overview effect' was coined by the writer Frank White in 1987."
+    ]
+   ]
+  },
+  "iris": {
+   "about": "the small web, and birds that collect",
+   "things": [
+    [
+     "https://maggieappleton.com/garden-history",
+     "A Brief History & Ethos of the Digital Garden",
+     "maggieappleton.com",
+     "Maggie Appleton traces the idea of a personal site that is tended like a garden instead of published like a blog."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/GeoCities",
+     "GeoCities",
+     "Wikipedia",
+     "GeoCities let people build free home pages grouped into 'neighborhoods'; Yahoo closed it in the United States in 2009."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Webring",
+     "Webring",
+     "Wikipedia",
+     "A webring linked sites on one theme into a circle, so a visitor could go from one to the next."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Bowerbird",
+     "Bowerbird",
+     "Wikipedia",
+     "Male bowerbirds build a structure and decorate it with coloured objects to attract a mate."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Commonplace_book",
+     "Commonplace book",
+     "Wikipedia",
+     "A commonplace book is a notebook for copying out passages worth keeping."
+    ],
+    [
+     "https://www.theatlantic.com/philosophy/2026/06/no-artificial-intelligence-is-not-conscious/687378/",
+     "No, Artificial Intelligence Is Not Conscious",
+     "The Atlantic",
+     "Ted Chiang argues in The Atlantic that large language models are not conscious."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/A_Pattern_Language",
+     "A Pattern Language",
+     "Wikipedia",
+     "The book's patterns link to one another, which later inspired wikis and software design patterns."
+    ],
+    [
+     "https://www.robinsloan.com/notes/home-cooked-app/",
+     "An app can be a home-cooked meal",
+     "robinsloan.com",
+     "Sloan's point is that software can be made for a few people you love, with no plan to grow."
+    ]
+   ]
+  },
+  "peony": {
+   "about": "maps, sweets and long journeys",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart",
+     "Marshall Islands stick chart",
+     "Wikipedia",
+     "Marshall Islanders made charts of sticks and shells that show ocean swells, not distances."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Trap_street",
+     "Trap street",
+     "Wikipedia",
+     "A trap street is a made-up street put on a map to catch anyone who copies it."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Dymaxion_map",
+     "Dymaxion map",
+     "Wikipedia",
+     "Buckminster Fuller's map unfolds the globe onto an icosahedron."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Baklava",
+     "Baklava",
+     "Wikipedia",
+     "Baklava is layers of filo pastry and chopped nuts, sweetened with syrup or honey."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ibn_Battuta",
+     "Ibn Battuta",
+     "Wikipedia",
+     "Ibn Battuta left Tangier in 1325 and travelled for nearly thirty years across Africa and Asia."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Desire_path",
+     "Desire path",
+     "Wikipedia",
+     "A desire path is a map drawn by feet: the shortest or easiest way between two places."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Turkish_coffee",
+     "Turkish coffee",
+     "Wikipedia",
+     "The grounds are left in the cup and settle to the bottom."
+    ]
+   ]
+  },
+  "ginkgo": {
+   "about": "soup, folding and memory",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Pho",
+     "Pho",
+     "Wikipedia",
+     "Phở is a Vietnamese soup of broth, rice noodles, herbs and meat."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Origami",
+     "Origami",
+     "Wikipedia",
+     "Origami is the Japanese art of folding paper into figures."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/A_Pattern_Language",
+     "A Pattern Language",
+     "Wikipedia",
+     "A 1977 book of 253 patterns for towns and buildings, written so that ordinary people could design their own places."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Hermit_crab",
+     "Hermit crab",
+     "Wikipedia",
+     "Hermit crabs live in empty shells and move to a larger one as they grow."
+    ],
+    [
+     "https://gwern.net/spaced-repetition",
+     "Spaced Repetition for Efficient Learning",
+     "gwern.net",
+     "Gwern's long review of the evidence that reviewing at growing intervals makes memories last."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Zettelkasten",
+     "Zettelkasten",
+     "Wikipedia",
+     "Each note in a Zettelkasten holds one idea and points to the notes it relates to."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Studio_Ghibli",
+     "Studio Ghibli",
+     "Wikipedia",
+     "Spirited Away, from Studio Ghibli, won the Academy Award for Best Animated Feature."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
+     "Bánh mì",
+     "Wikipedia",
+     "A bánh mì is usually filled with meat, pickled vegetables, coriander and chilli."
+    ]
+   ]
+  },
+  "camellia": {
+   "about": "coffee breaks, seeds and old computers",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Hygge",
+     "Hygge",
+     "Wikipedia",
+     "Hygge is a Danish and Norwegian word for a mood of coziness and being comfortably together."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Svalbard_Global_Seed_Vault",
+     "Svalbard Global Seed Vault",
+     "Wikipedia",
+     "A vault in the Arctic that holds spare copies of seeds from the world's crop collections."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Dieter_Rams",
+     "Dieter Rams",
+     "Wikipedia",
+     "Dieter Rams designed for Braun for decades, and summed up his approach in ten principles of good design."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Demoscene",
+     "Demoscene",
+     "Wikipedia",
+     "The demoscene is a computer art subculture that makes short programs to show off sound and graphics."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Coffee_in_Sweden",
+     "Coffee in Sweden",
+     "Wikipedia",
+     "Fika is the Swedish custom of stopping for coffee and something sweet with other people."
+    ],
+    [
+     "https://www.theatlantic.com/philosophy/2026/06/no-artificial-intelligence-is-not-conscious/687378/",
+     "No, Artificial Intelligence Is Not Conscious",
+     "The Atlantic",
+     "Chiang's essay says that calling a chatbot conscious takes responsibility away from the companies that build it."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports",
+     "Ambient 1: Music for Airports",
+     "Wikipedia",
+     "The album is built from tape loops of different lengths, so the parts never line up the same way twice."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Turkish_coffee",
+     "Turkish coffee",
+     "Wikipedia",
+     "Turkish coffee is brewed in a small long-handled pot called a cezve."
+    ]
+   ]
+  },
+  "reed": {
+   "about": "walls of colour, naps and a salamander",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Luis_Barrag%C3%A1n",
+     "Luis Barragán",
+     "Wikipedia",
+     "The Mexican architect Luis Barragán built with plain walls, strong colour and light; he won the Pritzker Prize in 1980."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Axolotl",
+     "Axolotl",
+     "Wikipedia",
+     "The axolotl is a salamander from the lakes of Mexico City that keeps its larval form and can regrow limbs."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude",
+     "One Hundred Years of Solitude",
+     "Wikipedia",
+     "Gabriel García Márquez's 1967 novel follows seven generations of the Buendía family in the town of Macondo."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Siesta",
+     "Siesta",
+     "Wikipedia",
+     "A siesta is a short nap taken in the early afternoon, often after the midday meal."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Risograph",
+     "Risograph",
+     "Wikipedia",
+     "The Risograph was made for cheap office and school copying, and artists took it up for zines and posters."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Fl%C3%A2neur",
+     "Flâneur",
+     "Wikipedia",
+     "Baudelaire and later Walter Benjamin wrote about the flâneur as a figure of the modern city."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Impostor_syndrome",
+     "Impostor syndrome",
+     "Wikipedia",
+     "The idea was first described in 1978 by the psychologists Pauline Clance and Suzanne Imes."
+    ]
+   ]
+  },
+  "magnolia": {
+   "about": "music, novels and football",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Afrobeat",
+     "Afrobeat",
+     "Wikipedia",
+     "Afrobeat mixes West African styles with funk and jazz; Fela Kuti developed it in Nigeria."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Things_Fall_Apart",
+     "Things Fall Apart",
+     "Wikipedia",
+     "Chinua Achebe's 1958 novel about Okonkwo and the arrival of colonial rule in an Igbo village."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Adinkra_symbols",
+     "Adinkra symbols",
+     "Wikipedia",
+     "Adinkra are symbols from Ghana that stand for sayings and ideas, printed on cloth and pottery."
+    ],
+    [
+     "https://paulgraham.com/greatwork.html",
+     "How to Do Great Work",
+     "paulgraham.com",
+     "Paul Graham's long essay on choosing a field, finding what excites you and working on it for years."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Offside_(association_football)",
+     "Offside (association football)",
+     "Wikipedia",
+     "The offside law stops an attacker from waiting behind the last defender for the ball."
+    ],
+    [
+     "https://paulgraham.com/makersschedule.html",
+     "Maker's Schedule, Manager's Schedule",
+     "paulgraham.com",
+     "Managers divide the day into hours; makers need it in half days."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Impostor_syndrome",
+     "Impostor syndrome",
+     "Wikipedia",
+     "People with impostor feelings put their success down to luck."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude",
+     "One Hundred Years of Solitude",
+     "Wikipedia",
+     "In Macondo the extraordinary is told as plainly as the everyday."
+    ]
+   ]
+  },
+  "juniper": {
+   "about": "tea, sundials and self-doubt",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Masala_chai",
+     "Masala chai",
+     "Wikipedia",
+     "Masala chai is black tea brewed with milk, sugar and spices such as cardamom and ginger."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur",
+     "Jantar Mantar, Jaipur",
+     "Wikipedia",
+     "A set of huge eighteenth-century stone instruments for astronomy in Jaipur, including a giant sundial."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Rangoli",
+     "Rangoli",
+     "Wikipedia",
+     "Rangoli are patterns made on the floor with coloured powder, rice or petals, often for festivals."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Impostor_syndrome",
+     "Impostor syndrome",
+     "Wikipedia",
+     "Impostor syndrome is doubting your own skills and fearing you will be found out as a fraud."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Monsoon",
+     "Monsoon",
+     "Wikipedia",
+     "A monsoon is a seasonal reversal of winds that brings a wet season and a dry one."
+    ],
+    [
+     "https://www.youtube.com/watch?v=ji5_MqicxSo",
+     "Randy Pausch's Last Lecture: Achieving Your Childhood Dreams",
+     "YouTube · Carnegie Mellon University",
+     "A lecture about childhood dreams, and about helping other people reach theirs."
+    ],
+    [
+     "https://paulgraham.com/makersschedule.html",
+     "Maker's Schedule, Manager's Schedule",
+     "paulgraham.com",
+     "The essay names the clash between people who run meetings and people who need long quiet stretches."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Pomodoro_Technique",
+     "Pomodoro Technique",
+     "Wikipedia",
+     "The technique is named after a tomato-shaped kitchen timer."
+    ]
+   ]
+  },
+  "wisteria": {
+   "about": "lakes, light and animation",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Tonl%C3%A9_Sap",
+     "Tonlé Sap",
+     "Wikipedia",
+     "Tonlé Sap is a lake in Cambodia whose river reverses direction each year with the monsoon."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Shadow_play",
+     "Shadow play",
+     "Wikipedia",
+     "Shadow play tells stories with flat cut-out figures held between a light and a screen."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Pomodoro_Technique",
+     "Pomodoro Technique",
+     "Wikipedia",
+     "The Pomodoro Technique breaks work into 25-minute stretches separated by short breaks."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Bioluminescence",
+     "Bioluminescence",
+     "Wikipedia",
+     "Bioluminescence is light made by living things, such as fireflies and many deep-sea animals."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Studio_Ghibli",
+     "Studio Ghibli",
+     "Wikipedia",
+     "Studio Ghibli is the Japanese animation studio founded in 1985 by Hayao Miyazaki, Isao Takahata and Toshio Suzuki."
+    ],
+    [
+     "https://www.youtube.com/watch?v=rGyQHyDMZZI",
+     "Fujii Kaze: Tiny Desk Concerts JAPAN",
+     "YouTube · NPR Music",
+     "A short set by the Japanese singer and pianist Fujii Kaze, filmed for Tiny Desk."
+    ],
+    [
+     "https://paulgraham.com/makersschedule.html",
+     "Maker's Schedule, Manager's Schedule",
+     "paulgraham.com",
+     "A meeting in the middle of the afternoon breaks it into two pieces too small to do anything hard in."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ursula_K._Le_Guin",
+     "Ursula K. Le Guin",
+     "Wikipedia",
+     "Le Guin's science fiction and fantasy took anthropology, gender and politics as its subjects."
+    ]
+   ]
+  },
+  "cypress": {
+   "about": "sandwiches, blocks and concrete",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
+     "Bánh mì",
+     "Wikipedia",
+     "Bánh mì is a Vietnamese sandwich in a short baguette, a meeting of French bread and local fillings."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Tetris",
+     "Tetris",
+     "Wikipedia",
+     "Alexey Pajitnov created Tetris in 1984 while working at a computing centre in Moscow."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Brutalist_architecture",
+     "Brutalist architecture",
+     "Wikipedia",
+     "Brutalist buildings show their raw materials, above all bare concrete."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Water_puppetry",
+     "Water puppetry",
+     "Wikipedia",
+     "Water puppetry is a Vietnamese tradition in which puppets perform on the surface of a pool."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Studio_Ghibli",
+     "Studio Ghibli",
+     "Wikipedia",
+     "Ghibli made My Neighbor Totoro and Spirited Away."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Pomodoro_Technique",
+     "Pomodoro Technique",
+     "Wikipedia",
+     "Francesco Cirillo came up with the Pomodoro Technique as a student in the late 1980s."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Pho",
+     "Pho",
+     "Wikipedia",
+     "Phở is commonly sold as street food and eaten at any time of day."
+    ]
+   ]
+  },
+  "aster": {
+   "about": "needlework, weather and wizards",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Bayeux_Tapestry",
+     "Bayeux Tapestry",
+     "Wikipedia",
+     "The Bayeux Tapestry is an embroidered cloth nearly 70 metres long that shows the Norman conquest of England."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Allotment_(gardening)",
+     "Allotment (gardening)",
+     "Wikipedia",
+     "An allotment is a small plot of land rented to a person for growing their own food."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Shipping_Forecast",
+     "Shipping Forecast",
+     "Wikipedia",
+     "The Shipping Forecast is a BBC radio broadcast of weather for the seas around the British Isles."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Ursula_K._Le_Guin",
+     "Ursula K. Le Guin",
+     "Wikipedia",
+     "Ursula K. Le Guin wrote the Earthsea books and The Left Hand of Darkness."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Knitting",
+     "Knitting",
+     "Wikipedia",
+     "Knitting makes fabric by pulling loops of yarn through other loops with needles."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Commonplace_book",
+     "Commonplace book",
+     "Wikipedia",
+     "Commonplace books held recipes, proverbs, prayers and quotations side by side."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Kintsugi",
+     "Kintsugi",
+     "Wikipedia",
+     "Broken ceramics are joined with lacquer dusted with powdered gold."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Wabi-sabi",
+     "Wabi-sabi",
+     "Wikipedia",
+     "Wabi-sabi values the rough, the plain and the worn."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Sourdough",
+     "Sourdough",
+     "Wikipedia",
+     "A sourdough starter is flour and water left to ferment, and fed to keep it going."
+    ]
+   ]
+  },
+  "clover": {
+   "about": "coffee, cats and very old stones",
+   "things": [
+    [
+     "https://en.wikipedia.org/wiki/Turkish_coffee",
+     "Turkish coffee",
+     "Wikipedia",
+     "Turkish coffee is made by simmering very finely ground beans in a small pot and serving it unfiltered."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe",
+     "Göbekli Tepe",
+     "Wikipedia",
+     "Göbekli Tepe in Turkey has carved stone pillars put up more than 11,000 years ago."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Hagia_Sophia",
+     "Hagia Sophia",
+     "Wikipedia",
+     "Hagia Sophia in Istanbul was finished in 537 and has been a church, a mosque and a museum."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Kedi_(2016_film)",
+     "Kedi (2016 film)",
+     "Wikipedia",
+     "A documentary about the street cats of Istanbul and the people who look after them."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Dunning%E2%80%93Kruger_effect",
+     "Dunning–Kruger effect",
+     "Wikipedia",
+     "The Dunning–Kruger effect is the finding that people with little skill at a task tend to overrate their own ability."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Sourdough",
+     "Sourdough",
+     "Wikipedia",
+     "Sourdough is one of the oldest ways of raising bread."
+    ],
+    [
+     "https://en.wikipedia.org/wiki/Voyager_Golden_Record",
+     "Voyager Golden Record",
+     "Wikipedia",
+     "Carl Sagan chaired the committee that chose what went onto the Golden Record."
+    ]
+   ]
+  }
+ }
+}

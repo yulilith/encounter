@@ -523,7 +523,8 @@ export const PLANT_SLIP_W_PX = 250;              // how wide the inset that hold
 export const PLANT_SLIP_GAP_PX = 14;             // between a label and the inset opened beside it
 export const PLANT_SLIP_EXTRA_PX = 78;           // the height of an inset's date and buttons, used to guess how tall it will be
 export const PLANT_SLIP_LINE_CHARS = 30;         // about this many letters of a passage fit on one line of the inset
-export const PLANT_FRAME_PX = 46;                // the side of the small frame drawn round the flower an open passage belongs to
+export const PLANT_PIC_SCREEN_PX = 2.1;            // the tiny picture's dot screen, finer than a large picture's so that the page can still be made out
+export const PLANT_PIC_PX = 132;                 // the width of the tiny picture of the page, printed where an open passage's twig leaves the plant (it replaced a bare square frame, which meant nothing: Lilith, 11 December 2026)
 /* The picture of the page a passage is from, printed in the plant's own colours (src/places/Riso.tsx, src/places/shots.ts) */
 export const PLANT_SHOT_ASPECT = 0.56;           // the picture's height for a width of 1: the top of the page, as wide as the slip
 export const PLANT_SHOT_PX = 600;                // the picture is printed at most this many pixels wide
@@ -589,10 +590,10 @@ export const LEAF_PILE_RISE_PX = 27;             // each leaf that lands raises 
 export const LEAF_TAG_WORDS = 7;                 // pointing at a leaf shows this many of its first words
 export const MAP_PLANT_PX = 560;                 // how wide a plant stands on the map, in map units
 export const MAP_ZOOM_START = 0.8;
-export const MAP_CONTOUR_OPACITY = 0.34;         // how faint the map's topography lines are
+export const MAP_CONTOUR_OPACITY = 0.22;         // how faint the map's topography lines are
 export const MAP_CONTOUR_WIDTH_PX = 1.5;         // how thick a line is drawn before the print bites into it
 export const MAP_INK = "#fff7ea";               // the ink the map's lines are printed in: the cream of the garden's words
-export const MAP_CONTOUR_INTERVAL = 0.1;         // height between one line and the next; smaller is more lines
+export const MAP_CONTOUR_INTERVAL = 0.16;         // height between one line and the next; smaller is more lines
 export const MAP_CONTOUR_CELL_PX = 14;           // the lines are worked out on a grid this fine, in screen pixels
 export const MAP_TERRAIN_SCALE = 1500;           // how wide the made-up ground's rises and dips are, in map units
 export const MAP_HILL_HEIGHT = 0.62;             // every plant stands on a hill this high, so lines ring it
@@ -657,9 +658,9 @@ export const WALL_GRAIN_FREQ = 1.1;              // how fine: specks to a hundre
 export const PLANT_SCROLL_ZOOM = 2;               // every photographed plant's page, in screens each way: a close view you look around in, as on the orchid page Lilith liked (it was 1.35 for full-grown plants only)
 export const PLANT_SCROLL_MAX_PX = 12e6;         // the picture is never more than this many device pixels, so a large page stays quick
 /* One plant on the map for every page kept (11 December 2026). */
-export const MAP_PIECE_PX = 230;                  // how wide one of them stands, in map units, give or take a fifth
-export const MAP_SCATTER = 330;                   // how far a person's plants spread from their spot, growing with how many there are
-export const MAP_PIECES_MAX = 9;                  // at most this many a person, the newest
+export const MAP_PIECE_PX = 185;                  // how wide one of them stands, in map units, give or take a fifth
+export const MAP_SCATTER = 215;                   // how far a person's plants spread from their spot, growing with how many there are
+export const MAP_PIECES_MAX = 5;                  // at most this many a person, the newest
 export const PLANT_SCROLL_LABEL_PX = 280;         // on a page that scrolls, each side keeps this much room for label words
 
 /* The windows page has two views (Lilith, 11 December 2026): a ring of large windows that turns, one at the front at a
@@ -703,3 +704,31 @@ export const WALL_GAP_PX = 4;                    // between neighbours in a row
 export const WALL_ROW_OVERFILL = 1.08;           // a row may take one more window if it would overflow by no more than this
 export const WALL_LAST_ROW_STRETCH = 1.25;       // the last row is stretched to full width only if that enlarges it by less than this
 export const MAP_SIT_REACH = 380;                 // sitting on a bench, the plants within this far of it show what they hold
+/* The shape of the map (11 December 2026): a clearing in the middle, beds round it, sand paths between, one pond. */
+export const MAP_BED_SIZE = 4;                    // how many people's plants grow together in one bed
+export const MAP_BED_APART = 880;                 // how far the first bed is from the clearing; later ones are further out
+export const MAP_BED_RING = 330;                  // within a bed, how far each person's plants are centred from its middle
+export const MAP_CLEARING_R = 210;                // the clearing's size
+export const MAP_PATH_WIDTH = 46;                 // how wide a path is, in map units
+export const MAP_PATH_COVER = 0.8;                // how thickly its sand is laid
+export const MAP_SAND = ["#e4d9bd", "#cdbf9d", "#f1e9d3", "#b3a686"];
+export const MAP_POND = { x: -430, y: -470, rx: 200, ry: 120 };
+export const MAP_WATER = ["#1b3a8c", "#2a55b8", "#3f74d8", "#cfe0ff"];   // deep to shallow, then the glint
+export const MAP_TRAIL_STORE = "encounter-map-trail";
+export const MAP_TRAIL_MAX = 8;                   // footprints lead to this many of the plants you opened last
+export const MAP_STEP_PX = 30;                    // from one footprint to the next
+
+/* Lilith's own four links (src/places/starter.json). Off for everyone (her choice, 11 December 2026: "only mine"): a
+   plant takes them in only when its garden page is opened once with ?starter=1 in the address. Her Chrome plant took
+   them in while this was still on. Each link is taken in one time only, so opening the address again adds nothing. */
+export const STARTER_LINKS = false;
+
+/* The same page on different plants (Lilith, 11 December 2026). On the map a page has one spot, where everyone who kept
+   from it grows together; on a plant, other people's passages from a branch's page hang from that branch. */
+export const MAP_SHARED_OFF = 130;                // a shared page's spot is this far from the middle of its keepers, so it is clear of a bed's bench
+export const MAP_SHARED_RING = 0.22;              // its keepers' plants stand this far from that spot, as a share of a plant's width
+export const MAP_SHARED_NAMES = 3;                // a plant on the map names at most this many others who kept from its page, then says "and others"
+export const PLANT_GRAFTS_MAX = 3;                // a branch shows at most this many other people's passages from its page
+export const PLANT_GRAFT_GAP_PX = 5;              // the room between a branch's words and what hangs from them
+export const PLANT_GRAFT_BLOB_PX = 26;            // how wide the other person's blob is beside their words
+export const MAP_BENCH_SPACE = 190;                // no plant stands closer to a bench than this

@@ -2,140 +2,116 @@
  {
   "id": "sample-pine",
   "name": "Mina",
-  "about": "fierce guardians",
+  "about": "type, ferries and bread",
   "things": [
    {
-    "title": "The Bodhisattva Vajrapani",
-    "text": "It shows Vajrapani, the thunderbolt-bearer who guards the Buddha.",
-    "site": "The Metropolitan Museum of Art · Eastern India, Bihar, probably Nalanda, 7th–early 8th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38559",
-    "img": "places/38559.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Johnston (typeface)",
+    "text": "Edward Johnston drew this alphabet for the London Underground in 1916, and a version of it is still on the signs.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Johnston_(typeface)"
    },
    {
-    "title": "Vajrabhairava mandala",
-    "text": "It shows Vajrabhairava, the wrathful form of the bodhisattva Manjushri.",
-    "site": "The Metropolitan Museum of Art · China, Yuan dynasty (1271–1368), ca. 1330–32",
-    "url": "https://www.metmuseum.org/art/collection/search/37614",
-    "img": "places/37614.jpg",
-    "w": 410,
-    "h": 520
+    "title": "Staten Island Ferry",
+    "text": "The ferry between Manhattan and Staten Island runs day and night, and has been free to ride since 1997.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Staten_Island_Ferry"
    },
    {
-    "title": "Fudō Myōō, the Immovable Wisdom King (Achala Vidyaraja)",
-    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
-    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), early 13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/53176",
-    "img": "places/53176.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Sourdough",
+    "text": "Sourdough rises with wild yeast and bacteria kept alive in a starter, not with packaged yeast.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Sourdough"
    },
    {
-    "title": "Acala, The Buddhist Protector",
-    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
-    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, Early Malla period, dated the month of Phalguna (likely) 443 NS, equivalent to February / March 1322",
-    "url": "https://www.metmuseum.org/art/collection/search/38011",
-    "img": "places/38011.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Desire path",
+    "text": "A desire path is the track worn into the ground where people actually walk, instead of where the paving tells them to.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Desire_path"
    },
    {
-    "title": "Achala with His Consort Vishvavajri",
-    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
-    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, Malla period, 1525–50",
-    "url": "https://www.metmuseum.org/art/collection/search/78189",
-    "img": "places/78189.jpg",
-    "w": 393,
-    "h": 520
+    "title": "An app can be a home-cooked meal",
+    "text": "Robin Sloan made a messaging app for only his own family, and compares it to cooking at home.",
+    "site": "robinsloan.com",
+    "url": "https://www.robinsloan.com/notes/home-cooked-app/"
    },
    {
-    "title": "Bust of Hevajra",
-    "text": "It shows a wrathful meditational deity of tantric Buddhism.",
-    "site": "The Metropolitan Museum of Art · Cambodia, Angkor period, late 12th–early 13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38304",
-    "img": "places/38304.jpg",
-    "w": 416,
-    "h": 520
+    "title": "Randy Pausch's Last Lecture: Achieving Your Childhood Dreams",
+    "text": "Randy Pausch gave this talk at Carnegie Mellon in 2007, after learning that his cancer was terminal.",
+    "site": "YouTube · Carnegie Mellon University",
+    "url": "https://www.youtube.com/watch?v=ji5_MqicxSo"
    },
    {
-    "title": "Vaishravana, the Guardian of Buddhism and Protector of Riches",
-    "text": "It shows Vaishravana (Bishamonten in Japan), guardian king of the north.",
-    "site": "The Metropolitan Museum of Art · Tibet, 15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/854908",
-    "img": "places/854908.jpg",
-    "w": 477,
-    "h": 520
+    "title": "Third place",
+    "text": "Third places are where people who are not family or colleagues get to know each other.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Third_place"
+   },
+   {
+    "title": "Risograph",
+    "text": "Risograph prints are made one colour at a time, so the layers often sit slightly out of line.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Risograph"
    }
   ]
  },
  {
   "id": "sample-plum",
   "name": "Theo",
-  "about": "the teaching written down",
+  "about": "interfaces, shorebirds and notes",
   "things": [
    {
-    "title": "Sutra box with dragons amid clouds",
-    "text": "It was made to hold or wrap a sutra, a text taken to be the Buddha's own words.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), Yongle period (1403–24)",
-    "url": "https://www.metmuseum.org/art/collection/search/60870",
-    "img": "places/60870.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Up and Down the Ladder of Abstraction",
+    "text": "Bret Victor's interactive essay on designing a system by moving between concrete cases and abstract views of it.",
+    "site": "worrydream.com",
+    "url": "https://worrydream.com/LadderOfAbstraction/"
    },
    {
-    "title": "The Bodhisattva Avalokitesvara Expounding the Dharma to a Devotee: Folio from a Ashtasahasrika Prajnaparamita Sutra Manuscript",
-    "text": "It is, or comes from, a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · India, West Bengal or Bangladesh, Pala period, early 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/74906",
-    "img": "places/74906.jpg",
-    "w": 520,
-    "h": 304
+    "title": "As We May Think",
+    "text": "Vannevar Bush's 1945 essay imagined the memex, a desk that stores a person's books and records and links them by trails.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/As_We_May_Think"
    },
    {
-    "title": "Sutra Box (Kyōbako) with Sun and Clouds",
-    "text": "It was made to hold or wrap a sutra, a text taken to be the Buddha's own words.",
-    "site": "The Metropolitan Museum of Art · Japan, Late Nanbokuchō period (1336–92)–early Muromachi (1392–1573) period, late 14th–early 15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/903396",
-    "img": "places/903396.jpg",
-    "w": 520,
-    "h": 390
+    "title": "How can we develop transformative tools for thought?",
+    "text": "Andy Matuschak and Michael Nielsen ask why so few new tools for thinking get made, and try one built on spaced repetition.",
+    "site": "numinous.productions",
+    "url": "https://numinous.productions/ttft/"
    },
    {
-    "title": "Manuscript Cover with Prajnaparamita Attended by Sadakshari Lokeshvara and a Tara",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Tibet, 14th–15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38361",
-    "img": "places/38361.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Bar-tailed godwit",
+    "text": "Bar-tailed godwits fly from Alaska to New Zealand without stopping, the longest non-stop flight known for a bird.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bar-tailed_godwit"
    },
    {
-    "title": "Illustrated manuscript of the Lotus Sutra, Volume 2",
-    "text": "It is, or comes from, a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Korea, Goryeo dynasty (918–1392), ca. 1340",
-    "url": "https://www.metmuseum.org/art/collection/search/36451",
-    "img": "places/36451.jpg",
-    "w": 520,
-    "h": 284
+    "title": "Zettelkasten",
+    "text": "A Zettelkasten is a box of small linked notes; the sociologist Niklas Luhmann kept about 90,000 of them.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Zettelkasten"
    },
    {
-    "title": "Pair of Manuscript Covers with Buddhist Deities",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), late 11th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37791",
-    "img": "places/37791.jpg",
-    "w": 520,
-    "h": 251
+    "title": "How to Do Great Work",
+    "text": "Paul Graham says curiosity is the best guide to what to work on.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/greatwork.html"
    },
    {
-    "title": "Illustrated Manuscript of Episodes from The Life of Phra Malai, a Follower of Buddha",
-    "text": "It is, or comes from, a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Thailand, text dated 1858",
-    "url": "https://www.metmuseum.org/art/collection/search/38071",
-    "img": "places/38071.jpg",
-    "w": 319,
-    "h": 520
+    "title": "A Brief History & Ethos of the Digital Garden",
+    "text": "A digital garden is a set of notes that grow in public over time, not posts in date order.",
+    "site": "maggieappleton.com",
+    "url": "https://maggieappleton.com/garden-history"
+   },
+   {
+    "title": "Commonplace book",
+    "text": "Readers have long copied passages into a commonplace book under headings, to find them again.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Commonplace_book"
+   },
+   {
+    "title": "Spaced Repetition for Efficient Learning",
+    "text": "The essay explains why reviewing a fact just before you would forget it works better than cramming.",
+    "site": "gwern.net",
+    "url": "https://gwern.net/spaced-repetition"
    }
   ]
  },
@@ -310,852 +286,801 @@
  {
   "id": "sample-fern",
   "name": "Jun",
-  "about": "monks and teachers",
+  "about": "streets, mending and meetings",
   "things": [
    {
-    "title": "Arhat (Luohan)",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Liao dynasty (907–1125), ca. 1000",
-    "url": "https://www.metmuseum.org/art/collection/search/44799",
-    "img": "places/44799.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Woonerf",
+    "text": "A woonerf is a Dutch 'living street' where walkers and cyclists come first and cars move at walking pace.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Woonerf"
    },
    {
-    "title": "Portrait of the Indian Monk Atisha",
-    "text": "It shows Atisha, the Indian monk who taught in Tibet in the eleventh century.",
-    "site": "The Metropolitan Museum of Art · Tibet, early to mid-12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38006",
-    "img": "places/38006.jpg",
-    "w": 376,
-    "h": 520
+    "title": "Kintsugi",
+    "text": "Kintsugi is the Japanese practice of mending broken pottery with lacquer and gold, so that the repair shows.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kintsugi"
    },
    {
-    "title": "The Sixteen Luohans",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), dated 1591",
-    "url": "https://www.metmuseum.org/art/collection/search/48948",
-    "img": "places/48948.jpg",
-    "w": 520,
-    "h": 360
+    "title": "Overview effect",
+    "text": "The overview effect is the shift some astronauts report after seeing the whole Earth from space.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Overview_effect"
    },
    {
-    "title": "Guru Dragpo, Padmasambhava’s Fierce Emanation",
-    "text": "It shows Padmasambhava, the master credited with bringing Buddhism to Tibet.",
-    "site": "The Metropolitan Museum of Art · Tibet, 18th century",
-    "url": "https://www.metmuseum.org/art/collection/search/682118",
-    "img": "places/682118.jpg",
-    "w": 379,
-    "h": 520
+    "title": "Maker's Schedule, Manager's Schedule",
+    "text": "Paul Graham on why a single meeting can cost a maker a whole afternoon.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/makersschedule.html"
    },
    {
-    "title": "Illustrated Biography of Hōnen (Shūikotokūden-e)",
-    "text": "It shows Hōnen, the monk who founded the Pure Land school in Japan.",
-    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), ca. 1310–20",
-    "url": "https://www.metmuseum.org/art/collection/search/44852",
-    "img": "places/44852.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Third place",
+    "text": "Ray Oldenburg's 'third place' is somewhere that is neither home nor work, like a café, a barbershop or a library.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Third_place"
    },
    {
-    "title": "Portrait of a Zen Master",
-    "text": "It shows a monk or teacher.",
-    "site": "The Metropolitan Museum of Art · Japan, Muromachi period (1392–1573), 15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/44898",
-    "img": "places/44898.jpg",
-    "w": 412,
-    "h": 520
+    "title": "How to Do Great Work",
+    "text": "The essay argues that great work comes from effort that compounds over many years.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/greatwork.html"
    },
    {
-    "title": "Kashyapa",
-    "text": "It shows one of the Buddha's chief disciples.",
-    "site": "The Metropolitan Museum of Art · Korea, Joseon dynasty (1392–1910), dated 1700",
-    "url": "https://www.metmuseum.org/art/collection/search/49889",
-    "img": "places/49889.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Desire path",
+    "text": "Some planners wait to see where people wear a path into the grass, and pave that.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Desire_path"
+   },
+   {
+    "title": "A Pattern Language",
+    "text": "Christopher Alexander's patterns run from whole regions down to a window seat.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/A_Pattern_Language"
    }
   ]
  },
  {
   "id": "sample-moss",
   "name": "Sol",
-  "about": "things for practice",
+  "about": "slow things",
   "things": [
    {
-    "title": "Ritual Crown with the Five Transcendent Buddhas",
-    "text": "It was made for use in Buddhist ritual.",
-    "site": "The Metropolitan Museum of Art · Tibet, late 14th–early 15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37789",
-    "img": "places/37789.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Pando (tree)",
+    "text": "Pando is a grove of quaking aspen in Utah that is a single organism joined by one root system.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pando_(tree)"
    },
    {
-    "title": "Ushnishavijaya Enthroned in the Womb of a Stupa",
-    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
-    "site": "The Metropolitan Museum of Art · Nepal, dated 1510–19",
-    "url": "https://www.metmuseum.org/art/collection/search/78188",
-    "img": "places/78188.jpg",
-    "w": 398,
-    "h": 520
+    "title": "Clock of the Long Now",
+    "text": "A mechanical clock designed to keep time for 10,000 years.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Clock_of_the_Long_Now"
    },
    {
-    "title": "Buddhist Shrine",
-    "text": "It is a small shrine, made to hold an image for worship.",
-    "site": "The Metropolitan Museum of Art · Thailand, Angkor period, 13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/39200",
-    "img": "places/39200.jpg",
-    "w": 358,
-    "h": 520
+    "title": "Lichen",
+    "text": "A lichen is a partnership of a fungus with algae or cyanobacteria, living together as one body.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lichen"
    },
    {
-    "title": "Reliquary in the Shape of a Stupa",
-    "text": "It is a reliquary, a container for relics.",
-    "site": "The Metropolitan Museum of Art · Pakistan (ancient region of Gandhara), ca. 4th–5th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38926",
-    "img": "places/38926.jpg",
-    "w": 520,
-    "h": 520
+    "title": "Wabi-sabi",
+    "text": "Wabi-sabi is a Japanese aesthetic that finds beauty in things that are imperfect, impermanent and incomplete.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Wabi-sabi"
    },
    {
-    "title": "Finial of a Buddhist Monk’s Staff (Shakujō)",
-    "text": "It was made for use in Buddhist ritual.",
-    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868)",
-    "url": "https://www.metmuseum.org/art/collection/search/44892",
-    "img": "places/44892.jpg",
-    "w": 411,
-    "h": 520
+    "title": "Slow movement (culture)",
+    "text": "The slow movement grew out of a 1986 protest against a McDonald's opening in Rome.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Slow_movement_(culture)"
    },
    {
-    "title": "Pagoda base with four Buddhas",
-    "text": "It is, or was part of, a pagoda, the East Asian form of the stupa.",
-    "site": "The Metropolitan Museum of Art · China, Northern Qi dynasty (550–577), ca. 560–75",
-    "url": "https://www.metmuseum.org/art/collection/search/42705",
-    "img": "places/42705.jpg",
-    "w": 414,
-    "h": 520
+    "title": "Kintsugi",
+    "text": "In kintsugi the break is treated as part of the object's history, not something to hide.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kintsugi"
    },
    {
-    "title": "Stupa",
-    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
-    "site": "The Metropolitan Museum of Art · Tibet, mid-15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/697341",
-    "img": "places/697341.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Ambient 1: Music for Airports",
+    "text": "Eno wanted music that could be listened to closely or ignored.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports"
+   },
+   {
+    "title": "Voyager Golden Record",
+    "text": "The records carry greetings in dozens of languages, music, and sounds such as wind and birdsong.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voyager_Golden_Record"
    }
   ]
  },
  {
   "id": "sample-maple",
   "name": "Inés",
-  "about": "the Buddha, in Southeast Asia",
+  "about": "words that don't translate, and print",
   "things": [
    {
-    "title": "Seated Buddha",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Thailand, first half of the 13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/39107",
-    "img": "places/39107.jpg",
-    "w": 357,
-    "h": 520
+    "title": "Saudade",
+    "text": "Saudade is a Portuguese word for a longing for someone or something absent, which may never return.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Saudade"
    },
    {
-    "title": "Enthroned Buddha Attended by the Bodhisattvas Avalokiteshvara and Vajrapani",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Indonesia (Java), early Eastern Javanese period, second half of the 10th century",
-    "url": "https://www.metmuseum.org/art/collection/search/72498",
-    "img": "places/72498.jpg",
-    "w": 422,
-    "h": 520
+    "title": "Wisława Szymborska",
+    "text": "The Polish poet Wisława Szymborska won the Nobel Prize in Literature in 1996.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Wis%C5%82awa_Szymborska"
    },
    {
-    "title": "Buddha Attended by Bodhisattvas Avalokiteshvara and Maitreya",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Sumatra or southern Thailand, Central Javanese period, second half of the 8th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38994",
-    "img": "places/38994.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Letters to a Young Poet",
+    "text": "Ten letters Rainer Maria Rilke wrote to a young cadet who had asked him whether his poems were any good.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Letters_to_a_Young_Poet"
    },
    {
-    "title": "Seated Buddha",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Thailand, 15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/63532",
-    "img": "places/63532.jpg",
-    "w": 429,
-    "h": 520
+    "title": "Flâneur",
+    "text": "The flâneur is the stroller of nineteenth-century Paris, who walks the city in order to watch it.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fl%C3%A2neur"
    },
    {
-    "title": "Buddha",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Cambodia or Vietnam, pre-Angkor period, mid-7th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38160",
-    "img": "places/38160.jpg",
-    "w": 301,
-    "h": 520
+    "title": "Risograph",
+    "text": "A Risograph is a Japanese stencil duplicator that prints one ink colour at a time.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Risograph"
    },
    {
-    "title": "Head of a Buddha",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Indonesia (Java), Central Javanese period, 9th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38267",
-    "img": "places/38267.jpg",
-    "w": 468,
-    "h": 520
+    "title": "Commonplace book",
+    "text": "A commonplace book gathers other people's sentences, which sets it apart from a diary.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Commonplace_book"
+   },
+   {
+    "title": "One Hundred Years of Solitude",
+    "text": "The novel is a landmark of magical realism, written in Spanish and translated into dozens of languages.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude"
+   },
+   {
+    "title": "Ursula K. Le Guin",
+    "text": "Le Guin wrote novels, stories, poems, essays and translations over nearly sixty years.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ursula_K._Le_Guin"
    }
   ]
  },
  {
   "id": "sample-cedar",
   "name": "Kofi",
-  "about": "buddhas of Japan",
+  "about": "radio, records and rice",
   "things": [
    {
-    "title": "Mandala of Wakamiya of Kasuga Shrine (Kasuga wakamiya mandara)",
-    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), early 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/39482",
-    "img": "places/39482.jpg",
-    "w": 501,
-    "h": 520
+    "title": "Numbers station",
+    "text": "Numbers stations are shortwave broadcasts of voices reading strings of numbers, believed to be messages for spies.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Numbers_station"
    },
    {
-    "title": "Mandala of the Sannō Shrine Deities",
-    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
-    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), 17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/45631",
-    "img": "places/45631.jpg",
-    "w": 291,
-    "h": 520
+    "title": "Ambient 1: Music for Airports",
+    "text": "Brian Eno's 1978 album, made to be played in airport terminals.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports"
    },
    {
-    "title": "Kasuga Shrine Mandala (Kasuga miya mandara)",
-    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
-    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), early 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/53186",
-    "img": "places/53186.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Voyager Golden Record",
+    "text": "Two gold-plated records of sounds and images from Earth, sent out on the Voyager spacecraft in 1977.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voyager_Golden_Record"
    },
    {
-    "title": "Mount Kurama Mandala: Bishamonten Triad",
-    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
-    "site": "The Metropolitan Museum of Art · Japan, Muromachi period (1392–1573), 15th–16th century",
-    "url": "https://www.metmuseum.org/art/collection/search/757349",
-    "img": "places/757349.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Talking drum",
+    "text": "The West African talking drum can be squeezed to change its pitch, and so mimic the tones of speech.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Talking_drum"
    },
    {
-    "title": "Welcoming Descent of Amida and Bodhisattvas",
-    "text": "It shows Amitabha (Amida in Japan), the buddha of the Western Pure Land.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), late 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/45249",
-    "img": "places/45249.jpg",
-    "w": 321,
-    "h": 520
+    "title": "Jollof rice",
+    "text": "Jollof rice is a West African dish of rice cooked with tomato and pepper; who makes it best is a long-running argument.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jollof_rice"
    },
    {
-    "title": "Dainichi, the Cosmic Buddha (Mahavairocana)",
-    "text": "It shows Vairocana (Dainichi in Japan), the cosmic buddha of esoteric Buddhism.",
-    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/44838",
-    "img": "places/44838.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Fujii Kaze: Tiny Desk Concerts JAPAN",
+    "text": "Fujii Kaze plays for NPR Music's Tiny Desk Concerts JAPAN.",
+    "site": "YouTube · NPR Music",
+    "url": "https://www.youtube.com/watch?v=rGyQHyDMZZI"
    },
    {
-    "title": "Amida, the Buddha of Limitless Light",
-    "text": "It shows Amitabha (Amida in Japan), the buddha of the Western Pure Land.",
-    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), ca. 1250",
-    "url": "https://www.metmuseum.org/art/collection/search/44890",
-    "img": "places/44890.jpg",
-    "w": 376,
-    "h": 520
+    "title": "Overview effect",
+    "text": "The term 'overview effect' was coined by the writer Frank White in 1987.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Overview_effect"
    }
   ]
  },
  {
   "id": "sample-iris",
   "name": "Wren",
-  "about": "guardians of Japan",
+  "about": "the small web, and birds that collect",
   "things": [
    {
-    "title": "Kongara-doji",
-    "text": "It shows Kongara, one of the two boy attendants of Fudō Myōō, the Immovable One.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), 1387",
-    "url": "https://www.metmuseum.org/art/collection/search/45606",
-    "img": "places/45606.jpg",
-    "w": 250,
-    "h": 520
+    "title": "A Brief History & Ethos of the Digital Garden",
+    "text": "Maggie Appleton traces the idea of a personal site that is tended like a garden instead of published like a blog.",
+    "site": "maggieappleton.com",
+    "url": "https://maggieappleton.com/garden-history"
    },
    {
-    "title": "Fudō Myōō (Achala Vidyaraja)",
-    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
-    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/44842",
-    "img": "places/44842.jpg",
-    "w": 390,
-    "h": 520
+    "title": "GeoCities",
+    "text": "GeoCities let people build free home pages grouped into 'neighborhoods'; Yahoo closed it in the United States in 2009.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/GeoCities"
    },
    {
-    "title": "Iconographic Drawings of the Five Kings of Wisdom (Myōō-bu shoson)",
-    "text": "It shows a wisdom king (myōō), a wrathful protector in Japanese esoteric Buddhism.",
-    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/44911",
-    "img": "places/44911.jpg",
-    "w": 520,
-    "h": 205
+    "title": "Webring",
+    "text": "A webring linked sites on one theme into a circle, so a visitor could go from one to the next.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Webring"
    },
    {
-    "title": "Fudō Myōō and Two Attendants",
-    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/45202",
-    "img": "places/45202.jpg",
-    "w": 255,
-    "h": 520
+    "title": "Bowerbird",
+    "text": "Male bowerbirds build a structure and decorate it with coloured objects to attract a mate.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bowerbird"
+   },
+   {
+    "title": "Commonplace book",
+    "text": "A commonplace book is a notebook for copying out passages worth keeping.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Commonplace_book"
+   },
+   {
+    "title": "No, Artificial Intelligence Is Not Conscious",
+    "text": "Ted Chiang argues in The Atlantic that large language models are not conscious.",
+    "site": "The Atlantic",
+    "url": "https://www.theatlantic.com/philosophy/2026/06/no-artificial-intelligence-is-not-conscious/687378/"
+   },
+   {
+    "title": "A Pattern Language",
+    "text": "The book's patterns link to one another, which later inspired wikis and software design patterns.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/A_Pattern_Language"
+   },
+   {
+    "title": "An app can be a home-cooked meal",
+    "text": "Sloan's point is that software can be made for a few people you love, with no plan to grow.",
+    "site": "robinsloan.com",
+    "url": "https://www.robinsloan.com/notes/home-cooked-app/"
    }
   ]
  },
  {
   "id": "sample-peony",
   "name": "Tariq",
-  "about": "teachers of China",
+  "about": "maps, sweets and long journeys",
   "things": [
    {
-    "title": "Bodhidharma in meditation",
-    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), 17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/42547",
-    "img": "places/42547.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Marshall Islands stick chart",
+    "text": "Marshall Islanders made charts of sticks and shells that show ocean swells, not distances.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart"
    },
    {
-    "title": "Buddhist monk Bodhidharma (Chinese: Damo)",
-    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
-    "site": "The Metropolitan Museum of Art · China, Late Ming (1368–1644)–early Qing (1644–1911) dynasty, 17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/76769",
-    "img": "places/76769.jpg",
-    "w": 389,
-    "h": 520
+    "title": "Trap street",
+    "text": "A trap street is a made-up street put on a map to catch anyone who copies it.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Trap_street"
    },
    {
-    "title": "Luohan (Arhat)",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), 18th century",
-    "url": "https://www.metmuseum.org/art/collection/search/42010",
-    "img": "places/42010.jpg",
-    "w": 457,
-    "h": 520
+    "title": "Dymaxion map",
+    "text": "Buckminster Fuller's map unfolds the globe onto an icosahedron.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Dymaxion_map"
    },
    {
-    "title": "Seated luohan holding a fan",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), late 18th century",
-    "url": "https://www.metmuseum.org/art/collection/search/42148",
-    "img": "places/42148.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Baklava",
+    "text": "Baklava is layers of filo pastry and chopped nuts, sweetened with syrup or honey.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Baklava"
    },
    {
-    "title": "Luohan (Arhat)",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), 18th century",
-    "url": "https://www.metmuseum.org/art/collection/search/42151",
-    "img": "places/42151.jpg",
-    "w": 362,
-    "h": 520
+    "title": "Ibn Battuta",
+    "text": "Ibn Battuta left Tangier in 1325 and travelled for nearly thirty years across Africa and Asia.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ibn_Battuta"
    },
    {
-    "title": "Arhat (Luohan)",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Liao dynasty (907–1125), ca. 1000",
-    "url": "https://www.metmuseum.org/art/collection/search/42722",
-    "img": "places/42722.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Desire path",
+    "text": "A desire path is a map drawn by feet: the shortest or easiest way between two places.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Desire_path"
    },
    {
-    "title": "Buddhist disciple, or luohan, holding a peach",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), 17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/78434",
-    "img": "places/78434.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Turkish coffee",
+    "text": "The grounds are left in the cup and settle to the bottom.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Turkish_coffee"
    }
   ]
  },
  {
   "id": "sample-ginkgo",
   "name": "Linh",
-  "about": "written in Nepal",
+  "about": "soup, folding and memory",
   "things": [
    {
-    "title": "Pair of Manuscript Covers Illustrating Sadaprarudita’s Self-Sacrifice",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37794",
-    "img": "places/37794.jpg",
-    "w": 520,
-    "h": 320
+    "title": "Pho",
+    "text": "Phở is a Vietnamese soup of broth, rice noodles, herbs and meat.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pho"
    },
    {
-    "title": "Cover for an Ashtasahasrika Prajnaparamita Sutra",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, Thakuri-Malla periods, 10th–11th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37975",
-    "img": "places/37975.jpg",
-    "w": 520,
-    "h": 245
+    "title": "Origami",
+    "text": "Origami is the Japanese art of folding paper into figures.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Origami"
    },
    {
-    "title": "Pair of Manuscript Covers with Buddhist Deities",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Nepal, Thakuri period, 11th–12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37792",
-    "img": "places/37792.jpg",
-    "w": 520,
-    "h": 262
+    "title": "A Pattern Language",
+    "text": "A 1977 book of 253 patterns for towns and buildings, written so that ordinary people could design their own places.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/A_Pattern_Language"
    },
    {
-    "title": "Pair of Manuscript Covers: Prajnaparamita Flanked by Bodhisattvas (above); Vajrasattva(?) Flanked by Bodhisattvas (below)",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37795",
-    "img": "places/37795.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Hermit crab",
+    "text": "Hermit crabs live in empty shells and move to a larger one as they grow.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hermit_crab"
    },
    {
-    "title": "Manuscript Cover with Avalokiteshvara (The Bodhisattva of Infinite Compassion)",
-    "text": "It is a cover for a Buddhist manuscript.",
-    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/37796",
-    "img": "places/37796.jpg",
-    "w": 520,
-    "h": 207
+    "title": "Spaced Repetition for Efficient Learning",
+    "text": "Gwern's long review of the evidence that reviewing at growing intervals makes memories last.",
+    "site": "gwern.net",
+    "url": "https://gwern.net/spaced-repetition"
+   },
+   {
+    "title": "Zettelkasten",
+    "text": "Each note in a Zettelkasten holds one idea and points to the notes it relates to.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Zettelkasten"
+   },
+   {
+    "title": "Studio Ghibli",
+    "text": "Spirited Away, from Studio Ghibli, won the Academy Award for Best Animated Feature.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Studio_Ghibli"
+   },
+   {
+    "title": "Bánh mì",
+    "text": "A bánh mì is usually filled with meat, pickled vegetables, coriander and chilli.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC"
    }
   ]
  },
  {
   "id": "sample-camellia",
   "name": "Oskar",
-  "about": "ritual things of Tibet",
+  "about": "coffee breaks, seeds and old computers",
   "things": [
    {
-    "title": "Stupa",
-    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
-    "site": "The Metropolitan Museum of Art · Western Tibet, 13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/39421",
-    "img": "places/39421.jpg",
-    "w": 407,
-    "h": 520
+    "title": "Hygge",
+    "text": "Hygge is a Danish and Norwegian word for a mood of coziness and being comfortably together.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hygge"
    },
    {
-    "title": "Buddha Within a Stupa",
-    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
-    "site": "The Metropolitan Museum of Art · Tibet, 16th–17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38052",
-    "img": "places/38052.jpg",
-    "w": 342,
-    "h": 520
+    "title": "Svalbard Global Seed Vault",
+    "text": "A vault in the Arctic that holds spare copies of seeds from the world's crop collections.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Svalbard_Global_Seed_Vault"
    },
    {
-    "title": "Moulded Miniature Stupa (stupika)",
-    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
-    "site": "The Metropolitan Museum of Art · Tibet, 12th–19th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38461",
-    "img": "places/38461.jpg",
-    "w": 424,
-    "h": 520
+    "title": "Dieter Rams",
+    "text": "Dieter Rams designed for Braun for decades, and summed up his approach in ten principles of good design.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Dieter_Rams"
    },
    {
-    "title": "Votive Plaque with Amitāyus",
-    "text": "It is a votive plaque, a small image pressed or cast in numbers as an act of devotion.",
-    "site": "The Metropolitan Museum of Art · Tibet, ca. 8th century or later",
-    "url": "https://www.metmuseum.org/art/collection/search/38844",
-    "img": "places/38844.jpg",
-    "w": 520,
-    "h": 408
+    "title": "Demoscene",
+    "text": "The demoscene is a computer art subculture that makes short programs to show off sound and graphics.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Demoscene"
    },
    {
-    "title": "Votive Plaque with Manjushri",
-    "text": "It is a votive plaque, a small image pressed or cast in numbers as an act of devotion.",
-    "site": "The Metropolitan Museum of Art · Tibet, ca. 8th century or later",
-    "url": "https://www.metmuseum.org/art/collection/search/38847",
-    "img": "places/38847.jpg",
-    "w": 520,
-    "h": 408
+    "title": "Coffee in Sweden",
+    "text": "Fika is the Swedish custom of stopping for coffee and something sweet with other people.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Coffee_in_Sweden"
    },
    {
-    "title": "Votive Plaque with a Thousand-Armed Avalokiteshvara",
-    "text": "It is a votive plaque, a small image pressed or cast in numbers as an act of devotion.",
-    "site": "The Metropolitan Museum of Art · Tibet, ca. 16th–18th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38848",
-    "img": "places/38848.jpg",
-    "w": 346,
-    "h": 520
+    "title": "No, Artificial Intelligence Is Not Conscious",
+    "text": "Chiang's essay says that calling a chatbot conscious takes responsibility away from the companies that build it.",
+    "site": "The Atlantic",
+    "url": "https://www.theatlantic.com/philosophy/2026/06/no-artificial-intelligence-is-not-conscious/687378/"
+   },
+   {
+    "title": "Ambient 1: Music for Airports",
+    "text": "The album is built from tape loops of different lengths, so the parts never line up the same way twice.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports"
+   },
+   {
+    "title": "Turkish coffee",
+    "text": "Turkish coffee is brewed in a small long-handled pot called a cezve.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Turkish_coffee"
    }
   ]
  },
  {
   "id": "sample-reed",
   "name": "Paloma",
-  "about": "the Buddha, in South Asia",
+  "about": "walls of colour, naps and a salamander",
   "things": [
    {
-    "title": "Crowned Buddha",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · India (Bihar), Pala period, 10th–11th century",
-    "url": "https://www.metmuseum.org/art/collection/search/39189",
-    "img": "places/39189.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Luis Barragán",
+    "text": "The Mexican architect Luis Barragán built with plain walls, strong colour and light; he won the Pritzker Prize in 1980.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Luis_Barrag%C3%A1n"
    },
    {
-    "title": "Standing Buddha Offering Protection",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · India (Uttar Pradesh, Mathura), Gupta period (4th–6th century), late 5th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38198",
-    "img": "places/38198.jpg",
-    "w": 416,
-    "h": 520
+    "title": "Axolotl",
+    "text": "The axolotl is a salamander from the lakes of Mexico City that keeps its larval form and can regrow limbs.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Axolotl"
    },
    {
-    "title": "Drum panel with scenes of the Great Departure and Temptation of the Buddha",
-    "text": "It shows a scene from the life of the Buddha.",
-    "site": "The Metropolitan Museum of Art · India, Nagarjunakonda, Guntur district, Andhra Pradesh, Ikshvaku period, first half 3rd century CE",
-    "url": "https://www.metmuseum.org/art/collection/search/38239",
-    "img": "places/38239.jpg",
-    "w": 430,
-    "h": 520
+    "title": "One Hundred Years of Solitude",
+    "text": "Gabriel García Márquez's 1967 novel follows seven generations of the Buendía family in the town of Macondo.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude"
+   },
+   {
+    "title": "Siesta",
+    "text": "A siesta is a short nap taken in the early afternoon, often after the midday meal.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Siesta"
+   },
+   {
+    "title": "Risograph",
+    "text": "The Risograph was made for cheap office and school copying, and artists took it up for zines and posters.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Risograph"
+   },
+   {
+    "title": "Flâneur",
+    "text": "Baudelaire and later Walter Benjamin wrote about the flâneur as a figure of the modern city.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fl%C3%A2neur"
+   },
+   {
+    "title": "Impostor syndrome",
+    "text": "The idea was first described in 1978 by the psychologists Pauline Clance and Suzanne Imes.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Impostor_syndrome"
    }
   ]
  },
  {
   "id": "sample-magnolia",
   "name": "Emeka",
-  "about": "bodhisattvas of China",
+  "about": "music, novels and football",
   "things": [
    {
-    "title": "Guanyin",
-    "text": "It shows Guanyin, the Chinese form of Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · China, 20th century",
-    "url": "https://www.metmuseum.org/art/collection/search/63996",
-    "img": "places/63996.jpg",
-    "w": 274,
-    "h": 520
+    "title": "Afrobeat",
+    "text": "Afrobeat mixes West African styles with funk and jazz; Fela Kuti developed it in Nigeria.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Afrobeat"
    },
    {
-    "title": "Buddha Maitreya (Mile) altarpiece",
-    "text": "It shows Maitreya, the bodhisattva who is to be the next buddha.",
-    "site": "The Metropolitan Museum of Art · China, Northern Wei dynasty (386–534), undated，ca. 525–30",
-    "url": "https://www.metmuseum.org/art/collection/search/53474",
-    "img": "places/53474.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Things Fall Apart",
+    "text": "Chinua Achebe's 1958 novel about Okonkwo and the arrival of colonial rule in an Igbo village.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Things_Fall_Apart"
    },
    {
-    "title": "Guanyin and the sixteen luohans",
-    "text": "It shows Guanyin, the Chinese form of Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), 16th–17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/36008",
-    "img": "places/36008.jpg",
-    "w": 520,
-    "h": 518
+    "title": "Adinkra symbols",
+    "text": "Adinkra are symbols from Ghana that stand for sayings and ideas, printed on cloth and pottery.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Adinkra_symbols"
    },
    {
-    "title": "Bodhisattva Avalokiteshvara of the Lion's Roar, or Simhanada Avalokiteshvara (Shi Hou Guanyin)",
-    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), late 15th–early 17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/54245",
-    "img": "places/54245.jpg",
-    "w": 390,
-    "h": 520
+    "title": "How to Do Great Work",
+    "text": "Paul Graham's long essay on choosing a field, finding what excites you and working on it for years.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/greatwork.html"
    },
    {
-    "title": "Manjusri riding a lion",
-    "text": "It shows Manjushri, the bodhisattva of wisdom.",
-    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911)",
-    "url": "https://www.metmuseum.org/art/collection/search/43377",
-    "img": "places/43377.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Offside (association football)",
+    "text": "The offside law stops an attacker from waiting behind the last defender for the ball.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Offside_(association_football)"
    },
    {
-    "title": "Bodhisattva, probably Avalokiteshvara (Guanyin)",
-    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · China, Northern Qi dynasty (550–577), ca. 550–560",
-    "url": "https://www.metmuseum.org/art/collection/search/42718",
-    "img": "places/42718.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Maker's Schedule, Manager's Schedule",
+    "text": "Managers divide the day into hours; makers need it in half days.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/makersschedule.html"
    },
    {
-    "title": "Bodhisattva Manjushri",
-    "text": "It shows Manjushri, the bodhisattva of wisdom.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), Yongle mark and period (1403–24)",
-    "url": "https://www.metmuseum.org/art/collection/search/57612",
-    "img": "places/57612.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Impostor syndrome",
+    "text": "People with impostor feelings put their success down to luck.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Impostor_syndrome"
+   },
+   {
+    "title": "One Hundred Years of Solitude",
+    "text": "In Macondo the extraordinary is told as plainly as the everyday.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude"
    }
   ]
  },
  {
   "id": "sample-juniper",
   "name": "Suri",
-  "about": "ritual things of China",
+  "about": "tea, sundials and self-doubt",
   "things": [
    {
-    "title": "Door frame tile with elephant from the \"Porcelain Pagoda\"",
-    "text": "It is, or was part of, a pagoda, the East Asian form of the stupa.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), ca. 1412–30",
-    "url": "https://www.metmuseum.org/art/collection/search/39583",
-    "img": "places/39583.jpg",
-    "w": 520,
-    "h": 416
+    "title": "Masala chai",
+    "text": "Masala chai is black tea brewed with milk, sugar and spices such as cardamom and ginger.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Masala_chai"
    },
    {
-    "title": "Alms bowl for a Buddhist monk",
-    "text": "It is an alms bowl, the bowl in which monks and nuns receive food.",
-    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), Qianlong period (1736–95)",
-    "url": "https://www.metmuseum.org/art/collection/search/42056",
-    "img": "places/42056.jpg",
-    "w": 520,
-    "h": 375
+    "title": "Jantar Mantar, Jaipur",
+    "text": "A set of huge eighteenth-century stone instruments for astronomy in Jaipur, including a giant sundial.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur"
    },
    {
-    "title": "Architectural tile with apsara, from the “Porcelain Pagoda”",
-    "text": "It is, or was part of, a pagoda, the East Asian form of the stupa.",
-    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), ca. 1412–30",
-    "url": "https://www.metmuseum.org/art/collection/search/46091",
-    "img": "places/46091.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Rangoli",
+    "text": "Rangoli are patterns made on the floor with coloured powder, rice or petals, often for festivals.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Rangoli"
    },
    {
-    "title": "Reliquary in the shape of a coffin",
-    "text": "It is a reliquary, a container for relics.",
-    "site": "The Metropolitan Museum of Art · China, Tang dynasty (618–907), 8th century",
-    "url": "https://www.metmuseum.org/art/collection/search/49561",
-    "img": "places/49561.jpg",
-    "w": 520,
-    "h": 405
+    "title": "Impostor syndrome",
+    "text": "Impostor syndrome is doubting your own skills and fearing you will be found out as a fraud.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Impostor_syndrome"
    },
    {
-    "title": "Incense Burner with the Eighteen Luohans",
-    "text": "It is an incense burner; incense is offered before Buddhist images.",
-    "site": "The Metropolitan Museum of Art · China, Southern Ming dynasty (1644–62), 1645",
-    "url": "https://www.metmuseum.org/art/collection/search/815077",
-    "img": "places/815077.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Monsoon",
+    "text": "A monsoon is a seasonal reversal of winds that brings a wet season and a dry one.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Monsoon"
+   },
+   {
+    "title": "Randy Pausch's Last Lecture: Achieving Your Childhood Dreams",
+    "text": "A lecture about childhood dreams, and about helping other people reach theirs.",
+    "site": "YouTube · Carnegie Mellon University",
+    "url": "https://www.youtube.com/watch?v=ji5_MqicxSo"
+   },
+   {
+    "title": "Maker's Schedule, Manager's Schedule",
+    "text": "The essay names the clash between people who run meetings and people who need long quiet stretches.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/makersschedule.html"
+   },
+   {
+    "title": "Pomodoro Technique",
+    "text": "The technique is named after a tomato-shaped kitchen timer.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pomodoro_Technique"
    }
   ]
  },
  {
   "id": "sample-wisteria",
   "name": "Dara",
-  "about": "bodhisattvas of Japan",
+  "about": "lakes, light and animation",
   "things": [
    {
-    "title": "Votive Mirror with Eleven-Headed Kannon",
-    "text": "It shows Kannon, the Japanese form of Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
-    "url": "https://www.metmuseum.org/art/collection/search/45522",
-    "img": "places/45522.jpg",
-    "w": 520,
-    "h": 346
+    "title": "Tonlé Sap",
+    "text": "Tonlé Sap is a lake in Cambodia whose river reverses direction each year with the monsoon.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tonl%C3%A9_Sap"
    },
    {
-    "title": "Monjū, the Bodhisattva of Wisdom, on a Lion",
-    "text": "It shows Manjushri, the bodhisattva of wisdom.",
-    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), first half 18th century",
-    "url": "https://www.metmuseum.org/art/collection/search/47413",
-    "img": "places/47413.jpg",
-    "w": 520,
-    "h": 480
+    "title": "Shadow play",
+    "text": "Shadow play tells stories with flat cut-out figures held between a light and a screen.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Shadow_play"
    },
    {
-    "title": "Monju on a Lion",
-    "text": "It shows Manjushri, the bodhisattva of wisdom.",
-    "site": "The Metropolitan Museum of Art · Japan, Muromachi period (1392–1573), late 15th century",
-    "url": "https://www.metmuseum.org/art/collection/search/670971",
-    "img": "places/670971.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Pomodoro Technique",
+    "text": "The Pomodoro Technique breaks work into 25-minute stretches separated by short breaks.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pomodoro_Technique"
    },
    {
-    "title": "Jizō, the Bodhisattva of the Earth Store",
-    "text": "It shows Kshitigarbha (Jizō in Japan), the bodhisattva who looks after travellers, children and the dead.",
-    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), late 12th–mid-13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/44891",
-    "img": "places/44891.jpg",
-    "w": 416,
-    "h": 520
+    "title": "Bioluminescence",
+    "text": "Bioluminescence is light made by living things, such as fireflies and many deep-sea animals.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bioluminescence"
    },
    {
-    "title": "Jūichimen Kannon, the Bodhisattva of Compassion with Eleven Heads (Avalokiteshvara)",
-    "text": "It shows Kannon, the Japanese form of Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), mid- to late 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/44893",
-    "img": "places/44893.jpg",
-    "w": 359,
-    "h": 520
+    "title": "Studio Ghibli",
+    "text": "Studio Ghibli is the Japanese animation studio founded in 1985 by Hayao Miyazaki, Isao Takahata and Toshio Suzuki.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Studio_Ghibli"
    },
    {
-    "title": "Attendant Bodhisattva Kannon",
-    "text": "It shows Kannon, the Japanese form of Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), late 12th–13th century",
-    "url": "https://www.metmuseum.org/art/collection/search/49107",
-    "img": "places/49107.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Fujii Kaze: Tiny Desk Concerts JAPAN",
+    "text": "A short set by the Japanese singer and pianist Fujii Kaze, filmed for Tiny Desk.",
+    "site": "YouTube · NPR Music",
+    "url": "https://www.youtube.com/watch?v=rGyQHyDMZZI"
+   },
+   {
+    "title": "Maker's Schedule, Manager's Schedule",
+    "text": "A meeting in the middle of the afternoon breaks it into two pieces too small to do anything hard in.",
+    "site": "paulgraham.com",
+    "url": "https://paulgraham.com/makersschedule.html"
+   },
+   {
+    "title": "Ursula K. Le Guin",
+    "text": "Le Guin's science fiction and fantasy took anthropology, gender and politics as its subjects.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ursula_K._Le_Guin"
    }
   ]
  },
  {
   "id": "sample-cypress",
   "name": "Hoang",
-  "about": "the Buddha, in Central Asia",
+  "about": "sandwiches, blocks and concrete",
   "things": [
    {
-    "title": "Head of Buddha",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · Afghanistan (probably Hadda), 5th–6th century",
-    "url": "https://www.metmuseum.org/art/collection/search/38228",
-    "img": "places/38228.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Bánh mì",
+    "text": "Bánh mì is a Vietnamese sandwich in a short baguette, a meeting of French bread and local fillings.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC"
    },
    {
-    "title": "Buddha with radiate halo and mandorla",
-    "text": "The museum names it simply as the Buddha.",
-    "site": "The Metropolitan Museum of Art · China (Xinjiang Autonomous Region, Turfan area), 5th–6th century",
-    "url": "https://www.metmuseum.org/art/collection/search/36038",
-    "img": "places/36038.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Tetris",
+    "text": "Alexey Pajitnov created Tetris in 1984 while working at a computing centre in Moscow.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tetris"
+   },
+   {
+    "title": "Brutalist architecture",
+    "text": "Brutalist buildings show their raw materials, above all bare concrete.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Brutalist_architecture"
+   },
+   {
+    "title": "Water puppetry",
+    "text": "Water puppetry is a Vietnamese tradition in which puppets perform on the surface of a pool.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Water_puppetry"
+   },
+   {
+    "title": "Studio Ghibli",
+    "text": "Ghibli made My Neighbor Totoro and Spirited Away.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Studio_Ghibli"
+   },
+   {
+    "title": "Pomodoro Technique",
+    "text": "Francesco Cirillo came up with the Pomodoro Technique as a student in the late 1980s.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pomodoro_Technique"
+   },
+   {
+    "title": "Pho",
+    "text": "Phở is commonly sold as street food and eaten at any time of day.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pho"
    }
   ]
  },
  {
   "id": "sample-aster",
   "name": "Maud",
-  "about": "teachers of Japan",
+  "about": "needlework, weather and wizards",
   "things": [
    {
-    "title": "Dish with Buddhist Monk-Poet Hanshan",
-    "text": "It shows Hanshan or Shide (Kanzan and Jittoku in Japan), the eccentric Chan poets.",
-    "site": "The Metropolitan Museum of Art · China (for Japanese market), Ming dynasty (1368–1644), Chongzhen period (1628–44), mid-17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/76734",
-    "img": "places/76734.jpg",
-    "w": 520,
-    "h": 390
+    "title": "Bayeux Tapestry",
+    "text": "The Bayeux Tapestry is an embroidered cloth nearly 70 metres long that shows the Norman conquest of England.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bayeux_Tapestry"
    },
    {
-    "title": "The Sixteen Luohans",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · China or Japan, Ming (1368–1644) or Qing dynasty (1644–1911); or Japan, Edo period (1603–1868), spurious date of 1634",
-    "url": "https://www.metmuseum.org/art/collection/search/36083",
-    "img": "places/36083.jpg",
-    "w": 520,
-    "h": 444
+    "title": "Allotment (gardening)",
+    "text": "An allotment is a small plot of land rented to a person for growing their own food.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Allotment_(gardening)"
    },
    {
-    "title": "Seated Arhat",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), 1688–95",
-    "url": "https://www.metmuseum.org/art/collection/search/40009",
-    "img": "places/40009.jpg",
-    "w": 352,
-    "h": 520
+    "title": "Shipping Forecast",
+    "text": "The Shipping Forecast is a BBC radio broadcast of weather for the seas around the British Isles.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Shipping_Forecast"
    },
    {
-    "title": "Arhat from a series of sixteen Arhats",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/45625",
-    "img": "places/45625.jpg",
-    "w": 275,
-    "h": 520
+    "title": "Ursula K. Le Guin",
+    "text": "Ursula K. Le Guin wrote the Earthsea books and The Left Hand of Darkness.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ursula_K._Le_Guin"
    },
    {
-    "title": "Arhats",
-    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
-    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), late 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/45626",
-    "img": "places/45626.jpg",
-    "w": 276,
-    "h": 520
+    "title": "Knitting",
+    "text": "Knitting makes fabric by pulling loops of yarn through other loops with needles.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Knitting"
    },
    {
-    "title": "Bodhidharma (Daruma)",
-    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
-    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), 17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/54593",
-    "img": "places/54593.jpg",
-    "w": 346,
-    "h": 520
+    "title": "Commonplace book",
+    "text": "Commonplace books held recipes, proverbs, prayers and quotations side by side.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Commonplace_book"
    },
    {
-    "title": "Bodhidharma Crossing the Yangzi River on a Reed",
-    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
-    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), before 1641",
-    "url": "https://www.metmuseum.org/art/collection/search/73645",
-    "img": "places/73645.jpg",
-    "w": 274,
-    "h": 520
+    "title": "Kintsugi",
+    "text": "Broken ceramics are joined with lacquer dusted with powdered gold.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kintsugi"
+   },
+   {
+    "title": "Wabi-sabi",
+    "text": "Wabi-sabi values the rough, the plain and the worn.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Wabi-sabi"
+   },
+   {
+    "title": "Sourdough",
+    "text": "A sourdough starter is flour and water left to ferment, and fed to keep it going.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Sourdough"
    }
   ]
  },
  {
   "id": "sample-clover",
   "name": "Zeynep",
-  "about": "bodhisattvas of Korea",
+  "about": "coffee, cats and very old stones",
   "things": [
    {
-    "title": "Seated bodhisattva (left attendant of a triad)",
-    "text": "It shows a bodhisattva, a being on the way to becoming a buddha.",
-    "site": "The Metropolitan Museum of Art · Korea, Joseon dynasty (1392–1910), ca. mid-17th century",
-    "url": "https://www.metmuseum.org/art/collection/search/72485",
-    "img": "places/72485.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Turkish coffee",
+    "text": "Turkish coffee is made by simmering very finely ground beans in a small pot and serving it unfiltered.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Turkish_coffee"
    },
    {
-    "title": "Water-moon Avalokiteshvara",
-    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
-    "site": "The Metropolitan Museum of Art · Korea, Goryeo dynasty (918–1392), first half of the 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/36029",
-    "img": "places/36029.jpg",
-    "w": 266,
-    "h": 520
+    "title": "Göbekli Tepe",
+    "text": "Göbekli Tepe in Turkey has carved stone pillars put up more than 11,000 years ago.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe"
    },
    {
-    "title": "Pensive bodhisattva",
-    "text": "It shows a bodhisattva, a being on the way to becoming a buddha.",
-    "site": "The Metropolitan Museum of Art · Korea, Three Kingdoms period (57 BCE–676 CE), mid-7th century",
-    "url": "https://www.metmuseum.org/art/collection/search/65397",
-    "img": "places/65397.jpg",
-    "w": 417,
-    "h": 520
+    "title": "Hagia Sophia",
+    "text": "Hagia Sophia in Istanbul was finished in 537 and has been a church, a mosque and a museum.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hagia_Sophia"
    },
    {
-    "title": "Kshitigarbha",
-    "text": "It shows Kshitigarbha (Jizō in Japan), the bodhisattva who looks after travellers, children and the dead.",
-    "site": "The Metropolitan Museum of Art · Korea, Goryeo dynasty (918–1392), first half of the 14th century",
-    "url": "https://www.metmuseum.org/art/collection/search/39883",
-    "img": "places/39883.jpg",
-    "w": 390,
-    "h": 520
+    "title": "Kedi (2016 film)",
+    "text": "A documentary about the street cats of Istanbul and the people who look after them.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kedi_(2016_film)"
+   },
+   {
+    "title": "Dunning–Kruger effect",
+    "text": "The Dunning–Kruger effect is the finding that people with little skill at a task tend to overrate their own ability.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Dunning%E2%80%93Kruger_effect"
+   },
+   {
+    "title": "Sourdough",
+    "text": "Sourdough is one of the oldest ways of raising bread.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Sourdough"
+   },
+   {
+    "title": "Voyager Golden Record",
+    "text": "Carl Sagan chaired the committee that chose what went onto the Golden Record.",
+    "site": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voyager_Golden_Record"
    }
   ]
  }

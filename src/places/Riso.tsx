@@ -17,7 +17,7 @@ const lum = (c: [number, number, number]) => (0.299 * c[0] + 0.587 * c[1] + 0.11
 /** A speck of noise for a pixel: the same every time, so the print doesn't shimmer when it is drawn again. */
 const speck = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
-export function Riso({ src, ink, second, paper, alt }: { src: string; ink: string; second: string; paper: string; alt: string }) {
+export function Riso({ src, ink, second, paper, alt, screen = PRINT_SHOT_SCREEN_PX }: { src: string; ink: string; second: string; paper: string; alt: string; screen?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
@@ -42,7 +42,7 @@ export function Riso({ src, ink, second, paper, alt }: { src: string; ink: strin
         const l = light[i], c = dark ? 1 - l : l;
         tone[i] = Math.min(1, Math.max(0, (c - 0.5) * PRINT_SHOT_CONTRAST + 0.5));
       }
-      const cell = PRINT_SHOT_SCREEN_PX * dpr, f = (Math.PI * 2) / cell, s = Math.SQRT1_2, shift = Math.round(PRINT_SHOT_SHIFT_PX * dpr);
+      const cell = screen * dpr, f = (Math.PI * 2) / cell, s = Math.SQRT1_2, shift = Math.round(PRINT_SHOT_SHIFT_PX * dpr);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x, n = speck(x, y);
         /* The dot screen, turned 45 degrees. */
@@ -61,6 +61,6 @@ export function Riso({ src, ink, second, paper, alt }: { src: string; ink: strin
     };
     img.src = src;
     return () => { gone = true; };
-  }, [src, ink, second, paper]);
+  }, [src, ink, second, paper, screen]);
   return <canvas ref={ref} className="riso" role="img" aria-label={alt} style={{ aspectRatio: `1 / ${PLANT_SHOT_ASPECT}` }} />;
 }

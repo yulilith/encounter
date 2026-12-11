@@ -2,6 +2,9 @@
    A picture is a small screenshot taken when the passage was kept. It stays in this browser (localStorage) under the
    page's address and is never sent to anyone: a screenshot shows whatever was on your screen. */
 import { PLANT_SHOTS_MAX, PLANT_SHOT_MAX_CHARS, SHOTS_STORE } from "../config";
+import greatwork from "./starter-shots/greatwork.jpg?inline";
+import tinydesk from "./starter-shots/tinydesk.jpg?inline";
+import lastlecture from "./starter-shots/lastlecture.jpg?inline";
 
 const STORE = "encounter-place-shots";
 type Shots = Record<string, { img: string; at: number }>;
@@ -10,6 +13,14 @@ const ok = (img: unknown): img is string => typeof img === "string" && img.lengt
 
 /* The extension takes the pictures (chrome.storage.local). When this page is the extension's own it reads them itself;
    when it is an ordinary web page (in development) the extension's script on the page hands them over. */
+/* Pictures that come with the build, for Lilith's starter links (starter.json). They were taken of the public pages in
+   a clean test browser, signed in to nothing, so they show nobody's screen. A picture you take yourself comes first.
+   The Atlantic page has none: the site refuses automated visits. */
+const BUILT: Shots = {
+  "https://www.paulgraham.com/greatwork.html": { img: greatwork, at: 0 },
+  "https://www.youtube.com/watch?v=rGyQHyDMZZI": { img: tinydesk, at: 0 },
+  "https://www.youtube.com/watch?v=ji5_MqicxSo": { img: lastlecture, at: 0 },
+};
 let fromExtension: Shots = {};
 const take = (shots: unknown) => { if (shots && typeof shots === "object") fromExtension = shots as Shots; };
 if (typeof window !== "undefined") {
@@ -28,7 +39,7 @@ const plain = (url: string) => url.split("#")[0].replace(/\/$/, "");
 export function shotOf(url?: string): string | null {
   if (!url) return null;
   const want = plain(url);
-  for (const all of [fromExtension, read()]) for (const [at, s] of Object.entries(all)) if (plain(at) === want && s && ok(s.img)) return s.img;
+  for (const all of [fromExtension, read(), BUILT]) for (const [at, s] of Object.entries(all)) if (plain(at) === want && s && ok(s.img)) return s.img;
   return null;
 }
 /** Keeps a picture for a page. Only a small picture held as data is taken; the oldest are dropped past the limit. */

@@ -98,3 +98,42 @@ main.garden, main.leaves, main.plant-map { background: var(--depth) fixed; }
 .map-plant.open .who-about { display: none; }
 .map-plant.open .hit:hover .who-about { display: block; }
 .plant-map .get-up { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; border: 0; border-radius: 999px; padding: 8px 18px; font-size: 14px; background: var(--cream); color: var(--night); cursor: pointer; }
+
+/* The open passage on the leaves page is set like the one on a plant page (Lilith, 11 December 2026): no card, no rounded
+   corners and no outlines. The words are ink bars in the plant's colours, and the small lines and buttons are Overprint
+   capitals on bars too. */
+.leaf-slip { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; width: min(270px, calc(100vw - 28px)); }
+.leaf-slip blockquote { margin: 0 0 8px; font: 400 12.5px/1.66 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .01em; user-select: text; max-height: 46vh; }
+.leaf-slip blockquote .bar::before { content: "“"; }
+.leaf-slip blockquote .bar::after { content: "”"; }
+.leaf-slip .why { margin: 0 0 9px; opacity: 1; font: 400 10.5px/1.75 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.leaf-slip .why, .leaf-slip .why .whose { color: var(--paper); }
+.leaf-slip .why { display: block; width: fit-content; background: var(--ink); padding: 2px 5px 1.5px; margin: 0 0 6px; }
+.leaf-slip .whose { font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.leaf-slip .row { gap: 6px; margin-top: 10px; }
+.leaf-slip .row a, .leaf-slip .row button, .leaf-slip .row .wall-btn { border: 0; border-radius: 0; margin: 0; background: var(--paper); color: var(--ink); opacity: 1; padding: 3px 7px 2.5px; font: 400 10.5px/1.3 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.leaf-slip .row a:hover, .leaf-slip .row button:hover, .leaf-slip .row a:focus-visible, .leaf-slip .row button:focus-visible { background: var(--ink); color: var(--paper); }
+.map-plant.open { z-index: 930000 !important; }
+
+/* The words under a plant on the map: no shadow on the title; the line under it sits on a dark slip so it can be read
+   over anything, and wraps instead of running on. */
+.map-plant .tag { text-shadow: none; }
+.map-plant .tag .who-about { background: rgba(11, 11, 12, .88); color: var(--cream); opacity: 1; padding: 4px 9px; border-radius: 6px; max-width: 280px; white-space: normal; text-align: center; line-height: 1.35; font-size: 12.5px; }
+.map-plant.mine .tag .who-about { color: #ff8fd6; }
+
+/* Landmarks: the clearing and the pond are named, faintly. Footprints lead to the plants you have been to. */
+.plant-map .map-mark { position: absolute; transform: translate(-50%, -50%); font: 400 13px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--cream); opacity: .7; white-space: nowrap; pointer-events: none; z-index: 90000; }
+.plant-map .steps { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 95000; }
+.plant-map .steps ellipse { fill: var(--cream); opacity: .55; }
+
+/* The card on the map: one quiet panel in the map's own cream and dark, outlined and not filled. No strips, no pink. */
+.plant-map .leaf-slip { --ink: var(--cream); --paper: #0f0f10; background: rgba(13, 13, 14, .93); border: 1px solid rgba(255, 247, 234, .55); border-radius: 8px; padding: 13px 14px 12px; width: min(290px, calc(100vw - 28px)); color: var(--cream); }
+.plant-map .leaf-slip .why { background: none; padding: 0; color: var(--cream); opacity: .62; margin: 0 0 8px; }
+.plant-map .leaf-slip .why:first-child { opacity: 1; }
+.plant-map .leaf-slip blockquote, .plant-map .leaf-slip blockquote * { background: none !important; color: var(--cream); }
+.plant-map .leaf-slip blockquote { margin: 0 0 9px; }
+.plant-map .leaf-slip .row { gap: 8px; margin-top: 11px; }
+.plant-map .leaf-slip .row a, .plant-map .leaf-slip .row button { background: none; color: var(--cream); border: 1px solid rgba(255, 247, 234, .55); border-radius: 999px; padding: 4px 10px 3.5px; text-decoration: none; }
+.plant-map .leaf-slip .row a:hover, .plant-map .leaf-slip .row button:hover, .plant-map .leaf-slip .row a:focus-visible, .plant-map .leaf-slip .row button:focus-visible { background: var(--cream); color: #0f0f10; }
+/* While a card is open, the hover words under plants keep out of its way. */
+.plant-map:has(.leaf-slip) .map-plant:not(.mine) .tag { opacity: 0 !important; }

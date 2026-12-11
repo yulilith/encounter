@@ -21,7 +21,7 @@
    The garden page has its own way of showing people, so this script stays out of it. */
 import { playhtml } from "playhtml";
 import { KEEP_MIN_CHARS, KEPT_STORE, ME_STORE, NEAR_KEPT_DATA, NEAR_KEPT_EACH, NEAR_KEPT_GAP_PX, NEAR_KEPT_MAX, NEAR_KEPT_PEOPLE, NEAR_KEPT_PX, NEAR_KEPT_RETRY_MS, NEAR_KEPT_TINT, PLACE_NAME_MAX, PLACE_TEXT_MAX, NEAR_HOLD_MS, NEAR_HOLD_RADIUS_PX, NEAR_PEEK_SIZE, NEAR_SYNC_MS, NEAR_OPACITY, NEAR_PEEK_PX, NEAR_REST, NEAR_ROOM, NEAR_SIZE_PX, PLACE_BEAT_MS, PLACE_GONE_MS, PLACE_PRESENCE_MS, PLACES_APP_URL, BLOB_RADIUS } from "../config";
-import { BLOBS, blobDefs, blobMarkup } from "../places/blob";
+import { BLOBS, blobDefs, blobFor as blobOf, blobMarkup } from "../places/blob";
 
 type Reader = { pid: string; x: number; y: number; p: number; g: string };
 const garden = (hash: string) => chrome.runtime.getURL("places.html") + hash;
@@ -44,8 +44,6 @@ function scramble(s: string) {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
 
-/** Which blob stands for a plant's owner: always the same one, so the blob by a passage and the blob reading are one person. */
-const blobOf = (id: string) => parseInt(scramble(id).slice(-6), 36) % BLOBS.length;
 function start() {
   /* ---------- Drawing ---------- */
   const host = document.createElement("encounter-near");

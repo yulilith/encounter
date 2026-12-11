@@ -6,15 +6,18 @@
    Other people are soft blobs (blob.ts). The same page, with "/peek" at the end of the address, is what opens over a
    web page when you hold your pointer on someone's blob there (src/extension/near.ts). With "#/sync" it shows nothing:
    the extension loads it out of sight after a highlight, so the passage reaches your plant. */
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   KEEP_MIN_CHARS, PLANT_FADE_DAYS, PLANT_FADE_MIN, PLANT_GROW_MS, PLANT_LABEL_CHARS, PLANT_LABEL_GAP_PX, PLANT_LABEL_WORDS, PLANT_LABEL_ROOM_PX, COMPOSE_THUMB_SPREAD, COMPOSE_THUMB_ZOOM, COMPOSE_THUMB_SINK, ORCHID_ZOOM_MARGIN_PX, PLANT_SCROLL_ZOOM, PLANT_SCROLL_MAX_PX, PLANT_SCROLL_LABEL_PX, WALL_WIN_VW, WALL_WIN_MIN_PX, WALL_WIN_MAX_PX, WALL_GAP_PX, WALL_ROW_OVERFILL, WALL_LAST_ROW_STRETCH, TYPE_STAGGER_MS, TYPE_MS_PER_CHAR, WINDOW_EDGE_FREQ, WINDOW_EDGE_ROUGH, WINDOW_EDGE_SOFT, WINDOW_LAST_WORDS, RING_WINDOW_VH, RING_WINDOW_VW, RING_GAP_PX, RING_MIN_SLOTS, RING_PERSPECTIVE_PX, RING_DRIFT_PER_S, RING_IDLE_MS, RING_WHEEL_PX, RING_TILT_DEG, RING_BACK_DIM, RING_BACK_BLUR_PX, WALL_GRAIN_DARK, WALL_GRAIN_LIGHT, WALL_GRAIN_FREQ, PRINT_TEXTURE, PRINT_TEXTURES, PRINT_TEXTURE_VARY, ORCHID_THUMB_FILL, PLANT_MAX_SCALE,
-  PLANT_LABELS, PLANT_SHOT_ASPECT, PLANT_SLIP_GAP_PX, PLANT_SLIP_EXTRA_PX, PLANT_SLIP_LINE_CHARS, PLANT_SLIP_LINGER_MS, PLANT_SLIP_W_PX, PLANT_FRAME_PX, PRINT_LEAF, PRINT_LEAF_MIN_PX, PRINT_THUMB_PX, PRINT_WIND,
+  PLANT_LABELS, PLANT_SHOT_ASPECT, PLANT_SLIP_GAP_PX, PLANT_SLIP_EXTRA_PX, PLANT_SLIP_LINE_CHARS, PLANT_SLIP_LINGER_MS, PLANT_SLIP_W_PX, PLANT_PIC_PX, PLANT_PIC_SCREEN_PX, PRINT_LEAF, PRINT_LEAF_MIN_PX, PRINT_THUMB_PX, PRINT_WIND,
 } from "../config";
 import { Ink } from "./ink";
 import { isFriend, useFriends } from "./friends";
 import { firstWords, goHome, Home, WallButton } from "./home";
-import { columnOf } from "./label";
+import { columnOf, wrapLabel } from "./label";
+import { blobFor } from "./blob";
+import { BLOB_RADIUS, PLANT_BAR_PAD_PX, PLANT_GRAFT_BLOB_PX, PLANT_GRAFT_GAP_PX, PLANT_GRAFTS_MAX, PLANT_LABEL_PX } from "../config";
+import { alsoKept } from "./store";
 import { Riso } from "./Riso";
 import { shotOf } from "./shots";
 import { Blob, BlobDefs, blobTint, paletteOf, secondInk, Typed, windowOf, type Palette } from "./kit";
@@ -293,15 +296,15 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
     clearTimeout(timer.current);
     const r = (el.querySelector(".bar") ?? el).getBoundingClientRect(), gap = PLANT_SLIP_GAP_PX, tag = 18;
     const wide = Math.min(PLANT_SLIP_W_PX, innerWidth - 28), shot = shotOf(t.url);
-    const tall = tag + (shot ? wide * PLANT_SHOT_ASPECT : 0) + PLANT_SLIP_EXTRA_PX + Math.ceil((t.text ?? "").length / PLANT_SLIP_LINE_CHARS) * 21;
+    const tall = tag + PLANT_SLIP_EXTRA_PX + Math.ceil((t.text ?? "").length / PLANT_SLIP_LINE_CHARS) * 21;
     const lo = 76, hi = innerHeight - (mine && !peek ? 70 : 14);
     type Box = { l: number; t: number; r: number; b: number };
     const over = (a: Box, b: Box) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
     const others: { i: number; box: Box }[] = [];
     stage.current?.querySelectorAll(".lab").forEach((b, i) => { if (b !== el) { const q = (b.querySelector(".bar") ?? b).getBoundingClientRect(); others.push({ i, box: { l: q.left - 4, t: q.top - 4, r: q.right + 4, b: q.bottom + 4 } }); } });
-    const tw = tree.twigs[twigs.indexOf(t)], sb = stage.current?.getBoundingClientRect(), f = PLANT_FRAME_PX;
+    const tw = tree.twigs[twigs.indexOf(t)], sb = stage.current?.getBoundingClientRect(), fw = shot ? PLANT_PIC_PX / 2 + 6 : 0, fh = fw * PLANT_SHOT_ASPECT;
     const root = tw && lay && sb ? (() => { const q = spin(tw.root, lay.tilt); return { x: sb.left + lay.ox + q[0] * lay.k, y: sb.top + lay.oy + q[1] * lay.k }; })() : null;
-    const flower: Box | null = root ? { l: root.x - f, t: root.y - f, r: root.x + f, b: root.y + f } : null;
+    const flower: Box | null = root ? { l: root.x - fw, t: root.y - fh, r: root.x + fw, b: root.y + fh } : null;
     const own: Box = { l: r.left - 2, t: r.top - 2, r: r.right + 2, b: r.bottom + 2 };
     /* Below the label, above it, out to its far side, and in to its near side. */
     const tries = [
@@ -405,8 +408,23 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
         {lay && tree.twigs.map((tw, i) => {
           const t = twigs[i]; if (!t) return null;
           const at = labelAt(tw, lay);
-          return (
-            <button key={t.id} type="button" className={"lab" + (tw.side < 0 ? " left" : "")} style={tw.side > 0 ? { left: at.x, top: at.y, maxWidth: columnOf(lay.w - at.x - 10) + 56 } : { right: lay.w - at.x, top: at.y, maxWidth: columnOf(at.x - 10) + 56 }}
+          /* Grafts: what other people kept from the page this branch is from hangs from the branch's words, each in
+             its keeper's own colours with their blob. Click one and you are in their plant. */
+          const also = alsoKept(place, t).slice(0, PLANT_GRAFTS_MAX), room = tw.side > 0 ? lay.w - at.x - 10 : at.x - 10;
+          const drop = also.length ? (wrapLabel(words[i].toUpperCase(), columnOf(room - PLANT_BAR_PAD_PX * 2), widthOf).length * PLANT_LABEL_PX * 1.5) / 2 + PLANT_GRAFT_GAP_PX : 0, bb = BLOB_RADIUS * 1.28;
+          return (<Fragment key={t.id}>
+            {also.length > 0 && !open?.hid.includes(i) && (
+              <div className={"grafts" + (tw.side < 0 ? " left" : "")} style={tw.side > 0 ? { left: at.x, top: at.y + drop } : { right: lay.w - at.x, top: at.y + drop }}>
+                {also.map(o => { const q = paletteOf(o.place.palette), who = isMine(o.place) ? "you" : nameOf(o.place); return (
+                  <button key={o.place.id} type="button" className="graft" style={{ "--ink": q.print, "--paper": q.sky[1] } as CSSProperties}
+                    title={`${who} kept this from the same page`} aria-label={`${who} kept this from the same page: ${o.thing.text ?? ""}. open ${who === "you" ? "your" : "their"} plant`}
+                    onClick={() => { location.hash = `/p/${o.place.id}${peek ? "/peek" : ""}`; }}>
+                    <svg viewBox={`${-bb} ${-bb} ${bb * 2} ${bb * 2}`} width={PLANT_GRAFT_BLOB_PX} height={PLANT_GRAFT_BLOB_PX} aria-hidden="true"><g transform={`translate(0 ${BLOB_RADIUS * 0.9})`}><Blob i={blobFor(o.place.id)} small /></g></svg>
+                    <span className="bar">{label(o.thing, !!o.place.sample)}</span>
+                  </button>); })}
+              </div>
+            )}
+            <button type="button" className={"lab" + (tw.side < 0 ? " left" : "")} style={tw.side > 0 ? { left: at.x, top: at.y, maxWidth: columnOf(lay.w - at.x - 10) + 56 } : { right: lay.w - at.x, top: at.y, maxWidth: columnOf(at.x - 10) + 56 }}
               onPointerEnter={e => { if (e.pointerType === "mouse") show(t, tw.side, e.currentTarget); }}
               onPointerLeave={e => { if (e.pointerType === "mouse") hideSoon(); }}
               onFocus={e => show(t, tw.side, e.currentTarget)}
@@ -414,7 +432,7 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
                 if (!coarse && t.url) window.open(t.url, "_blank", "noopener,noreferrer");
                 else if (open?.id === t.id) setOpen_(null); else show(t, tw.side, e.currentTarget);
               }}><span className={"bar" + (printed ? " printed" : "") + (open?.hid.includes(i) ? " away" : "") + (open?.id === t.id ? " on" : "") + (labels[i].fresh ? " fresh" : "")} style={{ opacity: 0.6 + 0.4 * labels[i].wear, animationDelay: `${Math.round(((tw.born + 0.17) / 1.25) * PLANT_GROW_MS)}ms` }}>{words[i]}</span></button>
-          );
+          </Fragment>);
         })}
         {lay && (
           <svg className="people" viewBox={`0 0 ${lay.w} ${lay.h}`} aria-hidden="true">
@@ -428,25 +446,28 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
       {big && <p className="pan-tip">scroll or drag to see the rest</p>}
 
       {thing && open && (() => {
-        /* The passage opens as an inset beside its label: a picture of the page in a frame, tied by a line to a small
-           frame round the flower it belongs to, with what it is and when it was kept set round it. */
+        /* The passage opens as an inset beside its label, tied by a line to a tiny picture of the page it is from. The
+           picture sits where the passage's twig leaves the plant, printed in the plant's two inks like the plant itself. */
         const wide = Math.min(PLANT_SLIP_W_PX, innerWidth - 28), left = open.side < 0 ? clamp(open.x, wide + 14, innerWidth - 14) : clamp(open.x, 14, innerWidth - 14 - wide);
         const shot = shotOf(thing.url), tw = tree.twigs[twigs.indexOf(thing)], box = stage.current?.getBoundingClientRect();
         const root = tw && lay && box ? (() => { const r = spin(tw.root, lay.tilt); return { x: box.left + lay.ox + r[0] * lay.k, y: box.top + lay.oy + r[1] * lay.k }; })() : null;
-        const h = PLANT_FRAME_PX / 2;
+        const hw = shot ? PLANT_PIC_PX / 2 : 0, hh = hw * PLANT_SHOT_ASPECT;
         return (<>
           {root && (
             <svg className="lead" aria-hidden="true">
-              <rect x={root.x - h} y={root.y - h} width={h * 2} height={h * 2} />
-              <line x1={root.x + (left > root.x ? h : -h)} y1={root.y + (open.y > root.y ? h : -h)} x2={left} y2={open.y} />
+              <line x1={root.x + (left > root.x ? hw : -hw)} y1={root.y + (open.y > root.y ? hh : -hh)} x2={left} y2={open.y} />
             </svg>
+          )}
+          {root && shot && (
+            <div className="pic" style={{ left: root.x - hw, top: root.y - hh, width: hw * 2 }}>
+              <Riso src={shot} ink={p.print} second={secondInk(p)} paper={p.sky[1]} screen={PLANT_PIC_SCREEN_PX} alt={`the page this is from${thing.title ? `: ${thing.title}` : ""}`} />
+            </div>
           )}
           <aside className={"slip" + (open.side < 0 ? " left" : "")} style={{ left, top: open.y }}
             onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={e => { if (e.pointerType === "mouse") hideSoon(); }}
             data-keep-title={thing.title ?? ""} data-keep-url={thing.url ?? ""} data-keep-site={thing.site ?? ""} data-keep-from={mine ? "" : nameOf(place)}>
-            <div className={"frame" + (shot ? "" : " bare")}>
+            <div className="frame bare">
               {thing.site && <span className="tag">{thing.site}</span>}
-              {shot && <Riso src={shot} ink={p.print} second={p.sky[0]} paper={p.sky[1]} alt={`the page this is from${thing.title ? `: ${thing.title}` : ""}`} />}
             </div>
             <p className="site">{[thing.at ? `kept ${ago(thing.at)}` : "", thing.from ? `first kept by ${thing.from}` : ""].filter(Boolean).join(" · ")}</p>
             <blockquote><span className="bar" data-keepable>{thing.text}</span></blockquote>

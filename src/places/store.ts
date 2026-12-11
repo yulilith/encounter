@@ -5,14 +5,15 @@
    then a copy is written to a public playhtml document, which anyone can read and anyone can change. So everything read
    back from there is treated as untrusted: checked, capped, shown as plain text, and never allowed to name a picture
    outside the ones this build ships with. The sample places are built in, made from real things with real links. */
+import starter from "./starter.json";
 import { playhtml } from "playhtml";
 import type { PageDataChannel } from "playhtml";
 import { useSyncExternalStore } from "react";
 import { PLACE_BEAT_MS, PLACE_GONE_MS, KEPT_STORE, ME_STORE, PLANT_MAX_TWIGS, SEEN_STORE,
   KEEP_MIN_CHARS, MAP_SLOT, PLACE_MAX_THINGS, PLACE_NAME_MAX, PLACE_PRESENCE_MS, PLACE_PUBLISH_MS, PLACE_SPOT_TRIES, PLACE_SPREAD, PLACE_TEXT_MAX,
-  PLACES_CONNECT_MS, PLACES_MAX_SHARED, PLACES_ROOM,
-} from "../config";
-import { BLOBS, HOLDERS, KINDS, PALETTES, WINDOWS } from "./kit";
+  PLACES_CONNECT_MS, PLACES_MAX_SHARED, PLACES_ROOM, STARTER_LINKS } from "../config";
+import { HOLDERS, KINDS, PALETTES, WINDOWS } from "./kit";
+import { blobFor } from "./blob";
 import { PLANTS, nextPlantNo } from "./plant";
 import seeds from "./seeds.json";
 
@@ -228,6 +229,9 @@ function tellExtension() {
   try { void ext()?.set({ [ME_STORE]: { id: state.mine.id, open: state.open, ...(state.open && state.mine.name ? { name: state.mine.name } : {}) } }); } catch { /* not in the extension */ }
 }
 export function askExtension() {
+  /* Lilith's own links (starter.json) go onto the plant once, like passages kept by the extension, so that her plant
+     is not bare in the demo. Each is taken in one time only: pruned, it stays gone. */
+  if (STARTER_LINKS || new URLSearchParams(location.search).get("starter") === "1") takeIn(starter);   // only hers: off for everyone, on for a garden page opened with ?starter=1
   const store = ext();
   if (store) {
     const read = async () => { try { takeIn((await store.get(KEPT_STORE))[KEPT_STORE]); } catch { /* cut off from the extension */ } };
@@ -316,8 +320,8 @@ export async function startShared() {
 }
 
 let lastWhere: { v: string; x: number; y: number; p: number } | null = null, sentAt = 0, beat = 0;
-/** Which blob you are for this visit. It is not kept and has nothing to do with your place, so it doesn't say who you are. */
-export const myLight = Math.floor(Math.random() * BLOBS.length);
+/** Which blob you are: the one that goes with your plant, here and on web pages (blob.ts). */
+export const myLight = blobFor(state.mine.id);
 /** Tells everyone which view you are in and where your pointer is there, so that you show up to them as a blob.
     `v` is "windows", "map" or a place's id. */
 export function iAmAt(v: string, x: number, y: number, now = false) {
@@ -328,3 +332,36 @@ export function iAmAt(v: string, x: number, y: number, now = false) {
   if (!document.hidden) people?.setMyPresence("where", { ...next, n: beat });
 }
 export const peopleIn = (v: string) => state.people.filter(p => p.v === v);
+
+/* ---------- The same page on different plants ----------
+   Two people's passages are from the same page when the addresses agree once the bits that differ for no reason are
+   taken off: "www.", a trailing slash, the fragment, and the query parts that only track where a click came from
+   (as the extension does when it puts two readers of one page in one room). */
+export function pageOf(url?: string): string {
+  if (!url) return "";
+  try {
+    const u = new URL(url), q = new URLSearchParams(u.search);
+    for (const k of [...q.keys()]) if (/^(utm_|fbclid$|gclid$|mc_|ref$|ref_|igshid$|si$)/i.test(k)) q.delete(k);
+    q.sort();
+    const rest = q.toString();
+    return u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "") + (rest ? "?" + rest : "");
+  } catch { return ""; }
+}
+let pagesAt = -1, pages = new Map<string, { place: Place; thing: Thing }[]>();
+function pageIndex() {
+  if (pagesAt === state.version) return pages;
+  pagesAt = state.version; pages = new Map();
+  for (const place of allPlaces()) for (const thing of place.things) {
+    const k = thing.text ? pageOf(thing.url) : ""; if (!k) continue;
+    const list = pages.get(k) ?? []; pages.set(k, list);
+    /* One passage a person for a page: their newest. */
+    const had = list.findIndex(o => o.place.id === place.id);
+    if (had < 0) list.push({ place, thing }); else if ((thing.at ?? 0) >= (list[had].thing.at ?? 0)) list[had] = { place, thing };
+  }
+  return pages;
+}
+/** Everyone else who has kept from the page a passage is from, each with what they kept there. They are in no order that
+    means anything, and they are never counted. */
+export const alsoKept = (place: Place, thing: Thing) => (pageIndex().get(pageOf(thing.url)) ?? []).filter(o => o.place.id !== place.id);
+/** Whether two people have kept from any one page. */
+export const sharePage = (a: Place, b: Place) => a.id !== b.id && a.things.some(t => t.text && t.url && alsoKept(a, t).some(o => o.place.id === b.id));

@@ -62,6 +62,14 @@ const places = [
     ["clover", "Clover", "bodhisattvas of Korea", "bodhisattvas", "Korea", 4],
   ].map(([id, name, about, district, region, n]) => ({ id: "sample-" + id, name, about, things: fromRegion(district, region, n) })),
 ];
+/* Friends with a wide range (Lilith, 11 December 2026): it made no sense that every sample kept Buddhist art. Only Aiko
+   (sample-lotus) keeps the Met's bodhisattvas now; Ravi and Noor keep their Boston pages; everyone else is a made-up
+   friend from content/friends.json, whose pages are real and checked by scripts/check-friends.mjs. */
+const friends = JSON.parse(fs.readFileSync(path.join(root, "content/friends.json"), "utf8")).friends;
+for (const p of places) {
+  const f = friends[p.id.replace("sample-", "")];
+  if (f) { p.about = f.about; p.things = f.things.map(([url, title, site, text]) => ({ title, text, site, url })); }
+}
 fs.mkdirSync(path.join(root, "src/places"), { recursive: true });
 /* The samples carry made-up first names, not plant names (Lilith, 11 December 2026): a plant name on a sample did not
    match the plant it grew, and the names are people's to choose. The ids keep the old words so saved walls still work. */

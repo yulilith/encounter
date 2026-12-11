@@ -12,15 +12,15 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { createNoise2D } from "simplex-noise";
 import {
   HOME_VIEW_STORE, LEAF_EVERY_MS, LEAF_FALL_PX_S, LEAF_FLOOR_PX, LEAF_PILE_BIN_PX, LEAF_PILE_RISE_PX, LEAF_SIZE_PX, LEAF_SWAY_HZ, LEAF_SWAY_PX, LEAF_TAG_WORDS,
-  LEAF_BEND, LEAF_BLOTCH, LEAF_HOLES, LEAF_KINDS_EACH, LEAF_LEAN, LEAF_PLATE_PX, LEAF_ROUGH, LEAF_SPECKS, LEAF_TURN, LEAF_WOBBLE, LEAVES_MAX, LEAVES_SKY, LEAVES_SEEN_STORE, LEAVES_STANDIN, LEAVES_WAIT_MS, MAP_CONTOUR_CELL_PX, MAP_CONTOUR_INTERVAL, MAP_CONTOUR_OPACITY, MAP_APART, MAP_BENCH_CHANCE, MAP_BENCH_CLEAR, MAP_BENCH_EVERY, MAP_BENCH_INK, MAP_BENCH_PX, MAP_BENCH_REACH, MAP_DRIFT_FROM, MAP_CLEARING, MAP_DRIFT_PATCH, MAP_GARDEN_ZOOM_MIN, MAP_MOSS_COVER, MAP_MOSS_REACH, MAP_MOUND_RISE, MAP_MOUND_SHADE, MAP_STRAY_FLOWERS, MAP_DRIFT_SCALE, MAP_FLOWER_GAPS, MAP_FLOWERS, MAP_FOLIAGE, MAP_GARDEN_EDGE, MAP_GARDEN_FROM, MAP_GROUND_CELL, MAP_GROUND_TILE, MAP_CONTOUR_WIDTH_PX, MAP_CROWD, MAP_HILL_HEIGHT, MAP_INK, MAP_NEAR, MAP_PAPER_SPREAD, MAP_PIECE_PX, MAP_PIECES_MAX, MAP_SCATTER, MAP_SIT_REACH, MAP_PLANT_FILL, MAP_PLANT_INK, MAP_PLANT_LIGHT, MAP_PLANT_SOFT, MAP_PRINT_PX, MAP_STRAY,
-  MAP_HILL_SPREAD, MAP_KEY_STEP_PX, MAP_PLANT_PX, MAP_SLOT, MAP_TERRAIN_SCALE, MAP_ZOOM_MAX, MAP_ZOOM_MIN, MAP_ZOOM_START, PRINT_LEAF, PRINT_LEAF_MIN_PX, RISO_GRAIN, RISO_PATCHY, RISO_SHIFT_PX, WINDOW_ADDED_WORDS,
+  LEAF_BEND, LEAF_BLOTCH, LEAF_HOLES, LEAF_KINDS_EACH, LEAF_LEAN, LEAF_PLATE_PX, LEAF_ROUGH, LEAF_SPECKS, LEAF_TURN, LEAF_WOBBLE, LEAVES_MAX, LEAVES_SKY, LEAVES_SEEN_STORE, LEAVES_STANDIN, LEAVES_WAIT_MS, MAP_CONTOUR_CELL_PX, MAP_CONTOUR_INTERVAL, MAP_CONTOUR_OPACITY, MAP_BENCH_INK, MAP_BENCH_SPACE, MAP_BENCH_PX, MAP_DRIFT_FROM, MAP_CLEARING, MAP_DRIFT_PATCH, MAP_GARDEN_ZOOM_MIN, MAP_MOSS_COVER, MAP_MOSS_REACH, MAP_MOUND_RISE, MAP_MOUND_SHADE, MAP_STRAY_FLOWERS, MAP_DRIFT_SCALE, MAP_FLOWER_GAPS, MAP_FLOWERS, MAP_FOLIAGE, MAP_GARDEN_EDGE, MAP_GARDEN_FROM, MAP_GROUND_CELL, MAP_GROUND_TILE, MAP_CONTOUR_WIDTH_PX, MAP_HILL_HEIGHT, MAP_INK, MAP_PAPER_SPREAD, MAP_PIECE_PX, MAP_PIECES_MAX, MAP_SCATTER, MAP_SIT_REACH, MAP_BED_APART, MAP_BED_RING, MAP_BED_SIZE, MAP_CLEARING_R, MAP_PATH_COVER, MAP_PATH_WIDTH, MAP_POND, MAP_SAND, MAP_STEP_PX, MAP_TRAIL_MAX, MAP_TRAIL_STORE, MAP_WATER, MAP_PLANT_FILL, MAP_PLANT_INK, MAP_PLANT_LIGHT, MAP_PLANT_SOFT, MAP_PRINT_PX, MAP_HILL_SPREAD, MAP_KEY_STEP_PX, MAP_PLANT_PX, MAP_SLOT, MAP_TERRAIN_SCALE, MAP_ZOOM_MAX, MAP_ZOOM_MIN, MAP_ZOOM_START, PRINT_LEAF, PRINT_LEAF_MIN_PX, RISO_GRAIN, RISO_PATCHY, RISO_SHIFT_PX, WINDOW_ADDED_WORDS,
 } from "../config";
 import { seeded } from "../world/random";
 import { isFriend, setFriend, useFriends } from "./friends";
 import { Ink } from "./ink";
 import { grow, paint, photosReady, PLANTS, plantNo, span, whenPhoto } from "./plant";
 import { Blob, PALETTES, paletteOf, type Palette } from "./kit";
-import { ago, allPlaces, hash, iAmAt, isMine, keep, myLight, keptOf, nameOf, peopleIn, usePlaces, type Place, type Thing } from "./store";
+import { ago, allPlaces, alsoKept, hash, iAmAt, isMine, keep, myLight, keptOf, nameOf, pageOf, peopleIn, sharePage, usePlaces, type Place, type Thing } from "./store";
+import { MAP_SHARED_NAMES, MAP_SHARED_OFF, MAP_SHARED_RING } from "../config";
 import "./home.css";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -404,7 +404,7 @@ function Leaves() {
       {it && open && (
         <aside className={"leaf-slip" + (open.up ? " up" : "")} style={{ left: open.x, top: open.y, ...inks(it.place) }}
           data-keep-title={it.thing.title ?? ""} data-keep-url={it.thing.url ?? ""} data-keep-site={it.thing.site ?? ""} data-keep-from={nameOf(it.place)}>
-          <blockquote data-keepable>{it.thing.text}</blockquote>
+          <blockquote><span className="bar" data-keepable>{it.thing.text}</span></blockquote>
           <p className="why">
             {it.place.sample ? "from a sample plant, " : it.thing.at ? `kept ${ago(it.thing.at)} on ` : "from "}
             <button type="button" className="whose" onClick={() => openPlant(it.place.id)}>{nameOf(it.place)}</button>
@@ -424,24 +424,35 @@ function Leaves() {
 /* ---------- The map ---------- */
 const ground = createNoise2D(seeded("garden-map"));
 type Spot = { place: Place; x: number; y: number };
-/** Where every plant stands. Each has a place of its own (store.ts); two that would stand on one another are moved apart,
-    always the same way, so the map is the same each time. */
+/* The map has a shape you can learn (11 December 2026). In the middle is a clearing with nothing planted in it. Round
+   it, further and further out, are beds: a few people's plants grown together in each, with open ground between one bed
+   and the next. Sand paths run from the clearing to the beds and on from bed to bed. There is one pond. A bench stands
+   in the middle of each bed and two in the clearing. */
+const bedAt = (k: number) => { const r = MAP_BED_APART * Math.sqrt(k + 1), a = k * 2.4 + 0.6; return { x: Math.cos(a) * r, y: Math.sin(a) * r * 0.8 }; };
+/** Where every person's plants are centred: yours in the first bed, then the samples, then everyone else, the same each time. */
 function layOut(places: Place[]): Spot[] {
-  const out: Spot[] = [], order = [...places.filter(p => p.sample), ...places.filter(isMine), ...places.filter(p => !p.sample && !isMine(p)).sort((a, b) => (a.id < b.id ? -1 : 1))];
-  for (const place of order) {
-    /* Closer than its slot says, and a little astray from it, so the garden has no rows and its plants overlap. */
-    const h = hash(place.id), turn = (h % 628) / 100, stray = MAP_SLOT * MAP_STRAY * MAP_CROWD;
-    const hx = place.mx * MAP_CROWD + (((h >>> 3) % 1000) / 500 - 1) * stray, hy = place.my * MAP_CROWD + (((h >>> 13) % 1000) / 500 - 1) * stray;
-    let x = hx, y = hy, n = 0;
-    /* Nobody stands off alone: a plant with no neighbour walks in toward the others until it has one. */
-    if (out.length) {
-      const cx = out.reduce((t, o) => t + o.x, 0) / out.length, cy = out.reduce((t, o) => t + o.y, 0) / out.length;
-      for (let i = 0; i < 80 && !out.some(o => Math.hypot(o.x - x, o.y - y) < MAP_SLOT * MAP_NEAR); i++) { x += (cx - x) * 0.06; y += (cy - y) * 0.06; }
-    }
-    const ax = x, ay = y;
-    while (n < 60 && out.some(o => Math.hypot(o.x - x, (o.y - y) * 1.4) < MAP_SLOT * MAP_APART)) { n++; x = ax + Math.cos(turn + n * 2.4) * MAP_SLOT * 0.12 * n; y = ay + Math.sin(turn + n * 2.4) * MAP_SLOT * 0.09 * n; }
-    out.push({ place, x, y });
+  const left = [...places.filter(isMine), ...places.filter(p => p.sample && !isMine(p)), ...places.filter(p => !p.sample && !isMine(p)).sort((a, b) => (a.id < b.id ? -1 : 1))];
+  /* Who shares a bed is decided by what they read: a bed that has room takes next whoever has kept from a page someone
+     in it kept from. Only when nobody has does the next person in line come in. */
+  const order: Place[] = [];
+  while (left.length) {
+    const bed = order.slice(order.length - (order.length % MAP_BED_SIZE)), i = bed.length ? left.findIndex(p => bed.some(b => sharePage(b, p))) : -1;
+    order.push(...left.splice(Math.max(0, i), 1));
   }
+  return order.map((place, i) => {
+    const k = Math.floor(i / MAP_BED_SIZE), j = i % MAP_BED_SIZE, n = Math.min(MAP_BED_SIZE, order.length - k * MAP_BED_SIZE), c = bedAt(k), a = (j / n) * Math.PI * 2 + k;
+    return { place, x: c.x + Math.cos(a) * MAP_BED_RING, y: c.y + Math.sin(a) * MAP_BED_RING * 0.75 };
+  });
+}
+const bedsFor = (spots: Spot[]) => Array.from({ length: Math.ceil(spots.length / MAP_BED_SIZE) }, (_, k) => bedAt(k));
+/** The paths, as points along them: each bed is joined to whichever is nearer, the clearing or a bed laid out before it. */
+function pathsFor(beds: { x: number; y: number }[]): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  beds.forEach((b, k) => {
+    let to = { x: 0, y: 0 }; for (const o of beds.slice(0, k)) if (Math.hypot(o.x - b.x, o.y - b.y) < Math.hypot(to.x - b.x, to.y - b.y)) to = o;
+    const len = Math.hypot(to.x - b.x, to.y - b.y), nx = -(to.y - b.y) / len, ny = (to.x - b.x) / len, bow = (k % 2 ? 1 : -1) * len * 0.09;
+    for (let t = 0; t <= 1; t += 14 / len) { const w = Math.sin(t * Math.PI) * bow + ground(b.x / 400 + t * 2.2, b.y / 400) * 34 * Math.sin(t * Math.PI); out.push({ x: b.x + (to.x - b.x) * t + nx * w, y: b.y + (to.y - b.y) * t + ny * w }); }
+  });
   return out;
 }
 /** How high the made-up ground is at a spot: rolling land, with a hill under every plant. */
@@ -455,7 +466,7 @@ const rgbOf = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n
 const grain = (ix: number, iy: number, k: number) => { let n = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(k, 2246822519)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 /** One square of the garden's ground, a grain to a pixel: drifts of flowers and dark foliage where the land is high
     enough, nothing where it is low. Near a plant the flowers are in that plant's colour, so the garden says whose it is. */
-function groundTile(tx: number, ty: number, spots: Spot[], stands: { x: number; y: number }[]): HTMLCanvasElement {
+function groundTile(tx: number, ty: number, spots: Spot[], stands: { x: number; y: number }[], walk: { x: number; y: number }[]): HTMLCanvasElement {
   const C = MAP_GROUND_CELL, N = Math.round(MAP_GROUND_TILE / C), cv = document.createElement("canvas"); cv.width = cv.height = N;
   const g = cv.getContext("2d")!, im = g.createImageData(N, N), d = im.data, reach = MAP_HILL_SPREAD * 3.2 + MAP_GROUND_TILE;
   const mx = (tx + 0.5) * MAP_GROUND_TILE, my = (ty + 0.5) * MAP_GROUND_TILE;
@@ -469,6 +480,14 @@ function groundTile(tx: number, ty: number, spots: Spot[], stands: { x: number; 
     for (const o of close) { const far = Math.hypot(x - o.x, (y - o.y + MAP_PIECE_PX * 0.3) * 0.8); if (far < least) least = far; }
     nearBy[b * NB + a] = least;
   }
+  /* How far the nearest path is, worked out the same way. */
+  const wr = MAP_GROUND_TILE / 2 + MAP_PATH_WIDTH * 2, steps = walk.filter(o => Math.abs(o.x - mx) < wr && Math.abs(o.y - my) < wr), pathBy = new Float32Array(NB * NB).fill(1e9);
+  if (steps.length) for (let b = 0; b < NB; b++) for (let a = 0; a < NB; a++) {
+    const x = (tx * N + a * 4 + 2) * C, y = (ty * N + b * 4 + 2) * C; let least = 1e9;
+    for (const o of steps) { const far = Math.hypot(x - o.x, y - o.y); if (far < least) least = far; }
+    pathBy[b * NB + a] = least;
+  }
+  const sand = MAP_SAND.map(rgbOf), water = MAP_WATER.map(rgbOf);
   /* The slow things (the lie of the land, where the drifts are) are worked out every fourth grain and read between. */
   const Q = 4, NQ = Math.ceil(N / Q) + 2;
   const lay = (fn: (x: number, y: number) => number) => { const a = new Float32Array(NQ * NQ); for (let b = 0; b < NQ; b++) for (let e = 0; e < NQ; e++) a[b * NQ + e] = fn((tx * N + e * Q + 0.5) * C, (ty * N + b * Q + 0.5) * C); return a; };
@@ -479,6 +498,17 @@ function groundTile(tx: number, ty: number, spots: Spot[], stands: { x: number; 
   const fLeafy = lay((x, y) => ground(x / 130 - 7, y / 130 + 2)), fStray = lay((x, y) => ground(x / 90 + 20, y / 90));
   for (let j = 0, i4 = 0; j < N; j++) for (let i = 0; i < N; i++, i4 += 4) {
     const ix = tx * N + i, iy = ty * N + j, x = (ix + 0.5) * C, y = (iy + 0.5) * C;
+    /* The clearing and the paths are pale sand, thinning at their edges; the pond is water. Nothing else is laid there. */
+    {
+      const f0 = at(fFine, i, j), g0 = grain(ix, iy, 21), g1 = grain(ix, iy, 22);
+      const px = (x - MAP_POND.x) / MAP_POND.rx, py = (y - MAP_POND.y) / MAP_POND.ry, pond = px * px + py * py + f0 * 0.16;
+      const way = Math.max(1 - (pathBy[(j >> 2) * NB + (i >> 2)] + f0 * 7) / (MAP_PATH_WIDTH / 2), 1 - (Math.hypot(x, y * 1.25) + f0 * 22) / MAP_CLEARING_R);
+      let c: number[] | null = null;
+      if (pond < 1) { if (g0 < 0.93) c = g1 < 0.06 ? water[3] : water[Math.floor(clamp(0.45 + f0 * 0.9 + (g1 - 0.5) * 0.5 - (1 - pond) * 0.25, 0, 0.999) * 3)]; }
+      else if (way > 0 && g0 < Math.min(1, way * 3) * MAP_PATH_COVER) c = sand[Math.floor(g1 * sand.length)];
+      if (c) { const lit = 0.88 + 0.2 * grain(ix, iy, 3); d[i4] = Math.min(255, c[0] * lit); d[i4 + 1] = Math.min(255, c[1] * lit); d[i4 + 2] = Math.min(255, c[2] * lit); d[i4 + 3] = 255; continue; }
+      if (pond < 1 || way > 0.45) continue;
+    }
     /* The green is not a floor. It gathers under and round the plants as loose grains and thins away to nothing,
        so most of the map stays open and dark, with the topography lines on it. */
     const closest = nearBy[(j >> 2) * NB + (i >> 2)], moss = clamp(1 - closest / MAP_MOSS_REACH, 0, 1);
@@ -516,21 +546,9 @@ function groundTile(tx: number, ty: number, spots: Spot[], stands: { x: number; 
   g.putImageData(im, 0, 0);
   return cv;
 }
-/** Where the benches stand: here and there in the garden, never at the foot of a plant. They are only somewhere to stop. */
-function benchesIn(spots: Spot[], stands: { x: number; y: number }[]): { x: number; y: number; flip: boolean; n: number }[] {
-  if (!spots.length) return [];
-  const E = MAP_BENCH_EVERY, R = MAP_BENCH_REACH, out: { x: number; y: number; flip: boolean; n: number }[] = [];
-  const x0 = Math.floor((Math.min(...spots.map(o => o.x)) - R) / E), x1 = Math.ceil((Math.max(...spots.map(o => o.x)) + R) / E);
-  const y0 = Math.floor((Math.min(...spots.map(o => o.y)) - R) / E), y1 = Math.ceil((Math.max(...spots.map(o => o.y)) + R) / E);
-  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
-    if (grain(i, j, 7) > MAP_BENCH_CHANCE) continue;
-    const x = (i + 0.15 + grain(i, j, 8) * 0.7) * E, y = (j + 0.15 + grain(i, j, 9) * 0.7) * E;
-    if (heightAt(x, y, spots) < MAP_GARDEN_FROM + MAP_GARDEN_EDGE * 1.5) continue;
-    if (stands.some(o => Math.hypot(o.x - x, o.y - y) < MAP_BENCH_CLEAR)) continue;
-    if (!stands.some(o => Math.hypot(o.x - x, o.y - y) < MAP_MOSS_REACH * 0.8)) continue;   // a bench is among the plants, not out in the dark
-    out.push({ x, y, flip: grain(i, j, 10) < 0.5, n: (i * 31 + j * 17) & 3 });
-  }
-  return out;
+/** Where the benches stand: two in the clearing and one in the middle of every bed. */
+function benchesIn(spots: Spot[]): { x: number; y: number; flip: boolean; n: number }[] {
+  return [{ x: -95, y: 20, flip: false, n: 0 }, { x: 100, y: 45, flip: true, n: 1 }, ...bedsFor(spots).map((b, k) => ({ x: b.x, y: b.y + 30, flip: k % 2 > 0, n: (k + 2) & 3 }))];
 }
 /* A bench is drawn once (a few times over, so they are not all the same print) in one pale ink, grainy like the rest. */
 const benchPics = new Map<number, string>();
@@ -663,6 +681,21 @@ function piecesOf(spots: Spot[]): Piece[] {
       out.push({ key: place.id + "/" + thing.id, place, thing, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.72, size: MAP_PIECE_PX * (0.78 + ((g % 100) / 100) * 0.44), flip: (g & 256) > 0, first: i === 0 });
     });
   }
+  /* A page that more than one person has kept from has one spot, and their plants for it grow there together: it is
+     between where those people's plants are centred, a little to one side. So where a plant stands says what it shares. */
+  const byPage = new Map<string, Piece[]>();
+  for (const o of out) { const k = pageOf(o.thing?.url); if (k) byPage.set(k, [...(byPage.get(k) ?? []), o]); }
+  for (const [k, group] of byPage) {
+    const homes = [...new Set(group.map(o => o.place.id))].map(id => spots.find(sp => sp.place.id === id)!);
+    if (homes.length < 2) continue;
+    const h = hash(k), turn = (h % 628) / 100, cx = homes.reduce((t, o) => t + o.x, 0) / homes.length + Math.cos(turn) * MAP_SHARED_OFF, cy = homes.reduce((t, o) => t + o.y, 0) / homes.length + Math.sin(turn) * MAP_SHARED_OFF * 0.72;
+    group.forEach((o, i) => { const a = turn + (i / group.length) * Math.PI * 2; o.x = cx + Math.cos(a) * MAP_PIECE_PX * MAP_SHARED_RING; o.y = cy + Math.sin(a) * MAP_PIECE_PX * MAP_SHARED_RING * 0.6; });
+  }
+  /* Every bench has room round it: a plant that would stand over one is moved out to its edge. */
+  for (const b of benchesIn(spots)) for (const o of out) {
+    const dx = o.x - b.x, dy = (o.y - (b.y - MAP_BENCH_PX * 0.2)) * 1.3, far = Math.hypot(dx, dy);
+    if (far < MAP_BENCH_SPACE) { const k = MAP_BENCH_SPACE / Math.max(far, 1), a = far < 1 ? 1 : 0; o.x = b.x + (dx + a) * k; o.y = b.y - MAP_BENCH_PX * 0.2 + (dy * k) / 1.3; }
+  }
   return out;
 }
 /** Each person's plant is printed once, a moment after the map opens and one after another, and used for all their pieces. */
@@ -676,10 +709,23 @@ function usePlantPictures(spots: Spot[]): Record<string, string> {
   }, [sig, photos]);   // eslint-disable-line react-hooks/exhaustive-deps
   return pics;
 }
+/** Footprints from your plant to a plant you have been to: pairs of small pale prints, left and right. */
+function Steps({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
+  const len = Math.hypot(to.x - from.x, to.y - from.y); if (len < 60) return null;
+  const ux = (to.x - from.x) / len, uy = (to.y - from.y) / len, deg = (Math.atan2(uy, ux) * 180) / Math.PI, out: ReactNode[] = [];
+  for (let d = 40, n = 0; d < len - 40; d += MAP_STEP_PX, n++) {
+    const bend = Math.sin((d / len) * Math.PI) * len * 0.06, side = n % 2 ? 7 : -7, x = from.x + ux * d - uy * (bend + side), y = from.y + uy * d + ux * (bend + side);
+    out.push(<ellipse key={n} cx={x} cy={y} rx={7} ry={3.4} transform={`rotate(${deg} ${x} ${y})`} />);
+  }
+  return <>{out}</>;
+}
 function MapPiece({ piece, src, open, onPick, onLook }: { piece: Piece; src?: string; open: boolean; onPick: (p: Piece, e: { clientX: number; clientY: number }) => void; onLook: (p: Piece | null) => void }) {
   const { place, thing, size } = piece, mine = isMine(place), here = mine && piece.first;
   const says = thing ? thing.title || firstWords(thing.text ?? "", LEAF_TAG_WORDS) : nameOf(place);
-  const about = thing ? [thing.site, mine ? "your plant" : nameOf(place)].filter(Boolean).join(" · ") : mine ? "yours" : "";
+  /* Why it stands where it does: whose it is and, where a page is shared, who else kept from it (named, never counted). */
+  const also = thing ? alsoKept(place, thing).map(o => (isMine(o.place) ? "you" : nameOf(o.place))) : [];
+  const withThem = also.length ? "here with " + (also.length > MAP_SHARED_NAMES ? also.slice(0, MAP_SHARED_NAMES).join(", ") + " and others" : also.length > 1 ? also.slice(0, -1).join(", ") + " and " + also[also.length - 1] : also[0]) + ", who kept from this page too" : "";
+  const about = thing ? [thing.site, mine ? "your plant" : nameOf(place), withThem].filter(Boolean).join(" · ") : mine ? "yours" : "";
   return (
     <div className={"map-plant" + (here ? " mine" : "") + (src ? " in" : "") + (open && thing ? " open" : "")} style={{ left: piece.x - size / 2, top: piece.y - size * 0.9, width: size, transform: "none", zIndex: here ? 900000 : 100000 + Math.round(piece.y) }}>
       {here && <span className="here" aria-hidden="true" />}
@@ -696,7 +742,9 @@ function PlantMap() {
   const box = useRef<HTMLElement>(null), world = useRef<HTMLDivElement>(null), soil = useRef<HTMLDivElement>(null);
   const spots = useMemo(() => layOut(allPlaces()), [s.version]);   // eslint-disable-line react-hooks/exhaustive-deps
   const pieces = useMemo(() => piecesOf(spots), [spots]);
-  const benches = useMemo(() => benchesIn(spots, pieces), [spots, pieces]);
+  const benches = useMemo(() => benchesIn(spots), [spots]);
+  const walk = useMemo(() => pathsFor(bedsFor(spots)), [spots]);
+  const liveWalk = useRef(walk); liveWalk.current = walk;
   const pics = usePlantPictures(spots);
   const livePieces = useRef(pieces); livePieces.current = pieces;
   const [card, setCard] = useState<{ piece: Piece; x: number; y: number; up: boolean } | null>(null);
@@ -717,7 +765,11 @@ function PlantMap() {
   };
   const others = peopleIn("map").map(who => ({ ...who, x: who.x * MAP_SLOT, y: who.y * MAP_SLOT }));
   const isOpen = (o: Piece) => (!!seat && Math.hypot(o.x - seat.x, o.y - seat.y) < MAP_SIT_REACH) || others.some(w => Math.hypot(w.x - o.x, w.y - (o.y - o.size * 0.45)) < 6);
+  /* The plants you have opened from the map are remembered in this browser, and footprints lead to them. */
+  const [been, setBeen] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(MAP_TRAIL_STORE) ?? "[]"); } catch { return []; } });
+  const mySpot = spots.find(o => isMine(o.place));
   const pick = (piece: Piece, e: { clientX: number; clientY: number }) => {
+    if (!isMine(piece.place)) setBeen(b => { const next = [...b.filter(k => k !== piece.key), piece.key].slice(-MAP_TRAIL_MAX); try { localStorage.setItem(MAP_TRAIL_STORE, JSON.stringify(next)); } catch { /* full */ } return next; });
     const r = box.current!.getBoundingClientRect(), up = e.clientY - r.top > r.height * 0.5;
     setCard({ piece, x: clamp(e.clientX - r.left - 165, 14, Math.max(14, r.width - 344)), y: e.clientY - r.top + (up ? -18 : 18), up });
   };
@@ -748,7 +800,7 @@ function PlantMap() {
       for (let ty = b0; ty <= b1; ty++) for (let tx = a0; tx <= a1; tx++) if (!tiles.current.has(tx + "," + ty)) want.push([tx, ty]);
       want.sort((p, q) => Math.hypot((p[0] + 0.5) * TS - c.x, (p[1] + 0.5) * TS - c.y) - Math.hypot((q[0] + 0.5) * TS - c.x, (q[1] + 0.5) * TS - c.y));
       for (const [tx, ty] of want.slice(0, 3)) {
-        const t = groundTile(tx, ty, live.current, livePieces.current); t.style.left = tx * TS + "px"; t.style.top = ty * TS + "px"; t.style.width = t.style.height = TS + 0.6 + "px";
+        const t = groundTile(tx, ty, live.current, livePieces.current, liveWalk.current); t.style.left = tx * TS + "px"; t.style.top = ty * TS + "px"; t.style.width = t.style.height = TS + 0.6 + "px";
         soil.current!.append(t); tiles.current.set(tx + "," + ty, t);
       }
       for (const [key, t] of tiles.current) { const [tx, ty] = key.split(",").map(Number); if (tx < a0 - 3 || tx > a1 + 3 || ty < b0 - 3 || ty > b1 + 3) { t.remove(); tiles.current.delete(key); } }
@@ -801,10 +853,13 @@ function PlantMap() {
     <main className="plant-map" ref={box} onPointerDown={e => { if (card && !(e.target as Element).closest(".leaf-slip")) setCard(null); }}>
       <div className="world" ref={world}>
         <div className="soil" ref={soil} aria-hidden="true" />
+        <span className="map-mark" style={{ left: 0, top: MAP_CLEARING_R * 0.55 }}>the clearing</span>
+        <span className="map-mark" style={{ left: MAP_POND.x, top: MAP_POND.y + MAP_POND.ry + 26 }}>the pond</span>
+        {mySpot && <svg className="steps" width={1} height={1} aria-hidden="true">{been.map(k => { const to = pieces.find(o => o.key === k); return to ? <Steps key={k} from={mySpot} to={to} /> : null; })}</svg>}
         {benches.map(b => { const mineHere = seat?.x === b.x && seat?.y === b.y; return (
           <img key={b.x + "," + b.y} className={"bench" + (mineHere ? " sat" : "")} src={benchPicture(b.n)} alt={mineHere ? "the bench you are sitting on. get up" : "a bench. sit down"} role="button" tabIndex={0} draggable={false}
             onClick={() => sit(mineHere ? null : b)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sit(mineHere ? null : b); } }}
-            style={{ left: onGrain(b.x - MAP_BENCH_PX / 2), top: onGrain(b.y - MAP_BENCH_PX * 0.86), width: onGrain(MAP_BENCH_PX), zIndex: 100000 + Math.round(b.y), transform: `scaleX(${b.flip ? -1 : 1})` }} />
+            style={{ left: onGrain(b.x - MAP_BENCH_PX / 2), top: onGrain(b.y - MAP_BENCH_PX * 0.86), width: onGrain(MAP_BENCH_PX), zIndex: 920000, transform: `scaleX(${b.flip ? -1 : 1})` }} />
         ); })}
         {seat && <svg className="map-who me" style={{ left: (look ? look.x : bx(seat)) - (others.some(w => Math.hypot(w.x - bx(seat), w.y - by(seat)) < 6) && !look ? 34 : 0), top: look ? look.y - look.size * 0.45 : by(seat), zIndex: 950000 }} width={1} height={1} aria-hidden="true"><g className="who"><Blob i={myLight} /></g></svg>}
         {pieces.map(o => <MapPiece key={o.key} piece={o} src={pics[o.place.id]} open={isOpen(o)} onPick={pick} onLook={lookAt} />)}
@@ -815,7 +870,7 @@ function PlantMap() {
       {card && card.piece.thing && (() => { const { place, thing } = card.piece as Piece & { thing: Thing }, pal = paletteOf(place.palette); return (
         <aside className={"leaf-slip" + (card.up ? " up" : "")} style={{ left: card.x, top: card.y, "--ink": pal.print, "--paper": pal.sky[1] } as CSSProperties}>
           {thing.title && <p className="why" style={{ opacity: 1 }}>{thing.title}</p>}
-          <blockquote>{thing.text}</blockquote>
+          <blockquote><span className="bar">{thing.text}</span></blockquote>
           <p className="why">{place.sample ? "on a sample plant, " : thing.at ? `kept ${ago(thing.at)} on ` : "on "}{isMine(place) ? "your plant" : nameOf(place)}{thing.site ? ` · from ${thing.site}` : ""}</p>
           <div className="row">
             <button type="button" onClick={() => openPlant(place.id)}>{isMine(place) ? "go to your plant" : `go to ${nameOf(place)}`}</button>
