@@ -1,23 +1,26 @@
-/* How another person is drawn: one small soft blob, pale and see-through, a little deeper toward its edge.
-   One person is one blob. It is not a figure and it has no face or name. Its tint is picked at random on each visit, so
+/* How another person is drawn: one small soft blob, printed like the plants are. It is a ring of ink specks in one
+   bright ink, dense at its rim and thin in the middle, so that the words of a page can be read through it.
+   One person is one blob. It is not a figure and it has no face or name. Its ink is picked at random on each visit, so
    a blob never says who it is. Where two people are close, their blobs lie over one another.
+   (Lilith chose this look, "grain", and the bright inks, on 11 December 2026, over a solid photocopy and a dot screen.)
 
+   The grain is made by an SVG filter, not by the plants' WebGL pass, because a blob is also drawn on ordinary web pages.
    This file has no framework in it, because two things draw from it: the places page (React, in kit.tsx) and the
    script the extension runs on ordinary web pages (plain DOM, in src/extension/near.ts). */
-import { BLOB_RADIUS } from "../config";
+import { BLOB_GRAIN, BLOB_GRAIN_SMALL, BLOB_RADIUS, BLOB_SOFT, BLOB_TONE, BLOB_UNEVEN } from "../config";
 
-/** The tint of each kind of blob, and the deeper colour its edge fades to: [tint, edge]. */
-export const BLOBS: [string, string][] = [
-  ["#f7cfe0", "#e397bb"], // pink
-  ["#d3dbf6", "#98a9e2"], // periwinkle
-  ["#e0d0f8", "#b092e6"], // lilac
-  ["#cdf1e2", "#84d3b2"], // mint
-  ["#fcd9c6", "#f09d76"], // peach
-  ["#f9efbd", "#e2c755"], // butter
+/** The ink of each kind of blob, taken from the garden's colour sets. Each reads on a white page and on the dark wall. */
+export const BLOBS: string[] = [
+  "#ff2f92", // pink
+  "#2f6fed", // blue
+  "#8a63ff", // violet
+  "#1fb357", // green
+  "#f2311d", // red
+  "#ffb020", // amber
 ];
 export const blobNo = (i: number) => ((Math.round(i) % BLOBS.length) + BLOBS.length) % BLOBS.length;
 /** The one colour that stands for a blob where there is only room for a colour (the glow of a window with someone inside). */
-export const blobTint = (i: number) => BLOBS[blobNo(i)][1];
+export const blobTint = (i: number) => BLOBS[blobNo(i)];
 
 const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const n1 = (v: number) => Math.round(v * 10) / 10;
@@ -46,16 +49,35 @@ export function blobPath(i: number) {
   return made.get(no)!;
 }
 
-/** The name of the fill of blob `i`. `blobDefs` must be somewhere in the same document (or the same shadow tree). */
-export const blobFill = (i: number) => `url(#enc-blob-${blobNo(i)})`;
-/** The soft fills, as SVG markup to put inside one <defs>: nearly clear in the middle, denser and deeper toward the edge. */
+/** What a blob's outline is filled with before it is printed: how much ink there is, from the middle out to the rim. */
+export const BLOB_FILL = "url(#enc-blob-tone)";
+/** The name of the print of blob `i`. `small` is for a blob drawn much smaller than usual (inside a window on the wall):
+    its specks are made larger, so they don't vanish. `blobDefs` must be somewhere in the same document (or the same shadow tree). */
+export const blobFilter = (i: number, small = false) => `url(#enc-blob-${small ? "s-" : ""}${blobNo(i)})`;
+/** Takes one colour channel of a noise as how much there is of it. */
+const amount = (from: string, to: string) => `<feColorMatrix in="${from}" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="${to}"/>`;
+/** One print. The outline, soft at its edge, says how much ink there is; fine noise is taken away from that and the
+    result cut hard, so each speck is wholly there or not; slower noise makes some parts heavier than others. */
+function print(id: string, ink: string, seed: number, grain: number) {
+  return `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">`
+    + `<feGaussianBlur in="SourceAlpha" stdDeviation="${BLOB_SOFT}" result="tone"/>`
+    + `<feTurbulence type="fractalNoise" baseFrequency="${grain}" numOctaves="2" seed="${3 + seed}" result="n"/>${amount("n", "fine")}`
+    + `<feTurbulence type="fractalNoise" baseFrequency="${BLOB_UNEVEN}" numOctaves="2" seed="${11 + seed}" result="m"/>${amount("m", "slow")}`
+    + `<feComposite in="tone" in2="fine" operator="arithmetic" k2="1" k3="-1.5" k4=".72" result="a"/>`
+    + `<feComposite in="a" in2="slow" operator="arithmetic" k2="1" k3=".5" k4="-.25"/>`
+    + `<feComponentTransfer><feFuncA type="linear" slope="16" intercept="-7.5"/></feComponentTransfer>`
+    + `<feComposite in2="tone" operator="in" result="specks"/>`
+    + `<feFlood flood-color="${ink}"/><feComposite in2="specks" operator="in"/></filter>`;
+}
+/** The prints, as SVG markup to put inside one <defs>. */
 export function blobDefs() {
-  return BLOBS.map(([tint, edge], i) =>
-    `<radialGradient id="enc-blob-${i}"><stop offset="0" stop-color="${tint}" stop-opacity=".28"/><stop offset=".62" stop-color="${tint}" stop-opacity=".46"/><stop offset=".9" stop-color="${edge}" stop-opacity=".6"/><stop offset="1" stop-color="${edge}" stop-opacity=".86"/></radialGradient>`).join("");
+  const [mid, body, rim, lip] = BLOB_TONE;
+  return `<radialGradient id="enc-blob-tone"><stop offset="0" stop-color="#fff" stop-opacity="${mid}"/><stop offset=".6" stop-color="#fff" stop-opacity="${body}"/><stop offset=".92" stop-color="#fff" stop-opacity="${rim}"/><stop offset="1" stop-color="#fff" stop-opacity="${lip}"/></radialGradient>`
+    + BLOBS.map((ink, i) => print(`enc-blob-${i}`, ink, i, BLOB_GRAIN) + print(`enc-blob-s-${i}`, ink, i, BLOB_GRAIN * BLOB_GRAIN_SMALL)).join("");
 }
 /** A whole blob as SVG markup, for where there is no React. */
 export function blobMarkup(i: number) {
-  return `<g class="blob"><path class="body" d="${blobPath(i)}" fill="${blobFill(i)}" stroke="${BLOBS[blobNo(i)][1]}" stroke-opacity=".5" stroke-width="1"/></g>`;
+  return `<g class="blob"><path class="body" d="${blobPath(i)}" fill="${BLOB_FILL}" filter="${blobFilter(i)}"/></g>`;
 }
 /** The slow breathing of a blob: it turns a little and swells a little, about its own middle. */
 export const BLOB_CSS = `

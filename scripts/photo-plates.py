@@ -12,7 +12,7 @@ For each plant this writes src/places/<name>.png:
 Run:  python3 scripts/photo-plates.py   (needs Pillow)
 """
 import json, sys, warnings
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageChops
 warnings.simplefilter("ignore")
 
 LONG = 1400
@@ -40,6 +40,7 @@ for name, p in json.load(open("src/places/photo-plants.json")).items():
             tone.append(lum)
         else:                      # a plant on black: whatever is lit
             m = ramp(max(r, g, b) / 255, p["cut"][0], p["cut"][1])
+            if "green" in p: m = max(m, ramp((g - r) / 255, *p["green"]))   # leaves in shadow are as dark as the background but greener: keep them, so stems and leaves are whole
             tone.append(lum)
         mask.append(int(255 * m))
     inside = sorted(t for t, m in zip(tone, mask) if m > 128)
@@ -47,6 +48,14 @@ for name, p in json.load(open("src/places/photo-plants.json")).items():
     T = Image.new("L", (w, h)); T.putdata([int(255 * ramp(t, lo, hi) ** p["gamma"]) for t in tone])
     T = T.filter(ImageFilter.UnsharpMask(radius=14, percent=90, threshold=0)).filter(ImageFilter.UnsharpMask(radius=3, percent=70, threshold=0))
     T = T.point(lambda v: int(255 * p["floor"] + (1 - p["floor"]) * v))   # the darkest part still prints: as a hair line, or (a high "floor") nearly solid, which keeps fine twigs
+    if "shade" in p:   # leaves in deep shadow are blacker than the dark background: inside this box they are kept, as a flat mid tone, so stems and leaves read as whole shapes
+        sx0, sy0, sx1, sy1 = p["shade"]["box"]; under = p["shade"]["under"] * 255
+        Lb = im.convert("L").filter(ImageFilter.GaussianBlur(3))
+        S = Lb.point(lambda v: int(255 * ramp(under - v, 0, under * 0.22)))
+        keep = Image.new("L", (w, h), 0); keep.paste(255, (sx0, sy0, sx1, sy1)); keep = keep.filter(ImageFilter.GaussianBlur(14))
+        S = ImageChops.multiply(S, keep).filter(ImageFilter.MedianFilter(7))
+        T = Image.composite(Image.new("L", (w, h), int(255 * p["shade"]["tone"])), T, S)
+        mask = [max(a, b) for a, b in zip(mask, S.getdata())]
     M = Image.new("L", (w, h)); M.putdata(mask)
     M = M.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2))   # no stray specks, no hard cut
     # Which flower each point belongs to: the nearest one (measured in that flower's own size) that reaches it.

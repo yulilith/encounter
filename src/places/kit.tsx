@@ -3,9 +3,9 @@
    curiosities, a pine in a gradient vase, a red line-drawn swing, round platforms holding playground things. Real things, unreal colours.
 
    Every drawing stands on its feet at (0, 0), grows upward (negative y) and is about 100 units wide and tall. */
-import type { ReactNode } from "react";
-import { BLOB_RADIUS } from "../config";
-import { BLOBS, BLOB_CSS, blobDefs, blobFill, blobNo, blobPath } from "./blob";
+import { useEffect, useState, type ReactNode } from "react";
+import { BLOB_RADIUS, TYPE_MS_PER_CHAR, TYPE_START_MS } from "../config";
+import { BLOB_CSS, BLOB_FILL, blobDefs, blobFilter, blobPath } from "./blob";
 export { BLOBS, blobTint } from "./blob";
 
 /* ---------- Colour sets ---------- */
@@ -35,26 +35,39 @@ export const onSky = (p: Palette) => {
   const n = parseInt(p.sky[0].slice(1), 16), light = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   return light > 110 ? p.ink : p.paper;
 };
+/** A second ink for a plant: whichever of the set's three colours stands furthest from the first ink and from the sky. */
+export const secondInk = (p: Palette) => {
+  const v = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), d = (a: string, b: string) => Math.hypot(...v(a).map((n, i) => n - v(b)[i]));
+  return [p.a, p.b, p.c].map(c => [Math.min(d(c, p.print), d(c, p.sky[0]), d(c, p.sky[1])), c] as const).sort((a, b) => b[0] - a[0])[0][1];
+};
 export const paletteOf = (i: number) => PALETTES[((i % PALETTES.length) + PALETTES.length) % PALETTES.length];
 
 /* ---------- Window shapes: each fills a 100 × 100 box. Several pieces together make one opening. ---------- */
 const around = (n: number, r: number, size: number, turn = -90) =>
   Array.from({ length: n }, (_, i) => { const t = (turn + (360 / n) * i) * Math.PI / 180; return <circle key={i} cx={50 + r * Math.cos(t)} cy={50 + r * Math.sin(t)} r={size} />; });
-export const WINDOWS: { name: string; shape: ReactNode }[] = [
-  { name: "plum blossom", shape: <>{around(5, 25, 24)}<circle cx={50} cy={50} r={26} /></> },
-  { name: "tablet", shape: <rect x={11} y={4} width={78} height={92} rx={24} /> },   // was a vase, which Lilith did not like (11 December 2026); kept in this place so that everyone else's window stays the one it was
-  { name: "scallop", shape: <path d="M22,6 H78 A16,16 0 0 0 94,22 V78 A16,16 0 0 0 78,94 H22 A16,16 0 0 0 6,78 V22 A16,16 0 0 0 22,6 Z" /> },
-  { name: "four petals", shape: <>{around(4, 24, 25)}<rect x={26} y={26} width={48} height={48} /></> },
-  { name: "ogee", shape: <path d="M50,3 C58,12 70,14 84,14 C92,14 94,22 94,30 V70 C94,78 92,86 84,86 C70,86 58,88 50,97 C42,88 30,86 16,86 C8,86 6,78 6,70 V30 C6,22 8,14 16,14 C30,14 42,12 50,3 Z" /> },
+export const WINDOWS: { name: string; shape: ReactNode; w?: number }[] = [   // w: how wide the frame really is in its box of 100, plus 2 each side; the wall draws it that wide, so the gaps between neighbours come out even
+  { name: "plum blossom", w: 98, shape: <>{around(5, 25, 24)}<circle cx={50} cy={50} r={26} /></> },
+  { name: "tablet", w: 82, shape: <rect x={11} y={4} width={78} height={92} rx={24} /> },   // was a vase, which Lilith did not like (11 December 2026); kept in this place so that everyone else's window stays the one it was
+  { name: "scallop", w: 92, shape: <path d="M22,6 H78 A16,16 0 0 0 94,22 V78 A16,16 0 0 0 78,94 H22 A16,16 0 0 0 6,78 V22 A16,16 0 0 0 22,6 Z" /> },
+  { name: "four petals", w: 98, shape: <>{around(4, 24, 25)}<rect x={26} y={26} width={48} height={48} /></> },
+  { name: "ogee", w: 92, shape: <path d="M50,3 C58,12 70,14 84,14 C92,14 94,22 94,30 V70 C94,78 92,86 84,86 C70,86 58,88 50,97 C42,88 30,86 16,86 C8,86 6,78 6,70 V30 C6,22 8,14 16,14 C30,14 42,12 50,3 Z" /> },
   { name: "fan", shape: <path d="M-0.7,64.3 A56,56 0 0 1 100.7,64.3 L69.9,78.7 A22,22 0 0 0 30.1,78.7 Z" transform="translate(0,-6)" /> },
-  { name: "oval", shape: <ellipse cx={50} cy={50} rx={38} ry={47} /> },
-  { name: "octagon", shape: <polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30" /> },
-  { name: "gourd", shape: <><circle cx={50} cy={27} r={24} /><circle cx={50} cy={66} r={31} /></> },
-  { name: "arch", shape: <path d="M12,96 V44 A38,38 0 0 1 88,44 V96 Z" /> },
-  { name: "cross", shape: <path d="M30,5 H70 A25,25 0 0 0 95,30 V70 A25,25 0 0 0 70,95 H30 A25,25 0 0 0 5,70 V30 A25,25 0 0 0 30,5 Z" /> },
-  { name: "hexagon", shape: <polygon points="50,3 92,27 92,73 50,97 8,73 8,27" /> },
-  { name: "moon", shape: <circle cx={50} cy={50} r={46} /> },
-  { name: "diamond", shape: <polygon points="50,3 97,50 50,97 3,50" /> },
+  { name: "oval", w: 80, shape: <ellipse cx={50} cy={50} rx={38} ry={47} /> },
+  { name: "octagon", w: 96, shape: <polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30" /> },
+  { name: "gourd", w: 66, shape: <><circle cx={50} cy={27} r={24} /><circle cx={50} cy={66} r={31} /></> },
+  { name: "arch", w: 80, shape: <path d="M12,96 V44 A38,38 0 0 1 88,44 V96 Z" /> },
+  { name: "cross", w: 94, shape: <path d="M30,5 H70 A25,25 0 0 0 95,30 V70 A25,25 0 0 0 70,95 H30 A25,25 0 0 0 5,70 V30 A25,25 0 0 0 30,5 Z" /> },
+  { name: "hexagon", w: 88, shape: <polygon points="50,3 92,27 92,73 50,97 8,73 8,27" /> },
+  { name: "moon", w: 96, shape: <circle cx={50} cy={50} r={46} /> },
+  { name: "diamond", w: 98, shape: <polygon points="50,3 97,50 50,97 3,50" /> },
+  /* Tall frames, after garden windows and screen panels (Lilith's reference sheet, 11 December 2026). New ones go at the end, so everyone's window stays the one it was. */
+  { name: "bracket", w: 72, shape: <path d="M16,22 C16,13 24,12 30,12 C40,12 45,8 50,3 C55,8 60,12 70,12 C76,12 84,13 84,22 V78 C84,87 76,88 70,88 C60,88 55,92 50,97 C45,92 40,88 30,88 C24,88 16,87 16,78 Z" /> },
+  { name: "screen", w: 72, shape: <path d="M30,3 H70 C70,10 76,15 84,15 V85 C76,85 70,90 70,97 H30 C30,90 24,85 16,85 V15 C24,15 30,10 30,3 Z" /> },
+  { name: "lantern", w: 72, shape: <path d="M50,3 C54,9 60,13 68,13 C78,13 84,20 84,30 C84,36 81,40 81,50 C81,60 84,64 84,70 C84,80 78,87 68,87 C60,87 54,91 50,97 C46,91 40,87 32,87 C22,87 16,80 16,70 C16,64 19,60 19,50 C19,40 16,36 16,30 C16,20 22,13 32,13 C40,13 46,9 50,3 Z" /> },
+  { name: "tall petals", w: 78, shape: <><circle cx={50} cy={25} r={22} /><circle cx={50} cy={75} r={22} /><circle cx={35} cy={50} r={22} /><circle cx={65} cy={50} r={22} /><rect x={30} y={22} width={40} height={56} /></> },
+  { name: "stele", w: 70, shape: <path d="M17,30 A33,27 0 0 1 83,30 V84 C83,91 78,97 70,97 H30 C22,97 17,91 17,84 Z" /> },
+  { name: "cloud panel", w: 74, shape: <path d="M35,3 H65 A9,9 0 0 0 74,12 A10,10 0 0 0 85,22 V78 A10,10 0 0 0 74,88 A9,9 0 0 0 65,97 H35 A9,9 0 0 0 26,88 A10,10 0 0 0 15,78 V22 A10,10 0 0 0 26,12 A9,9 0 0 0 35,3 Z" /> },
+  { name: "tall oval", w: 72, shape: <ellipse cx={50} cy={50} rx={34} ry={47} /> },
 ];
 export const windowOf = (i: number) => WINDOWS[((i % WINDOWS.length) + WINDOWS.length) % WINDOWS.length];
 
@@ -273,9 +286,9 @@ export const kindOf = (id: string) => KINDS.find(k => k.id === id) ?? KINDS[0];
 export const HOLDERS = ["jar", "cabinet", "plum", "lantern", "bonsai", "cupboard", "birdhouse", "cubes"];
 
 /* Other people. Nobody is drawn as a person and nobody has a name here: someone else in the same place is a small soft
-   blob drifting over the ground, in a tint picked afresh on every visit. It says "someone is here" and nothing about who.
+   blob of ink specks drifting over the ground, in an ink picked afresh on every visit. It says "someone is here" and nothing about who.
    The shapes and colours are in blob.ts, which the extension draws from too. */
-/** The fills and the slow breathing of the blobs. Put once on the page; every blob refers to them by name. */
+/** The prints and the slow breathing of the blobs. Put once on the page; every blob refers to them by name. */
 export function BlobDefs() {
   return (
     <svg width={0} height={0} style={{ position: "absolute" }} aria-hidden="true">
@@ -284,11 +297,27 @@ export function BlobDefs() {
     </svg>
   );
 }
-/** Someone else: one soft blob floating a little over the ground. The ground is at (0, 0). */
-export function Blob({ i }: { i: number }) {
+/** Someone else: one soft blob floating a little over the ground. The ground is at (0, 0). `small` is for one drawn
+    much smaller than usual, so that its specks still show. */
+export function Blob({ i, small }: { i: number; small?: boolean }) {
   return (
     <g className="blob" transform={`translate(0 ${-BLOB_RADIUS * 0.9})`}>
-      <path className="body" d={blobPath(i)} fill={blobFill(i)} stroke={BLOBS[blobNo(i)][1]} strokeOpacity={0.5} strokeWidth={1} />
+      <path className="body" d={blobPath(i)} fill={BLOB_FILL} filter={blobFilter(i, small)} />
     </g>
   );
+}
+
+/** Text that spells itself out, letter by letter, once. The whole text holds its place from the start (the letters still
+    to come are there but unseen), so nothing moves as it types. */
+export function Typed({ text, wait = 0 }: { text: string; wait?: number }) {
+  const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [n, setN] = useState(still ? text.length : 0);
+  useEffect(() => {
+    if (still) { setN(text.length); return; }
+    let raf = 0; const from = performance.now() + TYPE_START_MS + wait;
+    const step = (now: number) => { const k = Math.max(0, Math.floor((now - from) / TYPE_MS_PER_CHAR)); setN(Math.min(text.length, k)); if (k < text.length) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [text]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return n >= text.length ? <>{text}</> : <><span aria-hidden="true">{text.slice(0, n)}<span style={{ visibility: "hidden" }}>{text.slice(n)}</span></span><span className="sr-only">{text}</span></>;
 }

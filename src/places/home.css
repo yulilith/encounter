@@ -17,7 +17,11 @@
 .wall-btn:active { transform: translateY(1px); }
 
 /* Leaves */
-.leaves, .plant-map { overflow: hidden; background: var(--night); user-select: none; }
+/* The black of the home screen is not flat: a little lifted and faintly violet at the top, falling away to near
+   nothing at the bottom, so it has depth. The paper grain over everything keeps it from banding. */
+:root { --depth: radial-gradient(130% 95% at 50% -8%, #2b2731 0%, #1b191e 38%, #111012 68%, #09090a 100%); }
+main.garden, main.leaves, main.plant-map { background: var(--depth) fixed; }
+.leaves, .plant-map { overflow: hidden; user-select: none; }
 .leaves .lede, .plant-map .lede { position: absolute; left: 0; right: 0; top: 78px; margin: 0 auto; z-index: 3; pointer-events: none; font-size: 16px; }
 .leaves canvas.fall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .leaf { position: absolute; left: 0; top: 0; border: 0; padding: 0; background: none; border-radius: 50%; visibility: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -46,9 +50,17 @@
 .plant-map.dragging { cursor: grabbing; }
 .plant-map .lines { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .plant-map .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
-.map-plant { position: absolute; transform: translate(-50%, -42%); }
-.map-plant .win { width: 100%; cursor: pointer; }
-.map-plant .who-name, .map-plant .who-about { white-space: nowrap; }
+.map-plant { position: absolute; aspect-ratio: 1; transform: translate(-50%, -90%); pointer-events: none; }   /* it stands on its spot: the spot is at its foot */
+.map-plant img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .7s; }
+.map-plant.in img { opacity: 1; }
+.map-plant .hit { position: absolute; left: 27%; right: 27%; top: 20%; bottom: 4%; border: 0; padding: 0; background: none; border-radius: 40%; pointer-events: auto; cursor: pointer; color: var(--cream); }
+.map-plant .tag { position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; text-shadow: 0 0 12px #0b0b0c, 0 0 4px #0b0b0c; }
+.map-plant .who-name { margin-bottom: 4px; }
+.map-plant .who-about { font-size: 14px; opacity: .75; }
+.map-plant.mine .tag, .map-plant .hit:hover .tag, .map-plant .hit:focus-visible .tag { opacity: 1; }
+.map-plant.mine .who-about { color: #ff8fd6; opacity: 1; }
+.map-plant:has(.hit:hover), .map-plant:has(.hit:focus-visible) { z-index: 999999 !important; }
+.map-plant .hit:focus-visible { outline: 1.5px dashed var(--cream); outline-offset: 4px; }
 .map-who { position: absolute; overflow: visible; pointer-events: none; }
 .plant-map .to-mine { position: fixed; left: 20px; bottom: 18px; z-index: 6; border: 0; border-radius: 999px; padding: 7px 14px; font-size: 14px; background: rgba(255, 247, 234, .1); color: var(--cream); }
 .plant-map .to-mine:hover { background: var(--cream); color: var(--night); }
@@ -60,3 +72,29 @@
 .app.on-sky .views button { color: var(--ink); opacity: .75; }
 .app.on-sky .views button.on { opacity: 1; }
 .app.on-sky .leaf:focus-visible { outline-color: var(--ink); }
+
+/* The garden's ground: squares of grain, a grain to a pixel, kept sharp however close you come. Benches stand in it. */
+.plant-map .soil canvas { position: absolute; pointer-events: none; }
+.plant-map .bench { position: absolute; aspect-ratio: 1; pointer-events: none; }
+.plant-map .lede { text-shadow: 0 0 10px #0b0b0c, 0 0 3px #0b0b0c; }
+.plant-map::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 150px; z-index: 2; pointer-events: none; background: linear-gradient(rgba(9, 9, 10, .82), rgba(9, 9, 10, 0)); }
+
+/* Your own plant on the map: in front of its neighbours, with a pale dotted ring on the ground at its foot that
+   breathes slowly, and its name always showing, larger. */
+.map-plant .here { position: absolute; left: 50%; top: 90%; width: 46%; aspect-ratio: 2.2; transform: translate(-50%, -50%); border-radius: 50%; border: 5px dotted var(--cream); box-shadow: 0 0 60px 18px rgba(255, 247, 234, .22), inset 0 0 40px rgba(255, 247, 234, .18); pointer-events: none; animation: here 3.2s ease-in-out infinite; }
+@keyframes here { 0%, 100% { opacity: .95; transform: translate(-50%, -50%) scale(1); } 50% { opacity: .55; transform: translate(-50%, -50%) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .map-plant .here { animation: none; } }
+.map-plant.mine .tag { top: calc(100% + 14px); transform: translateX(-50%) scale(1.5); transform-origin: 50% 0; }
+.plant-map .leaf-slip .row button { cursor: pointer; }
+.map-plant .tag .who-name { max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+/* A bench is somewhere to stop: a little warm light lies round it. */
+.plant-map .bench { filter: drop-shadow(0 0 22px rgba(255, 232, 180, .5)) drop-shadow(0 0 60px rgba(255, 232, 180, .25)); }
+
+/* Benches can be sat on. The one you are on glows more; the plants round it show their names. */
+.plant-map .bench { pointer-events: auto; cursor: pointer; transition: filter .3s; }
+.plant-map .bench:hover, .plant-map .bench:focus-visible { filter: drop-shadow(0 0 26px rgba(255, 232, 180, .85)) drop-shadow(0 0 70px rgba(255, 232, 180, .4)); outline: none; }
+.plant-map .bench.sat { filter: drop-shadow(0 0 30px rgba(255, 232, 180, .95)) drop-shadow(0 0 90px rgba(255, 232, 180, .5)); }
+.map-plant.open .tag { opacity: 1; }
+.map-plant.open .who-about { display: none; }
+.map-plant.open .hit:hover .who-about { display: block; }
+.plant-map .get-up { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; border: 0; border-radius: 999px; padding: 8px 18px; font-size: 14px; background: var(--cream); color: var(--night); cursor: pointer; }

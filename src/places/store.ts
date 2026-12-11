@@ -56,8 +56,10 @@ function slot(i: number, jitter: number) {
 /* ---------- The sample places ---------- */
 const TRY_PLANT = Number(new URLSearchParams(location.search).get("plant") ?? NaN);   // for trying a plant out: ?plant=11 on the address puts that plant in the last sample's window
 const TRY_KEPT = Number(new URLSearchParams(location.search).get("kept") ?? NaN);     // for seeing a plant's stages: ?kept=2 gives every sample only its first two passages
-const SAMPLE_PLANT = [7, 9, 10, 8, 4, 5, TRY_PLANT >= 0 && TRY_PLANT < PLANTS.length ? Math.floor(TRY_PLANT) : 11];   // which plant each sample is, by hand: pine, oak, acacia, maple, orchid, tulip, larkspur
-const SAMPLE_LOOK = [[4, 5], [1, 0], [0, 6], [7, 1], [9, 8], [2, 4], [5, 3]]; // [window shape, colour set] for each sample, by hand
+const SAMPLE_PLANT = [7, 9, 10, 8, 4, 5, TRY_PLANT >= 0 && TRY_PLANT < PLANTS.length ? Math.floor(TRY_PLANT) : 11,   // pine, oak, acacia, maple, orchid, tulip, larkspur
+  8, 7, 5, 9, 11, 6, 4, 10, 7, 5, 11, 9, 6];   // the later samples: maple, pine, tulip, oak, larkspur, foxglove, orchid, acacia, pine, tulip, larkspur, oak, foxglove
+const SAMPLE_LOOK = [[4, 5], [14, 0], [0, 6], [15, 1], [16, 8], [19, 4], [18, 3],
+  [17, 2], [6, 4], [20, 8], [10, 3], [14, 7], [3, 0], [19, 5], [12, 1], [16, 6], [2, 3], [18, 2], [11, 8], [15, 4]]; // [window shape, colour set] for each sample, by hand
 const samples: Place[] = (seeds as { id: string; name: string; about: string; things: Kept[] }[]).map((s, i) => {
   const rand = rng(hash(s.id)), things: Thing[] = [];
   const put = (t: Omit<Thing, "x" | "y">) => things.push({ ...t, ...freeSpot(things, rand) });
@@ -122,6 +124,9 @@ export const nameOf = (p: Place) => (isMine(p) ? p.name || "your plant" : p.name
 /** The passages a plant shows as branches: the newest ones it has room for, oldest first (so the newest is at the top). */
 export const keptOf = (p: Place) => p.things.filter(t => t.text).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).slice(-PLANT_MAX_TWIGS);
 /** When something was last kept on a plant, or 0 if that isn't known (the samples). */
+/** When the last thing was kept, for showing under a window. A sample has no real times, so it is given a made-up one
+    that stays put: between about twenty minutes and six days ago, fixed by which sample it is. */
+export const lastKeptAt = (p: Place) => p.sample ? (p.things.length ? Date.now() - (20 + (hash(p.id) % 8600)) * 60000 : 0) : grewAt(p);
 export const grewAt = (p: Place) => p.things.reduce((m, t) => Math.max(m, t.text ? t.at ?? 0 : 0), 0);
 
 /* When you last looked at each plant, so that what has grown since can be shown as new. Kept in this browser only. */
@@ -158,7 +163,7 @@ function changeMine(f: (p: Place) => void) {
   try { localStorage.setItem(MINE, JSON.stringify(next)); } catch { /* full or blocked: it still works until the tab closes */ }
   changed(); publishSoon();
 }
-export const rename = (name: string) => changeMine(p => { p.name = name.slice(0, PLACE_NAME_MAX); });
+export const rename = (name: string) => { changeMine(p => { p.name = name.slice(0, PLACE_NAME_MAX); }); tellExtension(); };
 export const nextWindow = () => changeMine(p => { p.shape = (p.shape + 1) % WINDOWS.length; });
 export const nextColours = () => changeMine(p => { p.palette = (p.palette + 1) % PALETTES.length; });
 export const nextPlant = () => changeMine(p => { p.plant = nextPlantNo(p.plant); });
@@ -167,7 +172,16 @@ export const moveThing = (id: string, x: number, y: number) => changeMine(p => {
   const d = Math.hypot(x, y), k = d > 0.94 ? 0.94 / d : 1; t.x = x * k; t.y = y * k;
 });
 export const setKind = (id: string, kind: string) => changeMine(p => { const t = p.things.find(t => t.id === id); if (t) t.kind = kind; });
-export const removeThing = (id: string) => changeMine(p => { p.things = p.things.filter(t => t.id !== id); });
+export const removeThing = (id: string) => {
+  /* A passage taken off your plant is also taken out of what the extension keeps, so the page it came from stops showing
+     it to other readers (the next time you have that page open). */
+  const gone = state.mine.things.find(t => t.id === id), store = ext();
+  if (gone?.text && store) void store.get(KEPT_STORE).then((got: Record<string, Kept[] | undefined>) => {
+    const all = got[KEPT_STORE] ?? [], left = all.filter(k => !(k.url === gone.url && k.text?.replace(/\s+/g, " ").trim() === gone.text));
+    if (left.length !== all.length) return store.set({ [KEPT_STORE]: left });
+  }).catch(() => { /* cut off from the extension */ });
+  changeMine(p => { p.things = p.things.filter(t => t.id !== id); });
+};
 export function addThing(kind: string) {
   if (state.mine.things.length >= PLACE_MAX_THINGS) { toast("your place is full"); return; }
   changeMine(p => { p.things.push({ id: newId(), kind, ...freeSpot(p.things) }); });
@@ -211,7 +225,7 @@ function tellExtension() {
   /* Not from inside a frame on someone else's page: if the browser gave that frame a storage of its own, the plant in it
      would not be the real one. */
   if (window.top !== window) return;
-  try { void ext()?.set({ [ME_STORE]: { id: state.mine.id, open: state.open } }); } catch { /* not in the extension */ }
+  try { void ext()?.set({ [ME_STORE]: { id: state.mine.id, open: state.open, ...(state.open && state.mine.name ? { name: state.mine.name } : {}) } }); } catch { /* not in the extension */ }
 }
 export function askExtension() {
   const store = ext();
@@ -303,7 +317,7 @@ export async function startShared() {
 
 let lastWhere: { v: string; x: number; y: number; p: number } | null = null, sentAt = 0, beat = 0;
 /** Which blob you are for this visit. It is not kept and has nothing to do with your place, so it doesn't say who you are. */
-const myLight = Math.floor(Math.random() * BLOBS.length);
+export const myLight = Math.floor(Math.random() * BLOBS.length);
 /** Tells everyone which view you are in and where your pointer is there, so that you show up to them as a blob.
     `v` is "windows", "map" or a place's id. */
 export function iAmAt(v: string, x: number, y: number, now = false) {

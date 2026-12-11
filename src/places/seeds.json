@@ -1,7 +1,7 @@
 [
  {
   "id": "sample-pine",
-  "name": "Pine",
+  "name": "Mina",
   "about": "fierce guardians",
   "things": [
    {
@@ -71,7 +71,7 @@
  },
  {
   "id": "sample-plum",
-  "name": "Plum",
+  "name": "Theo",
   "about": "the teaching written down",
   "things": [
    {
@@ -141,7 +141,7 @@
  },
  {
   "id": "sample-lotus",
-  "name": "Lotus",
+  "name": "Aiko",
   "about": "bodhisattvas",
   "things": [
    {
@@ -211,7 +211,7 @@
  },
  {
   "id": "sample-bamboo",
-  "name": "Bamboo",
+  "name": "Ravi",
   "about": "sugar and factories",
   "things": [
    {
@@ -260,7 +260,7 @@
  },
  {
   "id": "sample-willow",
-  "name": "Willow",
+  "name": "Noor",
   "about": "home kitchens",
   "things": [
    {
@@ -309,7 +309,7 @@
  },
  {
   "id": "sample-fern",
-  "name": "Fern",
+  "name": "Jun",
   "about": "monks and teachers",
   "things": [
    {
@@ -379,7 +379,7 @@
  },
  {
   "id": "sample-moss",
-  "name": "Moss",
+  "name": "Sol",
   "about": "things for practice",
   "things": [
    {
@@ -442,6 +442,718 @@
     "site": "The Metropolitan Museum of Art · Tibet, mid-15th century",
     "url": "https://www.metmuseum.org/art/collection/search/697341",
     "img": "places/697341.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-maple",
+  "name": "Inés",
+  "about": "the Buddha, in Southeast Asia",
+  "things": [
+   {
+    "title": "Seated Buddha",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Thailand, first half of the 13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/39107",
+    "img": "places/39107.jpg",
+    "w": 357,
+    "h": 520
+   },
+   {
+    "title": "Enthroned Buddha Attended by the Bodhisattvas Avalokiteshvara and Vajrapani",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Indonesia (Java), early Eastern Javanese period, second half of the 10th century",
+    "url": "https://www.metmuseum.org/art/collection/search/72498",
+    "img": "places/72498.jpg",
+    "w": 422,
+    "h": 520
+   },
+   {
+    "title": "Buddha Attended by Bodhisattvas Avalokiteshvara and Maitreya",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Sumatra or southern Thailand, Central Javanese period, second half of the 8th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38994",
+    "img": "places/38994.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Seated Buddha",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Thailand, 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/63532",
+    "img": "places/63532.jpg",
+    "w": 429,
+    "h": 520
+   },
+   {
+    "title": "Buddha",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Cambodia or Vietnam, pre-Angkor period, mid-7th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38160",
+    "img": "places/38160.jpg",
+    "w": 301,
+    "h": 520
+   },
+   {
+    "title": "Head of a Buddha",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Indonesia (Java), Central Javanese period, 9th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38267",
+    "img": "places/38267.jpg",
+    "w": 468,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-cedar",
+  "name": "Kofi",
+  "about": "buddhas of Japan",
+  "things": [
+   {
+    "title": "Mandala of Wakamiya of Kasuga Shrine (Kasuga wakamiya mandara)",
+    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), early 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/39482",
+    "img": "places/39482.jpg",
+    "w": 501,
+    "h": 520
+   },
+   {
+    "title": "Mandala of the Sannō Shrine Deities",
+    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
+    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), 17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/45631",
+    "img": "places/45631.jpg",
+    "w": 291,
+    "h": 520
+   },
+   {
+    "title": "Kasuga Shrine Mandala (Kasuga miya mandara)",
+    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), early 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/53186",
+    "img": "places/53186.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Mount Kurama Mandala: Bishamonten Triad",
+    "text": "It is a shrine mandala, a painting of a sacred site in Japan where the native gods were understood as forms of buddhas.",
+    "site": "The Metropolitan Museum of Art · Japan, Muromachi period (1392–1573), 15th–16th century",
+    "url": "https://www.metmuseum.org/art/collection/search/757349",
+    "img": "places/757349.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Welcoming Descent of Amida and Bodhisattvas",
+    "text": "It shows Amitabha (Amida in Japan), the buddha of the Western Pure Land.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), late 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/45249",
+    "img": "places/45249.jpg",
+    "w": 321,
+    "h": 520
+   },
+   {
+    "title": "Dainichi, the Cosmic Buddha (Mahavairocana)",
+    "text": "It shows Vairocana (Dainichi in Japan), the cosmic buddha of esoteric Buddhism.",
+    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/44838",
+    "img": "places/44838.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Amida, the Buddha of Limitless Light",
+    "text": "It shows Amitabha (Amida in Japan), the buddha of the Western Pure Land.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), ca. 1250",
+    "url": "https://www.metmuseum.org/art/collection/search/44890",
+    "img": "places/44890.jpg",
+    "w": 376,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-iris",
+  "name": "Wren",
+  "about": "guardians of Japan",
+  "things": [
+   {
+    "title": "Kongara-doji",
+    "text": "It shows Kongara, one of the two boy attendants of Fudō Myōō, the Immovable One.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), 1387",
+    "url": "https://www.metmuseum.org/art/collection/search/45606",
+    "img": "places/45606.jpg",
+    "w": 250,
+    "h": 520
+   },
+   {
+    "title": "Fudō Myōō (Achala Vidyaraja)",
+    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
+    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/44842",
+    "img": "places/44842.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Iconographic Drawings of the Five Kings of Wisdom (Myōō-bu shoson)",
+    "text": "It shows a wisdom king (myōō), a wrathful protector in Japanese esoteric Buddhism.",
+    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/44911",
+    "img": "places/44911.jpg",
+    "w": 520,
+    "h": 205
+   },
+   {
+    "title": "Fudō Myōō and Two Attendants",
+    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/45202",
+    "img": "places/45202.jpg",
+    "w": 255,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-peony",
+  "name": "Tariq",
+  "about": "teachers of China",
+  "things": [
+   {
+    "title": "Bodhidharma in meditation",
+    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), 17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/42547",
+    "img": "places/42547.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Buddhist monk Bodhidharma (Chinese: Damo)",
+    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
+    "site": "The Metropolitan Museum of Art · China, Late Ming (1368–1644)–early Qing (1644–1911) dynasty, 17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/76769",
+    "img": "places/76769.jpg",
+    "w": 389,
+    "h": 520
+   },
+   {
+    "title": "Luohan (Arhat)",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), 18th century",
+    "url": "https://www.metmuseum.org/art/collection/search/42010",
+    "img": "places/42010.jpg",
+    "w": 457,
+    "h": 520
+   },
+   {
+    "title": "Seated luohan holding a fan",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), late 18th century",
+    "url": "https://www.metmuseum.org/art/collection/search/42148",
+    "img": "places/42148.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Luohan (Arhat)",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), 18th century",
+    "url": "https://www.metmuseum.org/art/collection/search/42151",
+    "img": "places/42151.jpg",
+    "w": 362,
+    "h": 520
+   },
+   {
+    "title": "Arhat (Luohan)",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Liao dynasty (907–1125), ca. 1000",
+    "url": "https://www.metmuseum.org/art/collection/search/42722",
+    "img": "places/42722.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Buddhist disciple, or luohan, holding a peach",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), 17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/78434",
+    "img": "places/78434.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-ginkgo",
+  "name": "Linh",
+  "about": "written in Nepal",
+  "things": [
+   {
+    "title": "Pair of Manuscript Covers Illustrating Sadaprarudita’s Self-Sacrifice",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37794",
+    "img": "places/37794.jpg",
+    "w": 520,
+    "h": 320
+   },
+   {
+    "title": "Cover for an Ashtasahasrika Prajnaparamita Sutra",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, Thakuri-Malla periods, 10th–11th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37975",
+    "img": "places/37975.jpg",
+    "w": 520,
+    "h": 245
+   },
+   {
+    "title": "Pair of Manuscript Covers with Buddhist Deities",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Nepal, Thakuri period, 11th–12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37792",
+    "img": "places/37792.jpg",
+    "w": 520,
+    "h": 262
+   },
+   {
+    "title": "Pair of Manuscript Covers: Prajnaparamita Flanked by Bodhisattvas (above); Vajrasattva(?) Flanked by Bodhisattvas (below)",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37795",
+    "img": "places/37795.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Manuscript Cover with Avalokiteshvara (The Bodhisattva of Infinite Compassion)",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37796",
+    "img": "places/37796.jpg",
+    "w": 520,
+    "h": 207
+   }
+  ]
+ },
+ {
+  "id": "sample-camellia",
+  "name": "Oskar",
+  "about": "ritual things of Tibet",
+  "things": [
+   {
+    "title": "Stupa",
+    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
+    "site": "The Metropolitan Museum of Art · Western Tibet, 13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/39421",
+    "img": "places/39421.jpg",
+    "w": 407,
+    "h": 520
+   },
+   {
+    "title": "Buddha Within a Stupa",
+    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
+    "site": "The Metropolitan Museum of Art · Tibet, 16th–17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38052",
+    "img": "places/38052.jpg",
+    "w": 342,
+    "h": 520
+   },
+   {
+    "title": "Moulded Miniature Stupa (stupika)",
+    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
+    "site": "The Metropolitan Museum of Art · Tibet, 12th–19th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38461",
+    "img": "places/38461.jpg",
+    "w": 424,
+    "h": 520
+   },
+   {
+    "title": "Votive Plaque with Amitāyus",
+    "text": "It is a votive plaque, a small image pressed or cast in numbers as an act of devotion.",
+    "site": "The Metropolitan Museum of Art · Tibet, ca. 8th century or later",
+    "url": "https://www.metmuseum.org/art/collection/search/38844",
+    "img": "places/38844.jpg",
+    "w": 520,
+    "h": 408
+   },
+   {
+    "title": "Votive Plaque with Manjushri",
+    "text": "It is a votive plaque, a small image pressed or cast in numbers as an act of devotion.",
+    "site": "The Metropolitan Museum of Art · Tibet, ca. 8th century or later",
+    "url": "https://www.metmuseum.org/art/collection/search/38847",
+    "img": "places/38847.jpg",
+    "w": 520,
+    "h": 408
+   },
+   {
+    "title": "Votive Plaque with a Thousand-Armed Avalokiteshvara",
+    "text": "It is a votive plaque, a small image pressed or cast in numbers as an act of devotion.",
+    "site": "The Metropolitan Museum of Art · Tibet, ca. 16th–18th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38848",
+    "img": "places/38848.jpg",
+    "w": 346,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-reed",
+  "name": "Paloma",
+  "about": "the Buddha, in South Asia",
+  "things": [
+   {
+    "title": "Crowned Buddha",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · India (Bihar), Pala period, 10th–11th century",
+    "url": "https://www.metmuseum.org/art/collection/search/39189",
+    "img": "places/39189.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Standing Buddha Offering Protection",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · India (Uttar Pradesh, Mathura), Gupta period (4th–6th century), late 5th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38198",
+    "img": "places/38198.jpg",
+    "w": 416,
+    "h": 520
+   },
+   {
+    "title": "Drum panel with scenes of the Great Departure and Temptation of the Buddha",
+    "text": "It shows a scene from the life of the Buddha.",
+    "site": "The Metropolitan Museum of Art · India, Nagarjunakonda, Guntur district, Andhra Pradesh, Ikshvaku period, first half 3rd century CE",
+    "url": "https://www.metmuseum.org/art/collection/search/38239",
+    "img": "places/38239.jpg",
+    "w": 430,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-magnolia",
+  "name": "Emeka",
+  "about": "bodhisattvas of China",
+  "things": [
+   {
+    "title": "Guanyin",
+    "text": "It shows Guanyin, the Chinese form of Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · China, 20th century",
+    "url": "https://www.metmuseum.org/art/collection/search/63996",
+    "img": "places/63996.jpg",
+    "w": 274,
+    "h": 520
+   },
+   {
+    "title": "Buddha Maitreya (Mile) altarpiece",
+    "text": "It shows Maitreya, the bodhisattva who is to be the next buddha.",
+    "site": "The Metropolitan Museum of Art · China, Northern Wei dynasty (386–534), undated，ca. 525–30",
+    "url": "https://www.metmuseum.org/art/collection/search/53474",
+    "img": "places/53474.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Guanyin and the sixteen luohans",
+    "text": "It shows Guanyin, the Chinese form of Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), 16th–17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/36008",
+    "img": "places/36008.jpg",
+    "w": 520,
+    "h": 518
+   },
+   {
+    "title": "Bodhisattva Avalokiteshvara of the Lion's Roar, or Simhanada Avalokiteshvara (Shi Hou Guanyin)",
+    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), late 15th–early 17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/54245",
+    "img": "places/54245.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Manjusri riding a lion",
+    "text": "It shows Manjushri, the bodhisattva of wisdom.",
+    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911)",
+    "url": "https://www.metmuseum.org/art/collection/search/43377",
+    "img": "places/43377.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Bodhisattva, probably Avalokiteshvara (Guanyin)",
+    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · China, Northern Qi dynasty (550–577), ca. 550–560",
+    "url": "https://www.metmuseum.org/art/collection/search/42718",
+    "img": "places/42718.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Bodhisattva Manjushri",
+    "text": "It shows Manjushri, the bodhisattva of wisdom.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), Yongle mark and period (1403–24)",
+    "url": "https://www.metmuseum.org/art/collection/search/57612",
+    "img": "places/57612.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-juniper",
+  "name": "Suri",
+  "about": "ritual things of China",
+  "things": [
+   {
+    "title": "Door frame tile with elephant from the \"Porcelain Pagoda\"",
+    "text": "It is, or was part of, a pagoda, the East Asian form of the stupa.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), ca. 1412–30",
+    "url": "https://www.metmuseum.org/art/collection/search/39583",
+    "img": "places/39583.jpg",
+    "w": 520,
+    "h": 416
+   },
+   {
+    "title": "Alms bowl for a Buddhist monk",
+    "text": "It is an alms bowl, the bowl in which monks and nuns receive food.",
+    "site": "The Metropolitan Museum of Art · China, Qing dynasty (1644–1911), Qianlong period (1736–95)",
+    "url": "https://www.metmuseum.org/art/collection/search/42056",
+    "img": "places/42056.jpg",
+    "w": 520,
+    "h": 375
+   },
+   {
+    "title": "Architectural tile with apsara, from the “Porcelain Pagoda”",
+    "text": "It is, or was part of, a pagoda, the East Asian form of the stupa.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), ca. 1412–30",
+    "url": "https://www.metmuseum.org/art/collection/search/46091",
+    "img": "places/46091.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Reliquary in the shape of a coffin",
+    "text": "It is a reliquary, a container for relics.",
+    "site": "The Metropolitan Museum of Art · China, Tang dynasty (618–907), 8th century",
+    "url": "https://www.metmuseum.org/art/collection/search/49561",
+    "img": "places/49561.jpg",
+    "w": 520,
+    "h": 405
+   },
+   {
+    "title": "Incense Burner with the Eighteen Luohans",
+    "text": "It is an incense burner; incense is offered before Buddhist images.",
+    "site": "The Metropolitan Museum of Art · China, Southern Ming dynasty (1644–62), 1645",
+    "url": "https://www.metmuseum.org/art/collection/search/815077",
+    "img": "places/815077.jpg",
+    "w": 520,
+    "h": 390
+   }
+  ]
+ },
+ {
+  "id": "sample-wisteria",
+  "name": "Dara",
+  "about": "bodhisattvas of Japan",
+  "things": [
+   {
+    "title": "Votive Mirror with Eleven-Headed Kannon",
+    "text": "It shows Kannon, the Japanese form of Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Japan, Heian period (794–1185), 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/45522",
+    "img": "places/45522.jpg",
+    "w": 520,
+    "h": 346
+   },
+   {
+    "title": "Monjū, the Bodhisattva of Wisdom, on a Lion",
+    "text": "It shows Manjushri, the bodhisattva of wisdom.",
+    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), first half 18th century",
+    "url": "https://www.metmuseum.org/art/collection/search/47413",
+    "img": "places/47413.jpg",
+    "w": 520,
+    "h": 480
+   },
+   {
+    "title": "Monju on a Lion",
+    "text": "It shows Manjushri, the bodhisattva of wisdom.",
+    "site": "The Metropolitan Museum of Art · Japan, Muromachi period (1392–1573), late 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/670971",
+    "img": "places/670971.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Jizō, the Bodhisattva of the Earth Store",
+    "text": "It shows Kshitigarbha (Jizō in Japan), the bodhisattva who looks after travellers, children and the dead.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), late 12th–mid-13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/44891",
+    "img": "places/44891.jpg",
+    "w": 416,
+    "h": 520
+   },
+   {
+    "title": "Jūichimen Kannon, the Bodhisattva of Compassion with Eleven Heads (Avalokiteshvara)",
+    "text": "It shows Kannon, the Japanese form of Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), mid- to late 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/44893",
+    "img": "places/44893.jpg",
+    "w": 359,
+    "h": 520
+   },
+   {
+    "title": "Attendant Bodhisattva Kannon",
+    "text": "It shows Kannon, the Japanese form of Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), late 12th–13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/49107",
+    "img": "places/49107.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-cypress",
+  "name": "Hoang",
+  "about": "the Buddha, in Central Asia",
+  "things": [
+   {
+    "title": "Head of Buddha",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · Afghanistan (probably Hadda), 5th–6th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38228",
+    "img": "places/38228.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Buddha with radiate halo and mandorla",
+    "text": "The museum names it simply as the Buddha.",
+    "site": "The Metropolitan Museum of Art · China (Xinjiang Autonomous Region, Turfan area), 5th–6th century",
+    "url": "https://www.metmuseum.org/art/collection/search/36038",
+    "img": "places/36038.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-aster",
+  "name": "Maud",
+  "about": "teachers of Japan",
+  "things": [
+   {
+    "title": "Dish with Buddhist Monk-Poet Hanshan",
+    "text": "It shows Hanshan or Shide (Kanzan and Jittoku in Japan), the eccentric Chan poets.",
+    "site": "The Metropolitan Museum of Art · China (for Japanese market), Ming dynasty (1368–1644), Chongzhen period (1628–44), mid-17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/76734",
+    "img": "places/76734.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "The Sixteen Luohans",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China or Japan, Ming (1368–1644) or Qing dynasty (1644–1911); or Japan, Edo period (1603–1868), spurious date of 1634",
+    "url": "https://www.metmuseum.org/art/collection/search/36083",
+    "img": "places/36083.jpg",
+    "w": 520,
+    "h": 444
+   },
+   {
+    "title": "Seated Arhat",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), 1688–95",
+    "url": "https://www.metmuseum.org/art/collection/search/40009",
+    "img": "places/40009.jpg",
+    "w": 352,
+    "h": 520
+   },
+   {
+    "title": "Arhat from a series of sixteen Arhats",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/45625",
+    "img": "places/45625.jpg",
+    "w": 275,
+    "h": 520
+   },
+   {
+    "title": "Arhats",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · Japan, Nanbokuchō period (1336–92), late 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/45626",
+    "img": "places/45626.jpg",
+    "w": 276,
+    "h": 520
+   },
+   {
+    "title": "Bodhidharma (Daruma)",
+    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
+    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), 17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/54593",
+    "img": "places/54593.jpg",
+    "w": 346,
+    "h": 520
+   },
+   {
+    "title": "Bodhidharma Crossing the Yangzi River on a Reed",
+    "text": "It shows Bodhidharma (Daruma in Japan), the monk said to have brought Chan, or Zen, to China.",
+    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868), before 1641",
+    "url": "https://www.metmuseum.org/art/collection/search/73645",
+    "img": "places/73645.jpg",
+    "w": 274,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-clover",
+  "name": "Zeynep",
+  "about": "bodhisattvas of Korea",
+  "things": [
+   {
+    "title": "Seated bodhisattva (left attendant of a triad)",
+    "text": "It shows a bodhisattva, a being on the way to becoming a buddha.",
+    "site": "The Metropolitan Museum of Art · Korea, Joseon dynasty (1392–1910), ca. mid-17th century",
+    "url": "https://www.metmuseum.org/art/collection/search/72485",
+    "img": "places/72485.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Water-moon Avalokiteshvara",
+    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Korea, Goryeo dynasty (918–1392), first half of the 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/36029",
+    "img": "places/36029.jpg",
+    "w": 266,
+    "h": 520
+   },
+   {
+    "title": "Pensive bodhisattva",
+    "text": "It shows a bodhisattva, a being on the way to becoming a buddha.",
+    "site": "The Metropolitan Museum of Art · Korea, Three Kingdoms period (57 BCE–676 CE), mid-7th century",
+    "url": "https://www.metmuseum.org/art/collection/search/65397",
+    "img": "places/65397.jpg",
+    "w": 417,
+    "h": 520
+   },
+   {
+    "title": "Kshitigarbha",
+    "text": "It shows Kshitigarbha (Jizō in Japan), the bodhisattva who looks after travellers, children and the dead.",
+    "site": "The Metropolitan Museum of Art · Korea, Goryeo dynasty (918–1392), first half of the 14th century",
+    "url": "https://www.metmuseum.org/art/collection/search/39883",
+    "img": "places/39883.jpg",
     "w": 390,
     "h": 520
    }

@@ -69,6 +69,7 @@ Version 1 had eight rules the build must never break. The new idea changes some 
 
 **How you move** (decided 30 November, built)
 - The cursor steers. Its direction from the middle of the screen is the way you walk; the further from the middle, the faster. Near the middle you stand still.
+- Just after you step off, the cursor does not steer. It starts to once it has come onto the page you started from, in the middle of the screen (changed 30 November after user testing; `STEER_ARMS_AT_START`). Walking with the arrow keys or the map starts it too.
 - Pointing at a button, a direction label, the reading panel or the thing you have met is not walking.
 - Two fingers no longer walk and dragging no longer walks; two fingers over the page's frame still scroll the page. Arrow keys still walk. `STEER_BY_CURSOR` in the config switches back.
 - No line is drawn behind you and there is no walker figure (`SHOW_TRAIL`, `SHOW_WALKER`).
@@ -93,7 +94,7 @@ Version 1 had eight rules the build must never break. The new idea changes some 
 - There are no written cards, no side panel and no "read the original" link in the extension. Each thing is the real web page, shown live in a frame the size of the page you stepped off. Under it, one handwritten line says why it is there (`further toward "label"`).
 - Clicking a page (or pressing Enter on the one you met) enters it: it grows to fill the screen, the reverse of stepping off, and then the tab goes to that address for real. From there you can click the Encounter icon again.
 - A page's frame is only loaded when it first comes into view. Pages in the field are looked at, not used: they take no clicks and cannot move the tab.
-- Pointing at a direction label walks toward it; clicking it still edits it.
+- ~~Pointing at a direction label walks toward it; clicking it still edits it.~~ Changed 30 November after user testing: pointing at a label is not walking, so it can be clicked in peace. To walk toward a side, point beside its words (`DIRECTION_LABELS_PAUSE` switches back).
 - **How it is allowed:** many sites tell browsers not to show them inside another page. While you are off the page in a tab, the extension removes those instructions (`X-Frame-Options` and `Content-Security-Policy` headers) for frames in that tab only, and puts things back when you step back or the tab goes elsewhere. This needs permission for all sites, which Lilith approved on 30 November. Chrome warns about it at install.
 - **Known limits:** cookie banners, paywalls and pop-ups show up inside the frames as they would on the site; a few sites still come up blank; each frame is a full live page, so many at once is heavy.
 
@@ -106,6 +107,29 @@ Version 1 had eight rules the build must never break. The new idea changes some 
 
 **Version 1 gestures not mentioned in the change**
 - Dig (burrows), plant (leave a line), the exit summary and the pocket. **Open:** keep, change or drop each.
+
+### After user testing (30 November, built)
+
+Lilith ran a few rounds of user testing on 30 November. What came out of it, and what was built in answer. The numbers are in the config under the names given.
+
+| What testers did or said | What was built |
+|---|---|
+| Stepping off from the toolbar icon, the walk set off toward the top right by itself. | The cursor does not steer until it has come onto the page you started from. Until then the whisper says "start from the middle" and the line around that page breathes. |
+| Trying to click a direction's words, they were carried off that way. | Pointing at a direction's words is not walking. |
+| Retyping a direction gave no sign that anything happened, and seemed not to search again. | What was typed is now kept however the box is left (Enter, a click elsewhere). Before, only Enter kept it and anything else dropped it without a word. Esc leaves the direction as it was. While it is looked for, the words breathe and "looking again…" stands under them; a line near the bottom of the screen says when the search starts and when its pages are in, since they may lie out of sight. The worker also used to hold a retyped direction to the pages its old wording had found, which could leave it short or empty; what a place shows is now remembered by place, not by wording. |
+| They did not see that the directions mean different things, or that left and right (and up and down) are opposites. | Each label has an arrow pointing its way. Each side of the screen carries its direction's colour (`SIDE_COLOUR_*`), and the colours are stronger than before (`DIRECTION_MUTE`). The side you are heading for brightens and its label grows; the side you are leaving fades. Under the page you started from, two lines say what each pair of opposites disagrees about, in the model's words (the `leftRight` and `upDown` it already returned). A pair's line goes once you retype either of its ends. |
+| The words were hard to read. | Labels are larger and darker (`DIRECTION_REST_OPACITY`), and each sits on a soft patch of its colour with what lies under it blurred (`LABEL_BLUR`, `LABEL_PATCH_*`). |
+| They took the field for their browsing history. | The whisper says each time what the pages are ("other pages about (subject), found just now"), and the guide says it first. |
+| The starting point should stand out. | A line around the page you started from and a tab on it: "you started here" ("you stepped off here" in a world you came back to). |
+| The "home" button was too small. | It is larger. |
+| A popup or manual would help. | A guide: a card that says what the field is, shows the four directions around the page as they lie on screen, and says how to walk, how to change a side and how to go to a page. It opens by itself the first time in a browser and from "? how this works" at the top right (or the `?` key) after that. `GUIDE_OPENS` can make it open every time, which suits a testing session, or never. Whether it has been seen is kept in the extension's storage, in this browser only. Its wording is a first draft, in `src/ui/Guide.tsx`. |
+
+- **Not built:** a popup on the extension's icon with a way home in it. Clicking the icon enters and leaves (decided 29 November, "no popup"); a popup would put a click between the icon and the field.
+- **Open:**
+  - Whether "home" in the testers' note meant your home space (what the button does) or the page you started from.
+  - The reading of "the colours should be more transparent" taken here: that what the colours mean should be plainer. The other reading is that they should be more see-through.
+  - Whether pointing at a direction's words should stop the walk (built) when the middle of the left and right edges is also where one points to walk straight left or right.
+  - The guide's wording, and whether it should open every time.
 
 ### Coming back to the same world (built 30 November)
 
@@ -158,7 +182,7 @@ Built on 29 November, and tested only against stand-in answers so far (no API ke
 - **When:** the directions are asked for as you step off; then all four directions and the four corners are searched at once. The result for a page is remembered until the tab is reloaded, so stepping off the same page again costs nothing.
 - **Real links only:** a card is made only for an address that actually came back in the model's web search results. Anything the model wrote from memory is dropped. Links must be https. (The extension cannot open the links itself to check them without permission for every site.)
 - **Each page says why it is there:** `toward "label"`, `further toward "label"`, `furthest toward "label"`. The title, source and summary the model returns are no longer shown.
-- **Editing a direction:** click its label and retype it. Articles that way are searched again for the new wording. The opposite direction stays as it was.
+- **Editing a direction:** click its label and retype it. Articles that way are searched again for the new wording. The opposite direction stays as it was. What was typed is kept however the box is left; Esc leaves the direction as it was (changed 30 November after user testing, see section 4).
 - **No commerce:** the search is told to leave out shops and product pages.
 - **Limits to know:** pages longer than 20,000 characters are cut at that length before being sent. The model decides what counts as a perspective and which article belongs to it, and it can be wrong or unfair.
 - **Open:**

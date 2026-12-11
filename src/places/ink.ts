@@ -16,6 +16,7 @@ import { PRINT_BITE, PRINT_LINE_FADE, PRINT_LINE_GRAIN, PRINT_LINE_HALO, PRINT_L
 
 export type Print = {
   ink: string;      // the ink's colour, as #rrggbb
+  ink2?: string;    // a second ink for a photographed plant's lit parts, so it is printed in two colours
   leaf: number;     // the size of a leaf, in pixels of the canvas
   wind: number;     // how far the foliage sways, in pixels of the canvas
   ground: number;   // where the ground is, in pixels from the top (nothing sways there)
@@ -29,7 +30,8 @@ const VERT = `attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `precision highp float;
 uniform sampler2D uPlate;
 uniform vec2 uRes;
-uniform vec3 uInk;
+uniform vec3 uInk, uInk2;
+uniform float uTwo;
 uniform float uLeaf, uWind, uGround, uTime, uSeed, uGrainPx, uGrain, uBite, uGaps, uFull, uDust, uDot, uDotFill, uEat, uSoft, uEatSize, uLines, uLinePx, uWave, uWaveLen, uLineFull, uWarp, uLineNoise, uHalo, uLineGrain, uTex;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -75,7 +77,7 @@ void main() {
   vec2 sp = mp;
   if (uLines > .5) sp += (vec2(fbm(mp / (uWaveLen * 3.2) + uSeed), fbm(mp / (uWaveLen * 3.2) + 40. + uSeed)) - .47) * uWarp * 2.
                        + (vec2(vn(mp / (uWaveLen * .7) + 3.), vn(mp / (uWaveLen * .7) + 17.)) - .5) * uWarp * .5;
-  float here = texture2D(uPlate, sp / uRes).b, soft = here * 2., wide = 0., rough = 0.;
+  float here = texture2D(uPlate, sp / uRes).b, soft = here * 2., wide = 0., rough = 0., light = 0.;
   for (int i = 0; i < 8; i++) {
     float an = float(i) * .7854 + .3, rr = mod(float(i), 2.) < .5 ? uSoft : uSoft * .5;
     vec2 dir = vec2(cos(an), sin(an));
@@ -99,6 +101,7 @@ void main() {
       float li = floor(wx / uLinePx), d = abs(fract(wx / uLinePx) - .5) * 2.;
       /* How light it is here: the shape, soft at its edges, in uneven light, each line a little different from the next. */
       float tone = mix(here, soft, .2);
+      light = smoothstep(.56, .7, tone);                    // where a second ink, if there is one, takes over: the plant's lit parts
       tone *= 1. + uLineNoise * ((fbm(sp / (uWaveLen * 4.5) + 3. + uSeed) - .47) * 1.7 + (vn(sp / (uLinePx * 2.2) + 7.) - .5) * .5);
       tone *= .82 + .36 * h21(vec2(li, 3.));
       tone += wide * uHalo * (.4 + 1.2 * vn(mp / (uWaveLen * 2.) + 90.));
@@ -158,7 +161,7 @@ void main() {
   a *= 1. - .3 * rough * smoothstep(.52, .72, fbm(px * .02 + 11.));
   float dust = step(1. - uDust, h21b(floor(px / (uGrainPx * 1.5)) + 311.));
   a = max(a, dust * .85);
-  gl_FragColor = vec4(uInk * a, a);
+  gl_FragColor = vec4(mix(uInk, uInk2, uTwo * light) * a, a);
 }`;
 
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
@@ -191,7 +194,7 @@ export class Ink {
     const p = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
-    for (const u of ["uPlate", "uRes", "uInk", "uLeaf", "uWind", "uGround", "uTime", "uSeed", "uGrainPx", "uGrain", "uBite", "uGaps", "uFull", "uDust", "uDot", "uDotFill", "uEat", "uSoft", "uEatSize", "uLines", "uLinePx", "uWave", "uWaveLen", "uLineFull", "uWarp", "uLineNoise", "uHalo", "uLineGrain", "uTex"]) this.at[u] = gl.getUniformLocation(prog, u);
+    for (const u of ["uPlate", "uRes", "uInk", "uInk2", "uTwo", "uLeaf", "uWind", "uGround", "uTime", "uSeed", "uGrainPx", "uGrain", "uBite", "uGaps", "uFull", "uDust", "uDot", "uDotFill", "uEat", "uSoft", "uEatSize", "uLines", "uLinePx", "uWave", "uWaveLen", "uLineFull", "uWarp", "uLineNoise", "uHalo", "uLineGrain", "uTex"]) this.at[u] = gl.getUniformLocation(prog, u);
     gl.uniform1i(this.at.uPlate, 0);
     return true;
   }
@@ -211,7 +214,7 @@ export class Ink {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const u = this.at;
-    gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform3f(u.uInk, r, g, b);
+    gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform3f(u.uInk, r, g, b); { const [r2, g2, b2] = rgb(o.ink2 ?? o.ink); gl.uniform3f(u.uInk2, r2, g2, b2); gl.uniform1f(u.uTwo, o.ink2 ? 1 : 0); }
     gl.uniform1f(u.uLeaf, o.leaf); gl.uniform1f(u.uWind, o.wind); gl.uniform1f(u.uGround, o.ground);
     gl.uniform1f(u.uTime, o.time % 4000); gl.uniform1f(u.uSeed, (o.seed % 977) / 97);
     gl.uniform1f(u.uGrainPx, PRINT_GRAIN_PX * o.dpr); gl.uniform1f(u.uGrain, PRINT_GRAIN); gl.uniform1f(u.uBite, PRINT_BITE);

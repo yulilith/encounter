@@ -4,23 +4,23 @@
               and it is a whole leaf or petal of that person's kind of plant (an orchid's petal, a maple leaf, a sprig
               of pine), made here and printed in the plant's ink on its own sky. They fall, and come to rest in a pile along the bottom. Point at one for its first words; click
               to read it.
-     map      everyone's windows, friends and strangers, standing on topography lines printed in the same ink as the
-              plants. It has no edge: drag to wander.
+     map      one garden: everyone's plants, friends and strangers, standing straight on the ground with no windows
+              round them, close enough to overlap, printed in two inks like the leaves, on topography lines. It has no
+              edge: drag to wander. Point at a plant to see whose it is.
    Nothing here is ordered or sized by how much it is looked at. Leaves fall newest first; the map's places are fixed. */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createNoise2D } from "simplex-noise";
 import {
   HOME_VIEW_STORE, LEAF_EVERY_MS, LEAF_FALL_PX_S, LEAF_FLOOR_PX, LEAF_PILE_BIN_PX, LEAF_PILE_RISE_PX, LEAF_SIZE_PX, LEAF_SWAY_HZ, LEAF_SWAY_PX, LEAF_TAG_WORDS,
-  LEAF_BEND, LEAF_BLOTCH, LEAF_HOLES, LEAF_KINDS_EACH, LEAF_PLATE_PX, LEAF_ROUGH, LEAF_SPECKS, LEAF_TURN, LEAF_WOBBLE, LEAVES_MAX, LEAVES_SKY, LEAVES_SEEN_STORE, LEAVES_STANDIN, LEAVES_WAIT_MS, MAP_CONTOUR_CELL_PX, MAP_CONTOUR_INTERVAL, MAP_CONTOUR_OPACITY, MAP_CONTOUR_WIDTH_PX, MAP_HILL_HEIGHT, MAP_INK,
+  LEAF_BEND, LEAF_BLOTCH, LEAF_HOLES, LEAF_KINDS_EACH, LEAF_LEAN, LEAF_PLATE_PX, LEAF_ROUGH, LEAF_SPECKS, LEAF_TURN, LEAF_WOBBLE, LEAVES_MAX, LEAVES_SKY, LEAVES_SEEN_STORE, LEAVES_STANDIN, LEAVES_WAIT_MS, MAP_CONTOUR_CELL_PX, MAP_CONTOUR_INTERVAL, MAP_CONTOUR_OPACITY, MAP_APART, MAP_BENCH_CHANCE, MAP_BENCH_CLEAR, MAP_BENCH_EVERY, MAP_BENCH_INK, MAP_BENCH_PX, MAP_BENCH_REACH, MAP_DRIFT_FROM, MAP_CLEARING, MAP_DRIFT_PATCH, MAP_GARDEN_ZOOM_MIN, MAP_MOSS_COVER, MAP_MOSS_REACH, MAP_MOUND_RISE, MAP_MOUND_SHADE, MAP_STRAY_FLOWERS, MAP_DRIFT_SCALE, MAP_FLOWER_GAPS, MAP_FLOWERS, MAP_FOLIAGE, MAP_GARDEN_EDGE, MAP_GARDEN_FROM, MAP_GROUND_CELL, MAP_GROUND_TILE, MAP_CONTOUR_WIDTH_PX, MAP_CROWD, MAP_HILL_HEIGHT, MAP_INK, MAP_NEAR, MAP_PAPER_SPREAD, MAP_PIECE_PX, MAP_PIECES_MAX, MAP_SCATTER, MAP_SIT_REACH, MAP_PLANT_FILL, MAP_PLANT_INK, MAP_PLANT_LIGHT, MAP_PLANT_SOFT, MAP_PRINT_PX, MAP_STRAY,
   MAP_HILL_SPREAD, MAP_KEY_STEP_PX, MAP_PLANT_PX, MAP_SLOT, MAP_TERRAIN_SCALE, MAP_ZOOM_MAX, MAP_ZOOM_MIN, MAP_ZOOM_START, PRINT_LEAF, PRINT_LEAF_MIN_PX, RISO_GRAIN, RISO_PATCHY, RISO_SHIFT_PX, WINDOW_ADDED_WORDS,
 } from "../config";
 import { seeded } from "../world/random";
-import { WindowOn } from "./App";
 import { isFriend, setFriend, useFriends } from "./friends";
 import { Ink } from "./ink";
-import { PLANTS, plantNo } from "./plant";
-import { Blob, paletteOf, type Palette } from "./kit";
-import { ago, allPlaces, hash, iAmAt, isMine, keep, keptOf, nameOf, peopleIn, usePlaces, type Place, type Thing } from "./store";
+import { grow, paint, photosReady, PLANTS, plantNo, span, whenPhoto } from "./plant";
+import { Blob, PALETTES, paletteOf, type Palette } from "./kit";
+import { ago, allPlaces, hash, iAmAt, isMine, keep, myLight, keptOf, nameOf, peopleIn, usePlaces, type Place, type Thing } from "./store";
 import "./home.css";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -209,6 +209,30 @@ function weather(src: HTMLCanvasElement, rand: Rand, whole: boolean): HTMLCanvas
   }
   return c;
 }
+/** A risograph: two flat inks. `g` already holds the outline the first ink fills, the plant's sky. The second, its ink,
+    goes over that a little out of register and mixes with it where they meet. Both are grainy and uneven, as a drum
+    lays them down. */
+function twoInks(g: CanvasRenderingContext2D, side: number, printed: HTMLCanvasElement, pal: Palette, seed: number, shift: number) {
+  const nz = noiseOf(seed), rnd = randOf(seed + 3);
+  const riso = (c: CanvasRenderingContext2D, off: number) => {
+    const im = c.getImageData(0, 0, side, side), d = im.data;
+    for (let y = 0, i = 3; y < side; y++) for (let x = 0; x < side; x++, i += 4) {
+      if (!d[i]) continue;
+      const lay = nz.many(x / side * 3 + off, y / side * 3 + off * 2);
+      d[i] *= (rnd() < RISO_GRAIN * (0.5 + lay * 1.2) ? 0.22 : 1) * (1 - RISO_PATCHY * Math.max(0, lay - 0.4) * 1.6);
+    }
+    c.putImageData(im, 0, 0);
+  };
+  g.globalCompositeOperation = "source-in"; g.fillStyle = pal.sky[0]; g.fillRect(0, 0, side, side);
+  riso(g, 0);
+  const top = document.createElement("canvas"); top.width = top.height = side;
+  const tg = top.getContext("2d", { willReadFrequently: true })!; tg.drawImage(printed, 0, 0); riso(tg, 7);
+  const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
+  const turn = rnd() * Math.PI * 2;
+  g.globalCompositeOperation = lum(pal.print) < lum(pal.sky[0]) ? "multiply" : "screen";   // a dark ink deepens what is under it; a pale one lightens it
+  g.drawImage(top, Math.cos(turn) * shift, Math.sin(turn) * shift);
+  g.globalCompositeOperation = "source-over";
+}
 /* A leaf's picture is printed once and kept. */
 let leafInk: Ink | null = null;
 const sprites = new Map<string, HTMLCanvasElement>(), tones = new Map<string, HTMLCanvasElement>();
@@ -224,26 +248,8 @@ function spriteOf(f: Fall, px: number): HTMLCanvasElement {
   leafInk.canvas.width = leafInk.canvas.height = side;
   leafInk.load(plate);
   leafInk.print({ ink: pal.print, leaf: Math.max(PRINT_LEAF * (px / LEAF_PLATE_PX) * 0.5, PRINT_LEAF_MIN_PX), wind: 0, ground: side, time: 0, seed: hash(key), dpr: 1 });
-  /* A risograph: two flat inks. First the plant's sky, in the leaf's whole outline; then its ink over that, a little out
-     of register, mixing with the first where they meet. Both are grainy and uneven, as a drum lays them down. */
-  const nz = noiseOf(hash(key)), rnd = randOf(hash(key) + 3);
-  const riso = (g: CanvasRenderingContext2D, off: number) => {
-    const im = g.getImageData(0, 0, side, side), d = im.data;
-    for (let y = 0, i = 3; y < side; y++) for (let x = 0; x < side; x++, i += 4) {
-      if (!d[i]) continue;
-      const lay = nz.many(x / side * 3 + off, y / side * 3 + off * 2);
-      d[i] *= (rnd() < RISO_GRAIN * (0.5 + lay * 1.2) ? 0.22 : 1) * (1 - RISO_PATCHY * Math.max(0, lay - 0.4) * 1.6);
-    }
-    g.putImageData(im, 0, 0);
-  };
   for (let i = 0; i < 4; i++) og.drawImage(piece, pad, pad, px, px);
-  og.globalCompositeOperation = "source-in"; og.fillStyle = pal.sky[0]; og.fillRect(0, 0, side, side);
-  riso(og, 0);
-  const top = make(), tg = top.getContext("2d", { willReadFrequently: true })!; tg.drawImage(leafInk.canvas, 0, 0); riso(tg, 7);
-  const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
-  const turn = rnd() * Math.PI * 2, shift = RISO_SHIFT_PX * (px / 120);
-  og.globalCompositeOperation = lum(pal.print) < lum(pal.sky[0]) ? "multiply" : "screen";   // a dark ink deepens what is under it; a pale one lightens it
-  og.drawImage(top, Math.cos(turn) * shift, Math.sin(turn) * shift);
+  twoInks(og, side, leafInk.canvas, pal, hash(key), RISO_SHIFT_PX * (px / 120));
   sprites.set(key, out);
   return out;
 }
@@ -259,8 +265,8 @@ function Leaves() {
     return () => { removeEventListener("pagehide", mark); mark(); };
   }, []);
   useEffect(() => { iAmAt("leaves", 0, 0, true); }, []);
-  /* The leaves fall through your own plant's sky. The bar along the top takes that plant's ink while you are here. */
-  const sky = paletteOf(s.mine.palette), skyCss = `linear-gradient(${(sky.stops ?? ([[0, sky.sky[0]], [1, sky.sky[1]]] as [number, string][])).map(([at, c]) => `${c} ${at * 100}%`).join(", ")})`;
+  /* The leaves fall through a sky: the one the config names, or your own plant's. The bar along the top takes that sky's ink while you are here. */
+  const sky = PALETTES.find(p => p.name === LEAVES_SKY) ?? paletteOf(s.mine.palette), skyCss = `linear-gradient(${(sky.stops ?? ([[0, sky.sky[0]], [1, sky.sky[1]]] as [number, string][])).map(([at, c]) => `${c} ${at * 100}%`).join(", ")})`;
   useEffect(() => {
     const app = LEAVES_SKY ? box.current?.closest<HTMLElement>(".app") : null; if (!app) return;
     app.classList.add("on-sky"); app.style.setProperty("--ink", sky.print); app.style.setProperty("--paper", sky.sky[1]); app.style.color = sky.print;
@@ -350,7 +356,7 @@ function Leaves() {
           if (f.landed) { if (Math.abs(f.lie - f.rot) > 0.004) { f.rot += (f.lie - f.rot) * Math.min(1, dt * 3.2); S.dirty = true; } continue; }
           if (at < f.from || id === hold.hover || id === hold.open) continue;
           f.ph += 6.283 * f.hz * dt; f.y += f.vy * dt * (0.8 + 0.2 * Math.abs(Math.cos(f.ph)));
-          f.x = clamp(f.x0 + Math.sin(f.ph) * f.amp, 24, S.w - 24); f.rot = Math.cos(f.ph) * LEAF_TURN;
+          f.x = clamp(f.x0 + Math.sin(f.ph) * f.amp, 24, S.w - 24); f.rot = f.lie * LEAF_LEAN + Math.cos(f.ph) * LEAF_TURN;
           S.dirty = true;
           if (f.y >= restAt(f)) land(f);
         }
@@ -385,7 +391,7 @@ function Leaves() {
   const inks = (pl: Place) => { const pal = paletteOf(pl.palette); return { "--ink": pal.print, "--paper": pal.sky[1] } as CSSProperties; };
   return (
     <main className={"leaves" + (open ? " reading" : "")} ref={box} style={LEAVES_SKY ? { background: skyCss } : undefined} onPointerDown={e => { if (!(e.target as Element).closest(".leaf, .leaf-slip")) setOpen(null); }}>
-      <p className="lede">{fresh.length ? "what people have kept since you last looked. catch a leaf to read it." : standin ? "nothing new since you last looked. these fell from the sample plants." : ""}</p>
+      <p className="lede">{fresh.length ? "what people have kept since you last looked. catch a leaf to read it." : ""}</p>
       <canvas className="fall" aria-hidden="true" />
       {items.map(({ thing, place }) => (
         <button key={thing.id} type="button" className="leaf" style={inks(place)} ref={b => { if (b) els.current.set(thing.id, b); else els.current.delete(thing.id); }}
@@ -423,24 +429,148 @@ type Spot = { place: Place; x: number; y: number };
 function layOut(places: Place[]): Spot[] {
   const out: Spot[] = [], order = [...places.filter(p => p.sample), ...places.filter(isMine), ...places.filter(p => !p.sample && !isMine(p)).sort((a, b) => (a.id < b.id ? -1 : 1))];
   for (const place of order) {
-    let x = place.mx, y = place.my, n = 0;
-    const turn = (hash(place.id) % 628) / 100;
-    while (n < 40 && out.some(o => Math.hypot(o.x - x, (o.y - y) * 1.5) < MAP_SLOT * 0.62)) { n++; x = place.mx + Math.cos(turn + n * 2.4) * MAP_SLOT * 0.34 * n; y = place.my + Math.sin(turn + n * 2.4) * MAP_SLOT * 0.24 * n; }
+    /* Closer than its slot says, and a little astray from it, so the garden has no rows and its plants overlap. */
+    const h = hash(place.id), turn = (h % 628) / 100, stray = MAP_SLOT * MAP_STRAY * MAP_CROWD;
+    const hx = place.mx * MAP_CROWD + (((h >>> 3) % 1000) / 500 - 1) * stray, hy = place.my * MAP_CROWD + (((h >>> 13) % 1000) / 500 - 1) * stray;
+    let x = hx, y = hy, n = 0;
+    /* Nobody stands off alone: a plant with no neighbour walks in toward the others until it has one. */
+    if (out.length) {
+      const cx = out.reduce((t, o) => t + o.x, 0) / out.length, cy = out.reduce((t, o) => t + o.y, 0) / out.length;
+      for (let i = 0; i < 80 && !out.some(o => Math.hypot(o.x - x, o.y - y) < MAP_SLOT * MAP_NEAR); i++) { x += (cx - x) * 0.06; y += (cy - y) * 0.06; }
+    }
+    const ax = x, ay = y;
+    while (n < 60 && out.some(o => Math.hypot(o.x - x, (o.y - y) * 1.4) < MAP_SLOT * MAP_APART)) { n++; x = ax + Math.cos(turn + n * 2.4) * MAP_SLOT * 0.12 * n; y = ay + Math.sin(turn + n * 2.4) * MAP_SLOT * 0.09 * n; }
     out.push({ place, x, y });
   }
   return out;
 }
+/** How high the made-up ground is at a spot: rolling land, with a hill under every plant. */
+function heightAt(x: number, y: number, near: Spot[]) {
+  const T = MAP_TERRAIN_SCALE, k = 1 / (2 * MAP_HILL_SPREAD * MAP_HILL_SPREAD);
+  let h = ground(x / T, y / T) * 0.5 + ground(x / T * 2.3 + 40, y / T * 2.3) * 0.18;
+  for (const o of near) { const dx = x - o.x, dy = y - o.y; h += MAP_HILL_HEIGHT * Math.exp(-(dx * dx + dy * dy * 1.6) * k); }
+  return h;
+}
+const rgbOf = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const grain = (ix: number, iy: number, k: number) => { let n = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(k, 2246822519)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+/** One square of the garden's ground, a grain to a pixel: drifts of flowers and dark foliage where the land is high
+    enough, nothing where it is low. Near a plant the flowers are in that plant's colour, so the garden says whose it is. */
+function groundTile(tx: number, ty: number, spots: Spot[], stands: { x: number; y: number }[]): HTMLCanvasElement {
+  const C = MAP_GROUND_CELL, N = Math.round(MAP_GROUND_TILE / C), cv = document.createElement("canvas"); cv.width = cv.height = N;
+  const g = cv.getContext("2d")!, im = g.createImageData(N, N), d = im.data, reach = MAP_HILL_SPREAD * 3.2 + MAP_GROUND_TILE;
+  const mx = (tx + 0.5) * MAP_GROUND_TILE, my = (ty + 0.5) * MAP_GROUND_TILE;
+  const near = spots.filter(o => Math.abs(o.x - mx) < reach && Math.abs(o.y - my) < reach).map(o => ({ ...o, rgb: rgbOf(paletteOf(o.place.palette).sky[0]) }));
+  const flowers = MAP_FLOWERS.map(rgbOf), greens = MAP_FOLIAGE.map(rgbOf), by = MAP_GROUND_TILE / 2 + MAP_MOSS_REACH;
+  const close = stands.filter(o => Math.abs(o.x - mx) < by && Math.abs(o.y - my) < by);
+  /* How far the nearest plant is, worked out once for every four grains each way: it changes slowly. */
+  const NB = Math.ceil(N / 4), nearBy = new Float32Array(NB * NB);
+  for (let b = 0; b < NB; b++) for (let a = 0; a < NB; a++) {
+    const x = (tx * N + a * 4 + 2) * C, y = (ty * N + b * 4 + 2) * C; let least = 1e9;
+    for (const o of close) { const far = Math.hypot(x - o.x, (y - o.y + MAP_PIECE_PX * 0.3) * 0.8); if (far < least) least = far; }
+    nearBy[b * NB + a] = least;
+  }
+  /* The slow things (the lie of the land, where the drifts are) are worked out every fourth grain and read between. */
+  const Q = 4, NQ = Math.ceil(N / Q) + 2;
+  const lay = (fn: (x: number, y: number) => number) => { const a = new Float32Array(NQ * NQ); for (let b = 0; b < NQ; b++) for (let e = 0; e < NQ; e++) a[b * NQ + e] = fn((tx * N + e * Q + 0.5) * C, (ty * N + b * Q + 0.5) * C); return a; };
+  const at = (a: Float32Array, i: number, j: number) => { const u = i / Q, v = j / Q, e = u | 0, b = v | 0, fu = u - e, fv = v - b, k = b * NQ + e; return (a[k] * (1 - fu) + a[k + 1] * fu) * (1 - fv) + (a[k + NQ] * (1 - fu) + a[k + NQ + 1] * fu) * fv; };
+  const D = MAP_DRIFT_SCALE;
+  const fH = lay((x, y) => heightAt(x, y, near)), fFine = lay((x, y) => ground(x / 36, y / 36)), fWarp = lay((x, y) => ground(x / 36 + 50, y / 36));
+  const fMound = lay((x, y) => ground(x / D + 9, y / D - 4)), fAbove = lay((x, y) => ground(x / D + 9, (y - MAP_MOUND_SHADE) / D - 4));
+  const fLeafy = lay((x, y) => ground(x / 130 - 7, y / 130 + 2)), fStray = lay((x, y) => ground(x / 90 + 20, y / 90));
+  for (let j = 0, i4 = 0; j < N; j++) for (let i = 0; i < N; i++, i4 += 4) {
+    const ix = tx * N + i, iy = ty * N + j, x = (ix + 0.5) * C, y = (iy + 0.5) * C;
+    /* The green is not a floor. It gathers under and round the plants as loose grains and thins away to nothing,
+       so most of the map stays open and dark, with the topography lines on it. */
+    const closest = nearBy[(j >> 2) * NB + (i >> 2)], moss = clamp(1 - closest / MAP_MOSS_REACH, 0, 1);
+    const edge = (at(fH, i, j) - MAP_GARDEN_FROM) / MAP_GARDEN_EDGE;
+    if (edge < 0.05 || grain(ix, iy, 1) > Math.pow(moss, 1.3) * MAP_MOSS_COVER * (0.55 + 0.9 * (at(fLeafy, i, j) * 0.5 + 0.5))) continue;
+    const fine = at(fFine, i, j), r = grain(ix, iy, 2), r3 = grain(ix, iy, 3);
+    /* A drift of flowers is a low mound, lit from above: thick with flowers at its middle and thinning into the green
+       at its rim, paler on its upper side, dimmer on its lower, with a shadow on the ground below it. */
+    /* Round each plant the ground is a clearing of dark green with no flowers, so the plant is what you see there. */
+    const clear = clamp(1 - closest / MAP_CLEARING, 0, 1);
+    const mound = at(fMound, i, j) + fine * 0.16 - MAP_DRIFT_FROM - clear * 1.2;
+    const above = at(fAbove, i, j) + fine * 0.16 - MAP_DRIFT_FROM;
+    const leafy = at(fLeafy, i, j) * 0.5 + fine * 0.3 + (r - 0.5) * 0.5 + 0.42 - clear * 0.3;
+    let c = greens[Math.floor(clamp(leafy - (mound <= 0 && above > 0 ? 0.3 + above * 2 : 0), 0, 0.999) * greens.length)], lit = 0.84 + 0.3 * r3;
+    if (mound > 0 && r < Math.pow(clamp(mound / MAP_MOUND_RISE, 0, 1), 0.75) * (1 - MAP_FLOWER_GAPS)) {
+      let base: number[] | null = null;
+      if (!base) {
+        /* One colour to a patch: the colour of whichever of the scattered patch middles is nearest. */
+        const P = MAP_DRIFT_PATCH, wx = x + fine * 40, wy = y + at(fWarp, i, j) * 40, px = Math.floor(wx / P), py = Math.floor(wy / P);
+        let pick = 0, least = Infinity;
+        for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+          const far = Math.hypot((px + a + grain(px + a, py + b, 4)) * P - wx, (py + b + grain(px + a, py + b, 5)) * P - wy);
+          if (far < least) { least = far; pick = Math.floor(grain(px + a, py + b, 6) * flowers.length); }
+        }
+        base = flowers[pick];
+      }
+      const sun = clamp(0.5 + (mound - above) * 5 + (r3 - 0.5) * 0.7, 0, 1);      // 1 on the lit side, 0 on the far side
+      c = sun > 0.5 ? base.map(v => v + (255 - v) * (sun - 0.5) * 0.9) : base.map((v, n) => v + (greens[1][n] - v) * (0.5 - sun) * 1.1);
+      lit = 0.92 + 0.14 * r3;
+    } else if (grain(ix, iy, 11) < MAP_STRAY_FLOWERS * clamp(at(fStray, i, j) + 0.35, 0, 1)) {
+      c = flowers[Math.floor(grain(ix, iy, 12) * flowers.length)];                 // and a few flowers stray into the green
+    }
+    d[i4] = Math.min(255, c[0] * lit); d[i4 + 1] = Math.min(255, c[1] * lit); d[i4 + 2] = Math.min(255, c[2] * lit); d[i4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  return cv;
+}
+/** Where the benches stand: here and there in the garden, never at the foot of a plant. They are only somewhere to stop. */
+function benchesIn(spots: Spot[], stands: { x: number; y: number }[]): { x: number; y: number; flip: boolean; n: number }[] {
+  if (!spots.length) return [];
+  const E = MAP_BENCH_EVERY, R = MAP_BENCH_REACH, out: { x: number; y: number; flip: boolean; n: number }[] = [];
+  const x0 = Math.floor((Math.min(...spots.map(o => o.x)) - R) / E), x1 = Math.ceil((Math.max(...spots.map(o => o.x)) + R) / E);
+  const y0 = Math.floor((Math.min(...spots.map(o => o.y)) - R) / E), y1 = Math.ceil((Math.max(...spots.map(o => o.y)) + R) / E);
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+    if (grain(i, j, 7) > MAP_BENCH_CHANCE) continue;
+    const x = (i + 0.15 + grain(i, j, 8) * 0.7) * E, y = (j + 0.15 + grain(i, j, 9) * 0.7) * E;
+    if (heightAt(x, y, spots) < MAP_GARDEN_FROM + MAP_GARDEN_EDGE * 1.5) continue;
+    if (stands.some(o => Math.hypot(o.x - x, o.y - y) < MAP_BENCH_CLEAR)) continue;
+    if (!stands.some(o => Math.hypot(o.x - x, o.y - y) < MAP_MOSS_REACH * 0.8)) continue;   // a bench is among the plants, not out in the dark
+    out.push({ x, y, flip: grain(i, j, 10) < 0.5, n: (i * 31 + j * 17) & 3 });
+  }
+  return out;
+}
+/* A bench is drawn once (a few times over, so they are not all the same print) in one pale ink, grainy like the rest. */
+const benchPics = new Map<number, string>();
+function benchPicture(n: number): string {
+  const had = benchPics.get(n); if (had) return had;
+  const S = 240, cv = document.createElement("canvas"); cv.width = cv.height = S;
+  const g = cv.getContext("2d", { willReadFrequently: true })!, rand = randOf(900 + n), w = () => (rand() - 0.5) * 3;
+  g.strokeStyle = g.fillStyle = MAP_BENCH_INK; g.lineCap = g.lineJoin = "round";
+  const line = (x1: number, y1: number, x2: number, y2: number, lw: number) => { g.lineWidth = lw; g.beginPath(); g.moveTo(x1 + w(), y1 + w()); g.lineTo(x2 + w(), y2 + w()); g.stroke(); };
+  line(52, 62, 196, 62, 9);                                                          // the top of the back
+  for (let x = 58; x <= 190; x += 16.5) line(x, 64, x, 128, 5);                      // its slats
+  line(52, 60, 52, 132, 7); line(196, 60, 196, 132, 7);
+  g.beginPath(); g.moveTo(50, 126); g.lineTo(198, 126); g.lineTo(180, 158); g.lineTo(30, 158); g.closePath(); g.fill();   // the seat
+  line(52, 100, 28, 112, 7); line(28, 112, 30, 158, 6); line(196, 100, 178, 112, 7); line(178, 112, 180, 158, 6);         // the arms
+  line(32, 158, 32, 206, 7); line(178, 158, 178, 206, 7); line(196, 128, 196, 186, 6); line(58, 160, 58, 186, 5);         // the legs
+  line(32, 190, 178, 190, 4);
+  const im = g.getImageData(0, 0, S, S), d = im.data, nz = noiseOf(77 + n);
+  for (let y = 0, i = 3; y < S; y++) for (let x = 0; x < S; x++, i += 4) if (d[i]) d[i] *= (rand() < RISO_GRAIN * (0.6 + nz.many(x / 60, y / 60)) ? 0.2 : 1) * (0.84 + 0.16 * rand());
+  g.putImageData(im, 0, 0);
+  /* Laid in the ground's grains, like the plants. */
+  const B = Math.round(MAP_BENCH_PX / MAP_GROUND_CELL), small = document.createElement("canvas"); small.width = small.height = B;
+  const sg = small.getContext("2d", { willReadFrequently: true })!; sg.drawImage(cv, 0, 0, B, B);
+  const sm = sg.getImageData(0, 0, B, B), q = sm.data, inkC = rgbOf(MAP_BENCH_INK);
+  for (let y = 0, i = 0; y < B; y++) for (let x = 0; x < B; x++, i += 4) {
+    const on = q[i + 3] / 255 > 0.3 + grain(x, y, 40 + n) * 0.3, lit = 0.86 + 0.14 * grain(x, y, 50 + n);
+    q[i] = inkC[0] * lit; q[i + 1] = inkC[1] * lit; q[i + 2] = inkC[2] * lit; q[i + 3] = on ? 255 : 0;
+  }
+  sg.putImageData(sm, 0, 0);
+  const url = small.toDataURL(); benchPics.set(n, url); return url;
+}
+
 /** The topography lines: made-up ground with a hill under every plant, one line at each whole step of height. */
 function drawLines(g: CanvasRenderingContext2D, W: number, H: number, cam: { x: number; y: number; z: number }, spots: Spot[], dpr: number) {
   /* This is the plate for the print (ink.ts): the lines are solid things, in the red channel. */
   const s = MAP_CONTOUR_CELL_PX, cols = Math.ceil(W / s) + 2, rows = Math.ceil(H / s) + 2, field = new Float32Array(cols * rows);
-  const T = MAP_TERRAIN_SCALE, k = 1 / (2 * MAP_HILL_SPREAD * MAP_HILL_SPREAD), reach = MAP_HILL_SPREAD * 3.2;
+  const reach = MAP_HILL_SPREAD * 3.2;
   const near = spots.filter(o => Math.abs(o.x - cam.x) < W / cam.z / 2 + reach && Math.abs(o.y - cam.y) < H / cam.z / 2 + reach);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = cam.x + (i * s - W / 2) / cam.z, y = cam.y + (j * s - H / 2) / cam.z;
-    let h = ground(x / T, y / T) * 0.5 + ground(x / T * 2.3 + 40, y / T * 2.3) * 0.18;
-    for (const o of near) { const dx = x - o.x, dy = y - o.y; h += MAP_HILL_HEIGHT * Math.exp(-(dx * dx + dy * dy * 1.6) * k); }
-    field[j * cols + i] = h / MAP_CONTOUR_INTERVAL;
+    field[j * cols + i] = heightAt(x, y, near) / MAP_CONTOUR_INTERVAL;
   }
   const path = new Path2D();
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
@@ -459,15 +589,139 @@ function drawLines(g: CanvasRenderingContext2D, W: number, H: number, cam: { x: 
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineWidth = MAP_CONTOUR_WIDTH_PX; g.lineJoin = g.lineCap = "round"; g.strokeStyle = "#f00"; g.stroke(path);
 }
 
-/** A plant on the map is its window, exactly as it hangs on the wall. */
-function MapPlant({ spot }: { spot: Spot }) {
-  return <div className="map-plant" style={{ left: spot.x, top: spot.y, width: MAP_PLANT_PX }}><WindowOn place={spot.place} /></div>;
+/* A plant on the map is the whole plant, standing straight on the ground with no window round it: printed as it is on
+   its own page, then in the two inks of the leaves (its sky first, spread a little, then its ink over that). A
+   photograph that runs off its page at the foot is faded out there, so nothing ends in a straight edge. */
+const plantPics = new Map<string, string>();
+function plantPicture(place: Place): string {
+  const pal = paletteOf(place.palette), n = keptOf(place).length, key = `${photosReady()}|${place.id}|${place.plant}|${n}|${place.palette}`, had = plantPics.get(key);
+  if (had) return had;
+  const T = MAP_PRINT_PX, seed = hash(place.id), tree = grow(place.plant, seed, n);
+  let k: number, ox: number, oy: number;
+  if (tree.photo) { const [bx, by, bw, bh] = tree.photo.box; k = (T * 0.9) / Math.max(bw, bh); ox = T / 2 - (bx + bw / 2) * k; oy = T * 0.95 - (by + bh) * k; }
+  else { const sp = span(tree, 0); k = (T * 0.9) / Math.max(sp.up, sp.left + sp.right); ox = T / 2 + ((sp.left - sp.right) / 2) * k; oy = T * 0.94; }
+  const make = () => { const c = document.createElement("canvas"); c.width = c.height = T; return c; };
+  const plate = make(), out = make(), og = out.getContext("2d", { willReadFrequently: true })!;
+  paint(plate.getContext("2d")!, tree, { w: T, h: T, dpr: 1, k, ox, oy, tilt: 0, g: 99, seed, bare: true });
+  if (!leafInk?.alive) leafInk = new Ink(document.createElement("canvas"));
+  leafInk.canvas.width = leafInk.canvas.height = T;
+  leafInk.load(plate);
+  leafInk.print({ ink: pal.print, leaf: Math.max(PRINT_LEAF * k, PRINT_LEAF_MIN_PX), wind: 0, ground: oy, time: 0, seed, dpr: 1 });
+  /* The first ink's outline: the print itself, spread until its lines and leaves run together into one shape. */
+  og.filter = `blur(${T * MAP_PAPER_SPREAD}px)`; for (let i = 0; i < 5; i++) og.drawImage(leafInk.canvas, 0, 0); og.filter = "none";
+  const im = og.getImageData(0, 0, T, T), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = clamp((d[i] - 70) * 6, 0, 255); og.putImageData(im, 0, 0);
+  const print = make(), pg = print.getContext("2d")!; pg.drawImage(leafInk.canvas, 0, 0);
+  if (tree.photo) for (const c of [og, pg]) { const fade = c.createLinearGradient(0, T * 0.8, 0, T * 0.955); fade.addColorStop(0, "#000"); fade.addColorStop(1, "rgba(0,0,0,0)"); c.globalCompositeOperation = "destination-in"; c.fillStyle = fade; c.fillRect(0, 0, T, T); }
+  /* Then it is laid in the same grains as the ground it stands in, so it is part of the garden and not something set
+     down on it: its two colours mixed grain by grain as the print is dense or open, paler along its top where the light
+     falls, going into the green toward its foot and under its overhangs, thinning out at its edge, with its shadow on
+     the ground at its foot. */
+  const G = Math.round(MAP_PLANT_PX / MAP_GROUND_CELL), small = document.createElement("canvas"); small.width = small.height = G;
+  const sg = small.getContext("2d", { willReadFrequently: true })!;
+  sg.filter = `blur(${MAP_PLANT_SOFT * 2}px)`; sg.drawImage(print, 0, 0, G, G); const mask = sg.getImageData(0, 0, G, G).data;
+  sg.clearRect(0, 0, G, G); sg.filter = "blur(1.3px)"; sg.drawImage(print, 0, 0, G, G); sg.filter = "none"; const tone = sg.getImageData(0, 0, G, G).data;
+  const res = sg.createImageData(G, G), o = res.data, inkC = rgbOf(pal.print), skyC = rgbOf(pal.sky[0]), greens = MAP_FOLIAGE.map(rgbOf);
+  const m = (x: number, y: number) => (x < 0 || y < 0 || x >= G || y >= G ? 0 : mask[(y * G + x) * 4 + 3] / 255);
+  const fx = G / 2, fy = (oy / T) * G, lift = Math.round(G * 0.03);
+  for (let y = 0, i4 = 0; y < G; y++) for (let x = 0; x < G; x++, i4 += 4) {
+    const r = grain(x, y, seed), r2 = grain(x, y, seed + 1), r3 = grain(x, y, seed + 2), here = m(x, y);
+    let c: number[] | null = null;
+    const sx = (x - fx) / (G * 0.2), sy = (y - fy) / (G * 0.045), shade = 1 - sx * sx - sy * sy;
+    if (shade > r * 0.9) c = greens[r2 < 0.5 ? 0 : 1];
+    /* No outline and no filled shape: a grain is laid only where the plant's own print has ink, as often as the print
+       is dense there, so the plant is a gathering of grains that the ground shows through and that thins out at its
+       edges. Its upper sides are pale, its under sides dim and green; a few grains are the plant's ink. */
+    const dense = Math.min(1, (tone[i4 + 3] / 255) * MAP_PLANT_FILL);
+    if (dense > 0.06 + r * 0.94) {
+      const up = m(x, y - lift * 2), low = clamp((y / G - 0.74) * 1.7, 0, 0.5);
+      const sun = clamp(MAP_PLANT_LIGHT + (here - up) * 2.2 + (r3 - 0.5) * 0.7, 0, 1);
+      c = sun > 0.5 ? skyC.map(v => v + (255 - v) * (sun - 0.5) * 0.8) : skyC.map((v, n) => v + (greens[2][n] - v) * (0.5 - sun) * 1.0);
+      if (r2 < MAP_PLANT_INK * (0.3 + dense * 0.5)) c = inkC;
+      else if (r2 > 1 - low) c = greens[1 + Math.floor(r3 * 3)];                                        // the green it stands in
+    }
+    if (!c) continue;
+    const lit = (dense > 0.06 + r * 0.94 ? 0.97 : 0.86) + 0.2 * grain(x, y, seed + 3);
+    o[i4] = Math.min(255, c[0] * lit); o[i4 + 1] = Math.min(255, c[1] * lit); o[i4 + 2] = Math.min(255, c[2] * lit); o[i4 + 3] = 255;
+  }
+  sg.putImageData(res, 0, 0);
+  const url = small.toDataURL(); plantPics.set(key, url);
+  return url;
+}
+/** Things on the map sit on the ground's own grid of grains, so their grains and the ground's line up. */
+const onGrain = (v: number) => Math.round(v / MAP_GROUND_CELL) * MAP_GROUND_CELL;
+/* What stands on the map is not one plant a person but one for every page they have kept from: a small plant of their
+   kind for each link, scattered round their spot and in among their neighbours'. Someone who has kept nothing yet has
+   just the one. Point at one and it says what it holds; click it to choose between their plant and the page. */
+type Piece = { key: string; place: Place; thing?: Thing; x: number; y: number; size: number; flip: boolean; first: boolean };
+function piecesOf(spots: Spot[]): Piece[] {
+  const out: Piece[] = [];
+  for (const { place, x, y } of spots) {
+    const kept = keptOf(place).slice(-MAP_PIECES_MAX), h = hash(place.id), turn = (h % 628) / 100;
+    if (!kept.length) { out.push({ key: place.id, place, x, y, size: MAP_PIECE_PX, flip: false, first: true }); continue; }
+    kept.forEach((thing, i) => {
+      const r = i ? MAP_SCATTER * (0.5 + 0.5 * Math.sqrt(i)) : 0, a = turn + i * 2.4, g = hash(thing.id);
+      out.push({ key: place.id + "/" + thing.id, place, thing, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.72, size: MAP_PIECE_PX * (0.78 + ((g % 100) / 100) * 0.44), flip: (g & 256) > 0, first: i === 0 });
+    });
+  }
+  return out;
+}
+/** Each person's plant is printed once, a moment after the map opens and one after another, and used for all their pieces. */
+function usePlantPictures(spots: Spot[]): Record<string, string> {
+  const [photos, setPhotos] = useState(photosReady()), [pics, setPics] = useState<Record<string, string>>({});
+  useEffect(() => whenPhoto(() => setPhotos(photosReady())), []);
+  const sig = spots.map(o => `${o.place.id}.${o.place.plant}.${o.place.palette}.${keptOf(o.place).length}`).join("|");
+  useEffect(() => {
+    const ts = spots.map((o, i) => setTimeout(() => { const src = plantPicture(o.place); setPics(p => (p[o.place.id] === src ? p : { ...p, [o.place.id]: src })); }, 40 + i * 45));
+    return () => ts.forEach(clearTimeout);
+  }, [sig, photos]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return pics;
+}
+function MapPiece({ piece, src, open, onPick, onLook }: { piece: Piece; src?: string; open: boolean; onPick: (p: Piece, e: { clientX: number; clientY: number }) => void; onLook: (p: Piece | null) => void }) {
+  const { place, thing, size } = piece, mine = isMine(place), here = mine && piece.first;
+  const says = thing ? thing.title || firstWords(thing.text ?? "", LEAF_TAG_WORDS) : nameOf(place);
+  const about = thing ? [thing.site, mine ? "your plant" : nameOf(place)].filter(Boolean).join(" · ") : mine ? "yours" : "";
+  return (
+    <div className={"map-plant" + (here ? " mine" : "") + (src ? " in" : "") + (open && thing ? " open" : "")} style={{ left: piece.x - size / 2, top: piece.y - size * 0.9, width: size, transform: "none", zIndex: here ? 900000 : 100000 + Math.round(piece.y) }}>
+      {here && <span className="here" aria-hidden="true" />}
+      {src && <img src={src} alt="" draggable={false} style={piece.flip ? { transform: "scaleX(-1)" } : undefined} />}
+      <button type="button" className="hit" onClick={e => (thing ? onPick(piece, e) : openPlant(place.id))} onPointerEnter={() => onLook(piece)} onPointerLeave={() => onLook(null)} aria-label={`${says}, ${nameOf(place)}`}>
+        <span className="tag"><span className="who-name">{here && !thing ? "your plant" : says}</span>{about && <span className="who-about">{about}</span>}</span>
+      </button>
+    </div>
+  );
 }
 
 function PlantMap() {
   const s = usePlaces(); useFriends();
-  const box = useRef<HTMLElement>(null), world = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null), world = useRef<HTMLDivElement>(null), soil = useRef<HTMLDivElement>(null);
   const spots = useMemo(() => layOut(allPlaces()), [s.version]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const pieces = useMemo(() => piecesOf(spots), [spots]);
+  const benches = useMemo(() => benchesIn(spots, pieces), [spots, pieces]);
+  const pics = usePlantPictures(spots);
+  const livePieces = useRef(pieces); livePieces.current = pieces;
+  const [card, setCard] = useState<{ piece: Piece; x: number; y: number; up: boolean } | null>(null);
+  /* Sitting on a bench. Your blob sits there, where everyone on the map can see it, and the plants round the bench
+     show what they hold. Look at one of them and your blob goes over to it, so whoever else is sitting can see what
+     you are looking at; theirs does the same. Nothing is said. */
+  const [seat, setSeat] = useState<{ x: number; y: number } | null>(null), [look, setLook] = useState<Piece | null>(null);
+  const seated = useRef(seat); seated.current = seat;
+  const bx = (b: { x: number }) => b.x, by = (b: { y: number }) => b.y - MAP_BENCH_PX * 0.3;        // where on a bench a blob sits
+  const sit = (b: { x: number; y: number } | null) => {
+    setSeat(b); setLook(null);
+    if (b) { const c = cam.current!; c.x = b.x; c.y = b.y - 40; draw.current(); iAmAt("map", bx(b) / MAP_SLOT, by(b) / MAP_SLOT, true); }
+  };
+  const lookAt = (p: Piece | null) => {
+    const b = seated.current; if (!b) return;
+    const near = p && Math.hypot(p.x - b.x, p.y - b.y) < MAP_SIT_REACH ? p : null; setLook(near);
+    if (near) iAmAt("map", near.x / MAP_SLOT, (near.y - near.size * 0.45) / MAP_SLOT, true); else iAmAt("map", bx(b) / MAP_SLOT, by(b) / MAP_SLOT, true);
+  };
+  const others = peopleIn("map").map(who => ({ ...who, x: who.x * MAP_SLOT, y: who.y * MAP_SLOT }));
+  const isOpen = (o: Piece) => (!!seat && Math.hypot(o.x - seat.x, o.y - seat.y) < MAP_SIT_REACH) || others.some(w => Math.hypot(w.x - o.x, w.y - (o.y - o.size * 0.45)) < 6);
+  const pick = (piece: Piece, e: { clientX: number; clientY: number }) => {
+    const r = box.current!.getBoundingClientRect(), up = e.clientY - r.top > r.height * 0.5;
+    setCard({ piece, x: clamp(e.clientX - r.left - 165, 14, Math.max(14, r.width - 344)), y: e.clientY - r.top + (up ? -18 : 18), up });
+  };
+  const tiles = useRef(new Map<string, HTMLCanvasElement>());
   const live = useRef(spots); live.current = spots;
   const cam = useRef<{ x: number; y: number; z: number } | null>(null);
   if (!cam.current) { const me = spots.find(o => isMine(o.place)); cam.current = { x: me?.x ?? 0, y: (me?.y ?? 0) + 20, z: MAP_ZOOM_START }; }
@@ -488,6 +742,17 @@ function PlantMap() {
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = plate.width = Math.round(w * dpr); cv.height = plate.height = Math.round(h * dpr); }
       world.current!.style.transform = `translate(${w / 2 - c.x * c.z}px, ${h / 2 - c.y * c.z}px) scale(${c.z})`;
       drawLines(g, w, h, c, live.current, dpr);
+      /* The ground is laid a few squares at a time, nearest the middle first; squares left far behind are taken up. */
+      const TS = MAP_GROUND_TILE, a0 = Math.floor((c.x - w / 2 / c.z) / TS), a1 = Math.floor((c.x + w / 2 / c.z) / TS), b0 = Math.floor((c.y - h / 2 / c.z) / TS), b1 = Math.floor((c.y + h / 2 / c.z) / TS);
+      const want: [number, number][] = [];
+      for (let ty = b0; ty <= b1; ty++) for (let tx = a0; tx <= a1; tx++) if (!tiles.current.has(tx + "," + ty)) want.push([tx, ty]);
+      want.sort((p, q) => Math.hypot((p[0] + 0.5) * TS - c.x, (p[1] + 0.5) * TS - c.y) - Math.hypot((q[0] + 0.5) * TS - c.x, (q[1] + 0.5) * TS - c.y));
+      for (const [tx, ty] of want.slice(0, 3)) {
+        const t = groundTile(tx, ty, live.current, livePieces.current); t.style.left = tx * TS + "px"; t.style.top = ty * TS + "px"; t.style.width = t.style.height = TS + 0.6 + "px";
+        soil.current!.append(t); tiles.current.set(tx + "," + ty, t);
+      }
+      for (const [key, t] of tiles.current) { const [tx, ty] = key.split(",").map(Number); if (tx < a0 - 3 || tx > a1 + 3 || ty < b0 - 3 || ty > b1 + 3) { t.remove(); tiles.current.delete(key); } }
+      if (want.length > 3) raf = requestAnimationFrame(paint);
       /* The lines are printed like the plants: bitten at the edge, grainy, with dust on the paper. */
       ink.load(plate); ink.print({ ink: MAP_INK, leaf: 8 * dpr, wind: 0, ground: plate.height, time: 0, seed: 11, dpr });
     };
@@ -499,7 +764,7 @@ function PlantMap() {
     let from: { x: number; y: number } | null = null;
     const down = (e: PointerEvent) => { if (e.button === 0) { from = { x: e.clientX, y: e.clientY }; moved = 0; } };
     const move = (e: PointerEvent) => {
-      const here = at(e); iAmAt("map", here.x / MAP_SLOT, here.y / MAP_SLOT);
+      const here = at(e); if (!seated.current) iAmAt("map", here.x / MAP_SLOT, here.y / MAP_SLOT);
       if (!from) return;
       const dx = e.clientX - from.x, dy = e.clientY - from.y; moved += Math.abs(dx) + Math.abs(dy);
       if (moved < 5) return;
@@ -511,7 +776,7 @@ function PlantMap() {
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       if (e.ctrlKey || e.metaKey) {
-        const p = at(e), z = clamp(c.z * Math.exp(-e.deltaY * 0.01), MAP_ZOOM_MIN, MAP_ZOOM_MAX);
+        const p = at(e), z = clamp(c.z * Math.exp(-e.deltaY * 0.01), Math.max(MAP_ZOOM_MIN, MAP_GARDEN_ZOOM_MIN), MAP_ZOOM_MAX);
         c.x = p.x - (p.x - c.x) * (c.z / z); c.y = p.y - (p.y - c.y) * (c.z / z); c.z = z;
       } else { c.x += e.deltaX / c.z; c.y += e.deltaY / c.z; }
       draw.current();
@@ -530,15 +795,34 @@ function PlantMap() {
       el.removeEventListener("click", click, true); el.removeEventListener("wheel", wheel); removeEventListener("keydown", key);
     };
   }, []);
-  useEffect(() => { draw.current(); }, [spots]);
+  useEffect(() => { for (const t of tiles.current.values()) t.remove(); tiles.current.clear(); draw.current(); }, [spots]);
   const home = () => { const me = live.current.find(o => isMine(o.place)), c = cam.current!; if (me) { c.x = me.x; c.y = me.y + 20; draw.current(); } };
   return (
-    <main className="plant-map" ref={box}>
+    <main className="plant-map" ref={box} onPointerDown={e => { if (card && !(e.target as Element).closest(".leaf-slip")) setCard(null); }}>
       <div className="world" ref={world}>
-        {spots.map(o => <MapPlant key={o.place.id} spot={o} />)}
-        {peopleIn("map").map(who => <svg key={who.pid} className="map-who" style={{ left: who.x * MAP_SLOT, top: who.y * MAP_SLOT }} width={1} height={1} aria-hidden="true"><g className="who"><Blob i={who.p} /></g></svg>)}
+        <div className="soil" ref={soil} aria-hidden="true" />
+        {benches.map(b => { const mineHere = seat?.x === b.x && seat?.y === b.y; return (
+          <img key={b.x + "," + b.y} className={"bench" + (mineHere ? " sat" : "")} src={benchPicture(b.n)} alt={mineHere ? "the bench you are sitting on. get up" : "a bench. sit down"} role="button" tabIndex={0} draggable={false}
+            onClick={() => sit(mineHere ? null : b)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sit(mineHere ? null : b); } }}
+            style={{ left: onGrain(b.x - MAP_BENCH_PX / 2), top: onGrain(b.y - MAP_BENCH_PX * 0.86), width: onGrain(MAP_BENCH_PX), zIndex: 100000 + Math.round(b.y), transform: `scaleX(${b.flip ? -1 : 1})` }} />
+        ); })}
+        {seat && <svg className="map-who me" style={{ left: (look ? look.x : bx(seat)) - (others.some(w => Math.hypot(w.x - bx(seat), w.y - by(seat)) < 6) && !look ? 34 : 0), top: look ? look.y - look.size * 0.45 : by(seat), zIndex: 950000 }} width={1} height={1} aria-hidden="true"><g className="who"><Blob i={myLight} /></g></svg>}
+        {pieces.map(o => <MapPiece key={o.key} piece={o} src={pics[o.place.id]} open={isOpen(o)} onPick={pick} onLook={lookAt} />)}
+        {others.map(who => <svg key={who.pid} className="map-who" style={{ left: who.x + (seat && Math.hypot(who.x - bx(seat), who.y - by(seat)) < 6 ? 34 : 0), top: who.y, zIndex: 940000 }} width={1} height={1} aria-hidden="true"><g className="who"><Blob i={who.p} /></g></svg>)}
       </div>
-      <p className="lede">everyone's plants, yours among them. drag to wander.</p>
+      <p className="lede">{seat ? "you are sitting. the plants round you show what they hold." : "everyone's plants, yours among them: one for every page kept. sit on a bench to look round."}</p>
+      {seat && <button type="button" className="get-up" onClick={() => sit(null)}>get up</button>}
+      {card && card.piece.thing && (() => { const { place, thing } = card.piece as Piece & { thing: Thing }, pal = paletteOf(place.palette); return (
+        <aside className={"leaf-slip" + (card.up ? " up" : "")} style={{ left: card.x, top: card.y, "--ink": pal.print, "--paper": pal.sky[1] } as CSSProperties}>
+          {thing.title && <p className="why" style={{ opacity: 1 }}>{thing.title}</p>}
+          <blockquote>{thing.text}</blockquote>
+          <p className="why">{place.sample ? "on a sample plant, " : thing.at ? `kept ${ago(thing.at)} on ` : "on "}{isMine(place) ? "your plant" : nameOf(place)}{thing.site ? ` · from ${thing.site}` : ""}</p>
+          <div className="row">
+            <button type="button" onClick={() => openPlant(place.id)}>{isMine(place) ? "go to your plant" : `go to ${nameOf(place)}`}</button>
+            {thing.url && <a href={thing.url} target="_blank" rel="noreferrer">open the page ↗</a>}
+          </div>
+        </aside>
+      ); })()}
       <button type="button" className="to-mine" onClick={home}>back to mine</button>
     </main>
   );

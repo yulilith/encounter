@@ -27,16 +27,21 @@ if (PLACES_APP_ORIGINS.includes(location.origin)) {
 const host = document.createElement("encounter-keep");
 host.style.cssText = "all: initial; position: fixed; z-index: 2147483646; left: 0; top: 0; pointer-events: none;";
 const root = host.attachShadow({ mode: "closed" });
+/* The button is an ink-bar label like the ones on a plant in the garden (places.css): Overprint capitals, cream on a dark
+   bar with rough edges and specks of grain. Overprint is read from this computer's fonts, as it is there. */
 root.innerHTML = `<style>
-  button, a, span { font: 14px/1.2 ui-rounded, "Avenir Next", system-ui, sans-serif; }
+  button, a, span { font: 400 12.5px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
   .b { position: fixed; transform: translate(-50%, calc(-100% - 10px)); pointer-events: auto; cursor: pointer; white-space: nowrap;
-       border: 2px solid #141414; border-radius: 999px; padding: 7px 15px; background: #c6ff3d; color: #141414; box-shadow: 3px 3px 0 #141414;
+       border: 0; border-radius: 0; padding: 7px 7px 2.5px; background: #131313; color: #fff7ea; filter: url(#enc-bar);
        animation: pop .18s cubic-bezier(.2, .8, .2, 1.6); }
-  .b.done { background: #fff; cursor: default; }
-  .b a { color: #d4006f; margin-left: 8px; }
+  .b.done { cursor: default; }
+  .b a { color: inherit; margin-left: 10px; text-underline-offset: 2px; }
   @keyframes pop { from { transform: translate(-50%, calc(-100% - 2px)) scale(.6); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .b { animation: none; } }
-</style>`;
+</style><svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="enc-bar" x="-5%" y="-15%" width="110%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 20 -3.4" result="m"/><feComposite in="d" in2="m" operator="in"/>
+</filter></svg>`;
 let button: HTMLElement | null = null, hideTimer = 0;
 const hide = () => { button?.remove(); button = null; };
 

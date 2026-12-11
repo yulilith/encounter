@@ -20,20 +20,20 @@
 
    The garden page has its own way of showing people, so this script stays out of it. */
 import { playhtml } from "playhtml";
-import { KEPT_STORE, ME_STORE, NEAR_HOLD_MS, NEAR_HOLD_RADIUS_PX, NEAR_PEEK_SIZE, NEAR_SYNC_MS, NEAR_OPACITY, NEAR_PEEK_PX, NEAR_REST, NEAR_ROOM, NEAR_SIZE_PX, PLACE_BEAT_MS, PLACE_GONE_MS, PLACE_PRESENCE_MS, PLACES_APP_URL, BLOB_RADIUS } from "../config";
-import { BLOBS, BLOB_CSS, blobDefs, blobMarkup } from "../places/blob";
+import { KEEP_MIN_CHARS, KEPT_STORE, ME_STORE, NEAR_KEPT_DATA, NEAR_KEPT_EACH, NEAR_KEPT_GAP_PX, NEAR_KEPT_MAX, NEAR_KEPT_PEOPLE, NEAR_KEPT_PX, NEAR_KEPT_RETRY_MS, NEAR_KEPT_TINT, PLACE_NAME_MAX, PLACE_TEXT_MAX, NEAR_HOLD_MS, NEAR_HOLD_RADIUS_PX, NEAR_PEEK_SIZE, NEAR_SYNC_MS, NEAR_OPACITY, NEAR_PEEK_PX, NEAR_REST, NEAR_ROOM, NEAR_SIZE_PX, PLACE_BEAT_MS, PLACE_GONE_MS, PLACE_PRESENCE_MS, PLACES_APP_URL, BLOB_RADIUS } from "../config";
+import { BLOBS, blobDefs, blobMarkup } from "../places/blob";
 
 type Reader = { pid: string; x: number; y: number; p: number; g: string };
 const garden = (hash: string) => chrome.runtime.getURL("places.html") + hash;
 const fin = (v: unknown, a: number, b: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : a);
 
 /** The page, as two readers must agree on it: its path, and its query without the bits that only track where a click came from. */
-function pageKey() {
-  const q = new URLSearchParams(location.search);
+function pageKey(at: { pathname: string; search: string } = location) {
+  const q = new URLSearchParams(at.search);
   for (const k of [...q.keys()]) if (/^(utm_|fbclid$|gclid$|mc_|ref$|ref_|igshid$|si$)/i.test(k)) q.delete(k);
   q.sort();
   const rest = q.toString();
-  return location.pathname.replace(/\/+$/, "") + (rest ? "?" + rest : "");
+  return at.pathname.replace(/\/+$/, "") + (rest ? "?" + rest : "");
 }
 /** A short scramble of some text (cyrb53). The same text always gives the same letters; the text can't be read back from them. */
 function scramble(s: string) {
@@ -44,6 +44,8 @@ function scramble(s: string) {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
 
+/** Which blob stands for a plant's owner: always the same one, so the blob by a passage and the blob reading are one person. */
+const blobOf = (id: string) => parseInt(scramble(id).slice(-6), 36) % BLOBS.length;
 function start() {
   /* ---------- Drawing ---------- */
   const host = document.createElement("encounter-near");
@@ -63,8 +65,13 @@ function start() {
                    border: 0; border-radius: 28px; background: #131313; box-shadow: 0 24px 80px rgba(0, 0, 0, .45); color-scheme: normal;
                    transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: transform .55s cubic-bezier(.2, .8, .2, 1.05), opacity .35s ease; }
     .veil.in iframe { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    .one.kept { width: ${NEAR_KEPT_PX}px; transition: opacity .8s ease; }
     .sync { position: fixed; left: -9999px; top: 0; width: 320px; height: 240px; border: 0; visibility: hidden; }
-    ${BLOB_CSS}
+    /* The blob's slow breathing (as BLOB_CSS has it), put on the whole picture here: the browser then turns the finished
+       print as it is, and doesn't print the grain afresh on every frame. */
+    .one svg { animation: enc-breath 9s ease-in-out infinite alternate; }
+    @keyframes enc-breath { from { rotate: -12deg; scale: .95 1.03; } to { rotate: 12deg; scale: 1.05 .97; } }
+    @media (prefers-reduced-motion: reduce) { .one svg { animation: none; } }
   </style><div class="all"></div>`;
   const all = root.querySelector(".all") as HTMLElement;
   const drawn = new Map<string, { el: HTMLElement; p: number; x: number; y: number }>();
@@ -74,6 +81,10 @@ function start() {
   let cx = innerWidth * NEAR_REST[0], cy = innerHeight * NEAR_REST[1];
   let px = -1e4, py = -1e4;   // your real pointer; far away until it has actually moved on this page
   let holding = "", holdTimer = 0, veil: HTMLElement | null = null;
+  /* Passages kept from this page, by anyone (see "What has been kept here"). */
+  type Mark = { key: string; who: string; name: string; open: boolean; p: number; text: string; at: number; range: Range | null; el: HTMLElement | null; x: number; y: number };
+  let marks: Mark[] = [], me: { id?: string; open?: boolean; name?: string } = {};
+  const blobSvg = (p: number) => `<svg viewBox="${-box} ${-box} ${box * 2} ${box * 2}" aria-hidden="true"><defs>${blobDefs()}</defs>${blobMarkup(p)}</svg>`;
 
   function place() {
     const doc = document.documentElement, w = Math.max(doc.scrollWidth, innerWidth), h = Math.max(doc.scrollHeight, innerHeight);
@@ -85,6 +96,14 @@ function start() {
       d.x = x; d.y = y;
       d.el.style.transform = `translate(${Math.round(x - half)}px, ${Math.round(y - half)}px)`;
     }
+    /* A keeper's blob stands in the margin beside the first line of what they kept; two beside one line stand side by side. */
+    const kh = NEAR_KEPT_PX / 2, beside = new Map<number, number>();
+    for (const m of marks) {
+      const r = m.range?.getClientRects()[0]; if (!m.el || !r) continue;
+      const line = Math.round((r.top + scrollY) / 12), n = beside.get(line) ?? 0; beside.set(line, n + 1);
+      m.x = Math.max(kh + 2, r.left - NEAR_KEPT_GAP_PX - kh - n * NEAR_KEPT_PX * 0.55); m.y = r.top + r.height / 2;
+      m.el.style.transform = `translate(${Math.round(m.x - kh)}px, ${Math.round(m.y - kh)}px)`;
+    }
   }
   function draw() {
     const here = new Set(readers.map(r => r.pid));
@@ -95,7 +114,7 @@ function start() {
       was?.el.remove();
       const el = document.createElement("div");
       el.className = "one";
-      el.innerHTML = `<svg viewBox="${-box} ${-box} ${box * 2} ${box * 2}" aria-hidden="true"><defs>${blobDefs()}</defs>${blobMarkup(r.p)}</svg>`;
+      el.innerHTML = blobSvg(r.p);
       all.append(el); drawn.set(r.pid, { el, p: r.p, x: -9999, y: -9999 });
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
     }
@@ -129,11 +148,11 @@ function start() {
   people.onChange("read", list => { everyone = list as typeof everyone; read(); });
 
   /* ---------- Where you are ---------- */
-  const mine = Math.floor(Math.random() * BLOBS.length);
+  /* Which blob you are: the one that goes with your plant, once the garden has said which plant is yours. */
+  let mine = Math.floor(Math.random() * BLOBS.length);
   /* Which plant is yours, and whether your window is open: written by the garden page, read here. */
-  let me: { id?: string; open?: boolean } = {};
   const store = (() => { try { return chrome.storage.local; } catch { return null; } })();
-  const readMe = async () => { try { me = (await store?.get(ME_STORE))?.[ME_STORE] ?? {}; saySoon(); } catch { /* cut off from the extension */ } };
+  const readMe = async () => { try { me = (await store?.get(ME_STORE))?.[ME_STORE] ?? {}; if (me.id) mine = blobOf(me.id); saySoon(); void publishKept(); } catch { /* cut off from the extension */ } };
   let beat = 0, sentAt = 0, later = 0;
   const say = () => {
     sentAt = performance.now();
@@ -150,16 +169,20 @@ function start() {
   /* ---------- Looking in ----------
      Hold your pointer on a blob and it swells; hold on, and you are looking through that person's window. Only a blob
      whose owner has their window open answers. Moving away lets it go. */
-  function letGo() { if (holding) drawn.get(holding)?.el.classList.remove("held"); holding = ""; clearTimeout(holdTimer); }
+  const heldEl = (id: string) => (id.startsWith("kept:") ? marks.find(m => "kept:" + m.key === id)?.el : drawn.get(id)?.el);
+  function letGo() { if (holding) heldEl(holding)?.classList.remove("held"); holding = ""; clearTimeout(holdTimer); }
   function hover() {
     if (veil) return;
-    let on = "";
-    for (const r of readers) { const d = drawn.get(r.pid); if (d && r.g && Math.hypot(px - d.x, py - d.y) < NEAR_HOLD_RADIUS_PX) { on = r.pid; break; } }
+    let on = "", plant = "";
+    for (const r of readers) { const d = drawn.get(r.pid); if (d && r.g && Math.hypot(px - d.x, py - d.y) < NEAR_HOLD_RADIUS_PX) { on = r.pid; plant = r.g; break; } }
+    /* The blob beside a kept passage answers a held pointer too, if its owner's window is open. */
+    const by = on ? undefined : marks.find(m => m.el && m.open && m.who !== me.id && Math.hypot(px - m.x, py - m.y) < NEAR_KEPT_PX / 2 + 6);
+    if (by) { on = "kept:" + by.key; plant = by.who; }
     if (on === holding) return;
     letGo();
     if (!on) return;
-    holding = on; drawn.get(on)!.el.classList.add("held");
-    holdTimer = window.setTimeout(() => { const r = readers.find(r => r.pid === on); letGo(); if (r?.g) lookIn(r.g); }, NEAR_HOLD_MS);
+    holding = on; heldEl(on)?.classList.add("held");
+    holdTimer = window.setTimeout(() => { letGo(); lookIn(plant); }, NEAR_HOLD_MS);
   }
   function lookIn(id: string) {
     if (veil) return;
@@ -179,6 +202,119 @@ function start() {
   addEventListener("keydown", e => { if (veil && e.key === "Escape") { e.stopPropagation(); shut(); } }, true);
   addEventListener("message", e => { if (veil && e.data?.type === "encounter-near:close" && e.origin === new URL(garden("")).origin) shut(); });
 
+  /* ---------- What has been kept here ----------
+     Every passage anyone has kept from this page is marked in the page for whoever reads it next: the words are tinted
+     in the keeper's ink and their blob stands beside them. The list is in this page's own shared room, so it is there
+     when the keeper is not. What leaves your browser for it: the passages you kept from this page and when, the id of
+     your plant, and, only if your window is open, your plant's name. (Lilith, 11 December 2026: always shown, whether
+     or not your window is open.) Anyone can write to that room, so what is read back is checked, capped and only ever
+     shown as plain text. The page itself is not changed: the tint is laid over its words (CSS highlights). */
+  const keptData = playhtml.createPageData<{ by: Record<string, unknown> }>(NEAR_KEPT_DATA, { by: {} });
+  const plain = (v: unknown) => { try { return JSON.parse(JSON.stringify(v ?? null)); } catch { return null; } };
+  const inks = BLOBS.map((_, i) => "encounter-kept-" + i);
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(BLOBS.map((c, i) => `::highlight(${inks[i]}) { background-color: color-mix(in srgb, ${c} ${Math.round(NEAR_KEPT_TINT * 100)}%, transparent); }`).join("\n"));
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  } catch { /* an old browser: the blobs still stand by the words */ }
+
+  /** Finds each passage in the page's words. White space is left out of the comparison, since a selection and the page's
+      own text disagree about it. A passage that isn't found whole is looked for by its first and last words. */
+  function find(texts: string[]): (Range | null)[] {
+    const nodes: Text[] = [], inNode: number[] = [], at: number[] = [], shown = new WeakMap<Element, boolean>();
+    let hay = "";
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) {
+      const el = n.parentElement; if (!el || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA)$/.test(el.tagName)) continue;
+      let ok = shown.get(el); if (ok === undefined) { ok = el.checkVisibility?.() ?? true; shown.set(el, ok); }
+      if (!ok) continue;
+      const s = n.data, k = nodes.push(n) - 1;
+      for (let i = 0; i < s.length; i++) { const c = s[i]; if (c.trim()) { hay += c; inNode.push(k); at.push(i); } }
+    }
+    const span = (a: number, b: number) => { const r = document.createRange(); r.setStart(nodes[inNode[a]], at[a]); r.setEnd(nodes[inNode[b]], at[b] + 1); return r; };
+    return texts.map(t => {
+      const need = t.replace(/\s+/g, ""); if (!need) return null;
+      const i = hay.indexOf(need); if (i >= 0) return span(i, i + need.length - 1);
+      if (need.length < 60) return null;
+      const a = hay.indexOf(need.slice(0, 30)), b = a < 0 ? -1 : hay.indexOf(need.slice(-30), a);
+      return a >= 0 && b > a && b - a < need.length * 1.5 ? span(a, b + 29) : null;
+    });
+  }
+  function anchor() {
+    const found = document.body ? find(marks.map(m => m.text)) : [];
+    try { for (const name of inks) CSS.highlights.delete(name); } catch { /* no highlights here */ }
+    marks.forEach((m, i) => {
+      m.range = found[i] ?? null;
+      if (!m.range) { m.el?.remove(); m.el = null; return; }
+      try { const h = CSS.highlights.get(inks[m.p]) ?? new Highlight(); h.add(m.range); CSS.highlights.set(inks[m.p], h); } catch { /* no highlights here */ }
+      if (m.el) return;
+      const el = m.el = document.createElement("div");
+      el.className = "one kept"; el.innerHTML = blobSvg(m.p); all.append(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
+    });
+    if (marks.some(m => m.el) && !host.isConnected) document.documentElement.append(host);
+    place(); hover();
+  }
+  let keptSig = "", again = 0;
+  function readKept() {
+    const next: Mark[] = [];
+    for (const [who, v] of Object.entries((plain(keptData.getData())?.by ?? {}) as Record<string, Record<string, unknown>>).slice(0, NEAR_KEPT_PEOPLE)) {
+      if (!/^p[a-z0-9]{6,20}$/.test(who) || !v || typeof v !== "object" || !Array.isArray(v.items)) continue;
+      const name = typeof v.name === "string" ? v.name.replace(/[\u0000-\u001f]/g, "").slice(0, PLACE_NAME_MAX).trim() : "";
+      for (const it of (v.items as Record<string, unknown>[]).slice(-NEAR_KEPT_EACH)) {
+        const text = typeof it?.text === "string" ? it.text.slice(0, PLACE_TEXT_MAX) : ""; if (text.length < KEEP_MIN_CHARS) continue;
+        next.push({ key: who + "/" + String(it.id ?? "").slice(0, 40), who, name, open: v.open === true, p: blobOf(who), text, at: fin(it.at, 0, Date.now()), range: null, el: null, x: -1e4, y: -1e4 });
+      }
+    }
+    next.splice(NEAR_KEPT_MAX);
+    const sig = JSON.stringify(next.map(m => [m.key, m.text, m.name, m.open, m.at]));
+    if (sig === keptSig) return;
+    keptSig = sig;
+    for (const m of marks) m.el?.remove();
+    marks = next; anchor();
+    /* A page that is still filling in its words gets a second look. */
+    clearTimeout(again); again = window.setTimeout(anchor, NEAR_KEPT_RETRY_MS);
+  }
+  /* Nothing is written beside a kept passage (Lilith, 11 December 2026). Click the tinted words and you are in the
+     keeper's plant: theirs opens over the page if their window is open, and your own opens in the garden. A link inside
+     the words still works as a link, and dragging to select them is not a click. */
+  const enters = (m: Mark) => m.who === me.id || m.open;
+  function markAt(x: number, y: number) {
+    return marks.find(m => {
+      if (!m.range || !enters(m)) return false;
+      const b = m.range.getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top || y > b.bottom) return false;
+      return [...m.range.getClientRects()].some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+    });
+  }
+  const plainWords = (t: EventTarget | null) => t instanceof Element && !t.closest("a, button, input, textarea, select, summary, [contenteditable=''], [contenteditable='true']");
+  let pointing = false;
+  addEventListener("pointermove", e => {
+    const on = !veil && plainWords(e.target) && !!markAt(e.clientX, e.clientY);
+    if (on === pointing) return;
+    pointing = on;
+    if (on) document.documentElement.style.setProperty("cursor", "pointer"); else document.documentElement.style.removeProperty("cursor");
+  }, { passive: true, capture: true });
+  addEventListener("click", e => {
+    if (veil || e.button !== 0 || !plainWords(e.target) || !getSelection()?.isCollapsed) return;
+    const m = markAt(e.clientX, e.clientY); if (!m) return;
+    e.preventDefault(); e.stopPropagation();
+    if (m.who === me.id) window.open(garden("#/mine"), "_blank", "noopener"); else lookIn(m.who);
+  }, true);
+
+  /** Puts what you have kept from this page into the page's room, and takes out what you no longer keep. */
+  async function publishKept() {
+    const id = me.id; if (!id || !/^p[a-z0-9]{6,20}$/.test(id)) return;
+    let all: { id?: string; text?: string; url?: string; at?: number }[] = [];
+    try { all = (await store?.get(KEPT_STORE))?.[KEPT_STORE] ?? []; } catch { return; }
+    const here = pageKey(), items = all.filter(it => { try { const u = new URL(it.url ?? ""); return u.hostname === location.hostname && pageKey(u) === here; } catch { return false; } })
+      .slice(-NEAR_KEPT_EACH).map(it => ({ id: String(it.id ?? "").slice(0, 40), text: String(it.text ?? "").slice(0, PLACE_TEXT_MAX), at: it.at ?? 0 }));
+    const next = items.length ? { items, open: !!me.open, ...(me.open && me.name ? { name: me.name.slice(0, PLACE_NAME_MAX) } : {}) } : null;
+    const was = plain(keptData.getData())?.by?.[id] ?? null;
+    if (JSON.stringify(was) === JSON.stringify(next)) return;
+    keptData.setData(d => { if (!d.by) d.by = {}; if (next) d.by[id] = next; else delete d.by[id]; });
+  }
+  keptData.onUpdate(readKept); readKept();
+
   /* ---------- Growing ----------
      A highlight you just kept on this page: the garden is loaded out of sight for a moment, takes the passage in, and
      your plant has its new branch before you next look at it. Only the tab you are in does this. */
@@ -195,7 +331,7 @@ function start() {
     chrome.storage.onChanged.addListener((changes: Record<string, unknown>, area: string) => {
       if (area !== "local") return;
       if (ME_STORE in changes) void readMe();
-      if (KEPT_STORE in changes) grow();
+      if (KEPT_STORE in changes) { grow(); void publishKept(); }
     });
   } catch { /* cut off from the extension */ }
   void readMe();

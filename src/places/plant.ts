@@ -53,7 +53,7 @@ export const spin = (p: P, a: number): P => (a ? [p[0] * Math.cos(a) - p[1] * Ma
    which the print pushes through its screen of lines. The stem and leaves are always there; each kept passage opens one
    of the flowers, with its words at the end of a fine line beside it. A plant shows as many passages as its photograph
    has flowers. */
-type Shot = { box: number[]; foot: number[]; tall: number; view: number[]; room?: number; flowers: number[][] };
+type Shot = { box: number[]; foot: number[]; tall: number; view: number[]; room?: number; flowers: number[][]; sprout?: number[] };   // sprout: [how much of the width, how much of the height] shows with nothing kept, where the plant's own shape needs other than config's
 const SHOTS = shots as unknown as Record<string, Shot>;
 const URLS: Record<string, string> = { orchid: orchidUrl, tulip: tulipUrl, foxglove: foxgloveUrl, larkspur: larkspurUrl, pine: pineUrl, maple: mapleUrl, oak: oakUrl, acacia: acaciaUrl };
 /** A photograph cut into pieces: the stem and leaves, and each flower by itself (`x`, `y` say where the piece sits). */
@@ -95,19 +95,21 @@ function photographed(name: string, n: number): Tree {
   for (let i = 0; i < shown; i++) {
     const [x, y, rx, ry, lx, ly, side] = sh.flowers[i], d = Math.hypot(lx - x, ly - y) || 1, r = Math.min(rx, ry) * 0.45;
     const root = at(x + ((lx - x) / d) * r, y + ((ly - y) / d) * r), tip = at(lx, ly);
-    twigs.push({ root, bend: lerp(root, tip, 0.5), tip, side: side as 1 | -1, buds: [], born: 0.3 + 0.07 * i, pad: 0 });
+    twigs.push({ root, bend: lerp(root, tip, 0.5), tip, side: side as 1 | -1, buds: [], born: growSpan(shown) * (0.25 + 0.75 * clamp01((sh.box[3] - y) / h)), pad: 0 });   /* its label comes as the rising plant reaches it */
   }
   const o = at(sh.box[0], sh.box[1]), total = sh.flowers.length;
   /* Its stage: how large it is, and how far up its stem or trunk has come, both from how many passages it holds. */
   const size = PHOTO_SIZE_MIN + (1 - PHOTO_SIZE_MIN) * Math.pow(shown / total, PHOTO_SIZE_CURVE);
-  let rise = PHOTO_SPROUT;
+  let rise = sh.sprout?.[1] ?? PHOTO_SPROUT;
   if (shown >= total) rise = 1;
-  else if (shown > 0) { let top = h; for (let i = 0; i < shown; i++) top = Math.min(top, sh.flowers[i][1] - sh.flowers[i][3] - sh.box[1] - PHOTO_RISE_MARGIN_PX); rise = clamp01(Math.max(PHOTO_SPROUT, (h - top) / h)); }
+  else if (shown > 0) { let top = h; for (let i = 0; i < shown; i++) top = Math.min(top, sh.flowers[i][1] - sh.flowers[i][3] - sh.box[1] - PHOTO_RISE_MARGIN_PX); rise = clamp01(Math.max(sh.sprout?.[1] ?? PHOTO_SPROUT, (h - top) / h)); }
   return { height: sh.tall, top: sh.tall + 8, lean: 0, lumps: [], limbs: [], twigs, reach: w * s, photo: { name, box: [o[0], o[1], w * s, h * s], shown, view: sh.view, room: sh.room, size, rise } };
 }
+/** How long a photographed plant takes to come up, in the measure growth is told in: longer the more it holds. */
+const growSpan = (shown: number) => Math.min(1, 0.34 + 0.07 * shown);
 let scratch: HTMLCanvasElement | null = null;
-/** The photograph, as much of it as has grown: the stem and leaves from the ground up, then each open flower from its middle out. */
-function paintPhoto(ctx: CanvasRenderingContext2D, ph: Photo, g: number, open: number[]) {
+/** The photograph, as much of it as has grown: the stem and leaves from the ground up, everything below one rising line. */
+function paintPhoto(ctx: CanvasRenderingContext2D, ph: Photo, g: number) {
   const parts = cut[ph.name]; if (!parts) return;
   const sh = SHOTS[ph.name], s = ph.box[2] / (sh.box[2] - sh.box[0]);
   const m = (scratch ??= document.createElement("canvas")), c = m.getContext("2d")!;
@@ -119,21 +121,19 @@ function paintPhoto(ctx: CanvasRenderingContext2D, ph: Photo, g: number, open: n
     ctx.drawImage(m, x, y, w, h);
   };
   ctx.globalCompositeOperation = "lighter";
-  const up = ease(g / 0.34) * ph.rise;
-  put(parts.stem, up >= 1 ? null : (w, h) => {
-    const y = h * (1 - up * 1.12), soft = c.createLinearGradient(0, y, 0, y + h * 0.12); soft.addColorStop(0, "rgba(255,255,255,0)"); soft.addColorStop(1, "#fff");
+  /* It grows the way a plant does: from the ground up, all of it below one rising line, flowers and leaves with the stem.
+     Nothing opens from its middle and nothing is left out below the line (Lilith, 11 December 2026). */
+  const up = ease(g / growSpan(ph.shown)) * ph.rise, tall = sh.box[3] - sh.box[1];
+  const line = tall * (1 - up * 1.12), fade = tall * 0.12;
+  const below = (pc: Piece, column: boolean) => up >= 1 ? null : (w: number, h: number) => {
+    const y = line - pc.y, soft = c.createLinearGradient(0, y, 0, y + fade); soft.addColorStop(0, "rgba(255,255,255,0)"); soft.addColorStop(1, "#fff");
     c.fillStyle = soft;
     /* With nothing kept it is a sprout: only what stands right over the foot, not the ends of boughs that happen to hang low. */
-    if (ph.shown === 0) { const fx = sh.foot[0] - sh.box[0], half = w * PHOTO_SPROUT_WIDTH / 2; c.fillRect(fx - half, 0, half * 2, h); }
+    if (column) { const fx = sh.foot[0] - sh.box[0] - pc.x, half = (sh.box[2] - sh.box[0]) * (sh.sprout?.[0] ?? PHOTO_SPROUT_WIDTH) / 2; c.fillRect(fx - half, 0, half * 2, h); }
     else c.fillRect(0, 0, w, h);
-  });
-  parts.flowers.forEach((pc, i) => {
-    const o = open[i] ?? 0; if (o <= 0) return;
-    put(pc, o >= 1 ? null : (w, h) => {
-      const r = Math.hypot(w, h) * 0.5 * Math.min(1, o) * 1.08, soft = c.createRadialGradient(w / 2, h / 2, r * 0.7, w / 2, h / 2, r);
-      soft.addColorStop(0, "#fff"); soft.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = soft; c.fillRect(0, 0, w, h);
-    });
-  });
+  };
+  put(parts.stem, below(parts.stem, ph.shown === 0));
+  if (ph.shown > 0) parts.flowers.forEach(pc => { if (pc.y + pc.c.height > line) put(pc, pc.y > line + fade ? null : below(pc, false)); });   /* all of it that stands below the line */
 }
 
 export function grow(habit: number, seed: number, n: number): Tree {
@@ -310,7 +310,7 @@ export function paint(ctx: CanvasRenderingContext2D, tree: Tree, o: Plate) {
     if (label) words.push({ x: ox + (end[0] + t.side * t.pad) * k + t.side * PLANT_LABEL_GAP_PX, y: oy + end[1] * k, side: t.side, label, show: clamp01((g - born - 0.17) / 0.14) });
   });
 
-  if (tree.photo) paintPhoto(ctx, tree.photo, g, open);
+  if (tree.photo) paintPhoto(ctx, tree.photo, g);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.font = LABEL_FONT; ctx.textBaseline = "middle";

@@ -23,17 +23,18 @@ nav .mark::before, nav .home::before, .views button.on::before { content: ""; po
 nav .home.on { background: color-mix(in srgb, currentColor 20%, transparent); }
 
 /* The garden: a wall of windows */
-.garden { padding: 96px 5vw 80px; background: var(--night); }
+.garden { padding: 58px 16px 60px; background: var(--night); }
 .lede { text-wrap: balance; max-width: 46ch; margin: 0 auto 40px; text-align: center; font-size: 18px; line-height: 1.45; opacity: .8; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 38px 28px; max-width: 1180px; margin: 0 auto; }
-.win { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--cream); }
+/* Packed close, like a sheet of cut papers: every window is the same height, and a tall frame is narrower. */
+.grid { --win: clamp(180px, 20.5vw, 440px); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px 4px; max-width: none; flex-wrap: wrap; margin: 0 auto; }   /* large, edge to edge, rows and neighbours close (Lilith, 11 December 2026) */
+.win { width: calc(var(--win) * var(--wide, 1)); border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--cream); }
 .win svg { width: 100%; height: auto; display: block; overflow: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1.2); }
-.win:hover svg, .win:focus-visible svg { transform: scale(1.07) rotate(-2deg); }
-.win:nth-child(even):hover svg { transform: scale(1.07) rotate(2deg); }
+.win:hover svg, .win:focus-visible svg { transform: scale(1.07); }   /* it only enlarges: no tilt */
+
 /* A plant's name on the wall and the map: an ink-bar label like the ones on a plant, Overprint capitals on a bar, with rough edges and specks of grain. */
 .win .who-name, .map-plant .who-name { display: inline-block; font: 400 12.5px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; background: #c6c5cc; color: var(--night); padding: 6px 6px 1.5px; filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='b' x='-5%25' y='-15%25' width='110%25' height='130%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='3' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.6' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='11' result='g'/%3E%3CfeColorMatrix in='g' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 20 -3.4' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/svg%3E#b"); }
 .win .who-name { margin: 7px 0 4px; }
-.win .who-about { font-size: 13px; opacity: .6; }
+.win .who-about { font-size: 12px; line-height: 1.25; opacity: .6; }
 .win.mine .who-about { color: #ff8fd6; opacity: 1; }
 .win .who-about.fresh { color: #c6ff3d; opacity: 1; }
 .win:focus-visible { outline: 2px solid #ff2f92; outline-offset: 6px; border-radius: 12px; }
@@ -42,6 +43,12 @@ nav .home.on { background: color-mix(in srgb, currentColor 20%, transparent); }
 
 /* A plant up close: the print (a canvas, see ink.ts) with a button over the words at the end of each twig. The words
    themselves are printed in the picture, so the buttons' own text is not shown. */
+.place .pan { position: absolute; inset: 0; overflow: hidden; }
+.place .pan.big { overflow: auto; scrollbar-width: none; cursor: grab; }   /* a grown plant's page is larger than the screen: scroll or drag */
+.place .pan.big::-webkit-scrollbar { display: none; }
+.place .pan.big:active { cursor: grabbing; }
+.place .pan.big .stage { inset: 0 auto auto 0; touch-action: auto; }
+.place .pan-tip { position: fixed; right: 16px; bottom: 14px; margin: 0; z-index: 5; font: 400 12px/1.3 var(--read); opacity: .7; pointer-events: none; }
 .place .stage { position: absolute; inset: 0; touch-action: none; user-select: none; }   /* the whole page, so the plant can be as big as the page */
 .stage .print, .stage .people { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .lab { position: absolute; transform: translateY(-50%); font: 400 11.5px/1.68 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; text-align: left;
@@ -111,8 +118,59 @@ nav .home.on { background: color-mix(in srgb, currentColor 20%, transparent); }
 
 @media (max-width: 640px) {
   nav { padding: 10px; } nav .mark { display: none; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 24px 14px; }
+  .grid { --win: 42vw; gap: 18px 8px; }
   .place header { top: 54px; max-width: 70vw; }
   .toast { bottom: auto; top: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- The windows page: the ring, and motion on the wall (11 December 2026) ---------- */
+.garden.ringed { overflow: hidden; padding: 0; }
+.ring { position: absolute; inset: 44px 0 0 0; transform-style: preserve-3d; touch-action: none; user-select: none; cursor: grab; }
+.ring:active { cursor: grabbing; }
+.ring-item { position: absolute; left: 50%; top: 44%; will-change: transform, opacity; }
+.ring-item .win { cursor: pointer; }
+.ring-item .win svg { transition: none; }
+.ring-item .win:hover svg, .ring-item .win:focus-visible svg, .ring-item .win:nth-child(even):hover svg { transform: none; }
+.ring-item .who-name { font-size: 15px; margin-top: 12px; }
+.ring-item .who-about { font-size: 13px; }
+.ring-item .who-about, .ring-item .who-added { transition: opacity .3s; max-width: 34ch; }
+.ring-item:not(.front) .who-about, .ring-item:not(.front) .who-added { opacity: 0; }
+.ring-tip { position: absolute; left: 0; right: 0; bottom: 46px; margin: 0; text-align: center; font: 400 12px/1.3 var(--read); opacity: .45; pointer-events: none; }
+.wall-view { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 7; display: flex; gap: 2px; background: rgba(19, 19, 19, .88); border-radius: 999px; padding: 3px 8px; }
+.wall-view button { border: 0; background: none; color: var(--cream); opacity: .5; padding: 4px 9px; font: 400 12.5px/1 var(--read); }
+.wall-view button.on { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+/* The wall's motion (11 December 2026): nothing floats, flips or turns, and the words never move. Each window throws a
+   soft light of its own colour onto the dark wall, and that light slowly swells and settles, out of step with its
+   neighbours. A window somebody is looking into keeps its own glow (.win.lit). */
+@keyframes win-in { from { opacity: 0; transform: translateY(22px) scale(.94); } }
+.grid .slot { display: contents; }
+.grid .win { animation: win-in .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+/* The glow is the window's own shape, blurred, on a layer of its own behind it, so only its brightness changes. It is
+   tighter and brighter than the first try, and brightest under the pointer. */
+@keyframes halo { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.pane { position: relative; display: block; width: 100%; }
+.win .pane .halo { position: absolute; inset: 0; height: 100%; filter: blur(5px) saturate(1.3) brightness(1.15); opacity: .8; pointer-events: none; will-change: opacity; }
+.win .pane svg:not(.halo) { position: relative; filter: drop-shadow(0 7px 9px rgba(0, 0, 0, .5)); }
+.grid .win:not(.lit) .halo { animation: halo 7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.9s); }
+.grid .slot:nth-child(3n) .win:not(.lit) .halo { animation-duration: 9s; }
+.grid .slot:nth-child(4n + 1) .win:not(.lit) .halo { animation-duration: 11s; }
+.win:hover .halo, .win-open:focus-visible .halo { animation: none; opacity: 1; filter: blur(8px) saturate(1.5) brightness(1.6); }
+.win.lit .halo { display: none; }
+@media (prefers-reduced-motion: reduce) { .grid .win, .grid .win .halo { animation: none; } }
+/* Depth on the ring: the front window casts a shadow, windows further round lose their words, and the floor under the ring is lit. */
+.ring { perspective-origin: 50% 44%; }
+.ring::before { content: ""; position: absolute; left: 50%; top: 80%; width: 120vw; height: 34vh; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 247, 234, .1), transparent); pointer-events: none; }
+.ring-item.front .win svg { filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .7)); }
+.ring-item.back .who-name { opacity: 0; }
+.ring-item .who-name { transition: opacity .3s; }
+/* A window is a frame to press (it opens the plant) with, below it, the last thing kept: its title and when, a link to that page itself. */
+.win-open { border: 0; background: none; padding: 0; color: inherit; display: flex; flex-direction: column; align-items: center; width: 100%; cursor: pointer; }
+.win-open:focus-visible { outline: 2px solid #ff2f92; outline-offset: 6px; border-radius: 12px; }
+.win .who-added { font-style: normal; font-size: 12.5px; line-height: 1.3; opacity: .9; color: var(--cream); text-decoration: none; max-width: 26ch; }
+.win a.who-added:hover, .win a.who-added:focus-visible { text-decoration: underline; text-underline-offset: 3px; opacity: 1; }
+.win .who-added .when { display: block; font-size: 11.5px; opacity: .6; margin-bottom: 1px; }
+.win .who-added.fresh .when { color: #c6ff3d; opacity: 1; }
+.win { text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 641px) { .grid .win { flex: none; } }
