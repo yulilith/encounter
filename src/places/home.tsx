@@ -20,7 +20,7 @@ import { Ink } from "./ink";
 import { grow, paint, photosReady, PLANTS, plantNo, span, whenPhoto } from "./plant";
 import { Blob, PALETTES, paletteOf, type Palette } from "./kit";
 import { ago, allPlaces, alsoKept, hash, iAmAt, isMine, keep, myLight, keptOf, nameOf, pageOf, peopleIn, sharePage, usePlaces, type Place, type Thing } from "./store";
-import { MAP_SHARED_NAMES, MAP_SHARED_OFF, MAP_SHARED_RING } from "../config";
+import { MAP_APART_ROUNDS, MAP_PIECE_APART, MAP_SHARED_NAMES, MAP_SHARED_OFF, MAP_SHARED_RING } from "../config";
 import "./home.css";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -692,9 +692,26 @@ function piecesOf(spots: Spot[]): Piece[] {
     group.forEach((o, i) => { const a = turn + (i / group.length) * Math.PI * 2; o.x = cx + Math.cos(a) * MAP_PIECE_PX * MAP_SHARED_RING; o.y = cy + Math.sin(a) * MAP_PIECE_PX * MAP_SHARED_RING * 0.6; });
   }
   /* Every bench has room round it: a plant that would stand over one is moved out to its edge. */
-  for (const b of benchesIn(spots)) for (const o of out) {
+  const benches = benchesIn(spots);
+  const offBenches = () => { for (const b of benches) for (const o of out) {
     const dx = o.x - b.x, dy = (o.y - (b.y - MAP_BENCH_PX * 0.2)) * 1.3, far = Math.hypot(dx, dy);
     if (far < MAP_BENCH_SPACE) { const k = MAP_BENCH_SPACE / Math.max(far, 1), a = far < 1 ? 1 : 0; o.x = b.x + (dx + a) * k; o.y = b.y - MAP_BENCH_PX * 0.2 + (dy * k) / 1.3; }
+  } };
+  offBenches();
+  /* No plant stands on another, and none in the clearing (Lilith, 11 December 2026): two that are too close step apart,
+     each half the way, over and over until they have room. The ones for a shared page were put together above, so they
+     end up as nearest neighbours, side by side. It comes out the same every time. */
+  const apart = MAP_PIECE_PX * MAP_PIECE_APART, clear = MAP_CLEARING_R + MAP_PIECE_PX * 0.35;
+  for (let n = 0; n < MAP_APART_ROUNDS; n++) {
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+      const a = out[i], b = out[j]; let dx = b.x - a.x, dy = (b.y - a.y) * 1.25, far = Math.hypot(dx, dy);
+      if (far >= apart) continue;
+      if (far < 1) { const t = (hash(a.key + b.key) % 628) / 100; dx = Math.cos(t); dy = Math.sin(t); far = 1; }
+      const push = (apart - far) / 2 / far;
+      a.x -= dx * push; a.y -= (dy * push) / 1.25; b.x += dx * push; b.y += (dy * push) / 1.25;
+    }
+    for (const o of out) { const far = Math.hypot(o.x, o.y * 1.25); if (far < clear) { const k = clear / Math.max(far, 1); o.x = (far < 1 ? 1 : o.x) * k; o.y *= k; } }
+    offBenches();
   }
   return out;
 }
