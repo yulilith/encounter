@@ -5,7 +5,7 @@ import {
   DIRECTIONS_EFFORT, LLM_MAX_TOKENS, LLM_MODEL, PUBLICATION_MEMORY_PAGES, SEARCH_EFFORT, SEARCH_MAX_CONTINUES, SEARCH_MAX_USES,
   SEARCH_PAGE_EXCERPT_CHARS, SEARCH_SPARES, SUMMARY_MAX_WORDS, WHY_MAX_WORDS,
 } from "../config";
-import { DIRS, type Article, type Direction, type Directions, type Found, type PageBrief, type Passed } from "../directions/types";
+import { DIRS, type Article, type Direction, type Directions, type Found, type PageBrief, type Passed, type Place } from "../directions/types";
 
 /* If a safety check declines a request, the API retries it on a fallback model inside the same call. */
 const BETAS: Anthropic.AnthropicBeta[] = ["server-side-fallback-2026-07-01"];
@@ -147,7 +147,10 @@ function parseList(text: string): unknown[] {
 }
 
 export async function askArticles(
-  key: string, page: PageBrief, subject: string, direction: Direction, opposite: Direction, count: number,
+  key: string, page: PageBrief,
+  /** Which place of the field this is for. What a place shows is remembered under it, so a search that replaces it (the walker
+      retyped its direction) is not held to the pages the old wording found there. */
+  place: Place, subject: string, direction: Direction, opposite: Direction, count: number,
   also?: Direction, alsoOpposite?: Direction,
   /** Pages already lying on this path, nearest first. Given when the walker has reached its end and the path is carried on. */
   already: Passed[] = [],
@@ -227,7 +230,7 @@ They are walking on. The ${count} pages you find now come after those: each on w
 
   /* Then, which of those: one page per publication here, and where there is a choice, not a publication another place of
      this field is already showing, nor the site the reader came from. Spares fill in for what that rules out. */
-  const places = usedOn(page.url), me = [direction.label, also?.label ?? ""].join("|");
+  const places = usedOn(page.url), me = place;
   places.delete(me);
   const elsewhere = new Set<string>([publicationOf(page.url)]), shownElsewhere = new Set<string>();
   for (const other of places.values()) { for (const p of other.publications) elsewhere.add(p); for (const u of other.pages) shownElsewhere.add(u); }

@@ -1,0 +1,450 @@
+[
+ {
+  "id": "sample-pine",
+  "name": "Pine",
+  "about": "fierce guardians",
+  "things": [
+   {
+    "title": "The Bodhisattva Vajrapani",
+    "text": "It shows Vajrapani, the thunderbolt-bearer who guards the Buddha.",
+    "site": "The Metropolitan Museum of Art · Eastern India, Bihar, probably Nalanda, 7th–early 8th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38559",
+    "img": "places/38559.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Vajrabhairava mandala",
+    "text": "It shows Vajrabhairava, the wrathful form of the bodhisattva Manjushri.",
+    "site": "The Metropolitan Museum of Art · China, Yuan dynasty (1271–1368), ca. 1330–32",
+    "url": "https://www.metmuseum.org/art/collection/search/37614",
+    "img": "places/37614.jpg",
+    "w": 410,
+    "h": 520
+   },
+   {
+    "title": "Fudō Myōō, the Immovable Wisdom King (Achala Vidyaraja)",
+    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), early 13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/53176",
+    "img": "places/53176.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Acala, The Buddhist Protector",
+    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
+    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, Early Malla period, dated the month of Phalguna (likely) 443 NS, equivalent to February / March 1322",
+    "url": "https://www.metmuseum.org/art/collection/search/38011",
+    "img": "places/38011.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Achala with His Consort Vishvavajri",
+    "text": "It shows Achala (Fudō Myōō in Japan), the Immovable One, a wrathful protector.",
+    "site": "The Metropolitan Museum of Art · Nepal, Kathmandu Valley, Malla period, 1525–50",
+    "url": "https://www.metmuseum.org/art/collection/search/78189",
+    "img": "places/78189.jpg",
+    "w": 393,
+    "h": 520
+   },
+   {
+    "title": "Bust of Hevajra",
+    "text": "It shows a wrathful meditational deity of tantric Buddhism.",
+    "site": "The Metropolitan Museum of Art · Cambodia, Angkor period, late 12th–early 13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38304",
+    "img": "places/38304.jpg",
+    "w": 416,
+    "h": 520
+   },
+   {
+    "title": "Vaishravana, the Guardian of Buddhism and Protector of Riches",
+    "text": "It shows Vaishravana (Bishamonten in Japan), guardian king of the north.",
+    "site": "The Metropolitan Museum of Art · Tibet, 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/854908",
+    "img": "places/854908.jpg",
+    "w": 477,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-plum",
+  "name": "Plum",
+  "about": "the teaching written down",
+  "things": [
+   {
+    "title": "Sutra box with dragons amid clouds",
+    "text": "It was made to hold or wrap a sutra, a text taken to be the Buddha's own words.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), Yongle period (1403–24)",
+    "url": "https://www.metmuseum.org/art/collection/search/60870",
+    "img": "places/60870.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "The Bodhisattva Avalokitesvara Expounding the Dharma to a Devotee: Folio from a Ashtasahasrika Prajnaparamita Sutra Manuscript",
+    "text": "It is, or comes from, a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · India, West Bengal or Bangladesh, Pala period, early 12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/74906",
+    "img": "places/74906.jpg",
+    "w": 520,
+    "h": 304
+   },
+   {
+    "title": "Sutra Box (Kyōbako) with Sun and Clouds",
+    "text": "It was made to hold or wrap a sutra, a text taken to be the Buddha's own words.",
+    "site": "The Metropolitan Museum of Art · Japan, Late Nanbokuchō period (1336–92)–early Muromachi (1392–1573) period, late 14th–early 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/903396",
+    "img": "places/903396.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Manuscript Cover with Prajnaparamita Attended by Sadakshari Lokeshvara and a Tara",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Tibet, 14th–15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38361",
+    "img": "places/38361.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Illustrated manuscript of the Lotus Sutra, Volume 2",
+    "text": "It is, or comes from, a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Korea, Goryeo dynasty (918–1392), ca. 1340",
+    "url": "https://www.metmuseum.org/art/collection/search/36451",
+    "img": "places/36451.jpg",
+    "w": 520,
+    "h": 284
+   },
+   {
+    "title": "Pair of Manuscript Covers with Buddhist Deities",
+    "text": "It is a cover for a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), late 11th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37791",
+    "img": "places/37791.jpg",
+    "w": 520,
+    "h": 251
+   },
+   {
+    "title": "Illustrated Manuscript of Episodes from The Life of Phra Malai, a Follower of Buddha",
+    "text": "It is, or comes from, a Buddhist manuscript.",
+    "site": "The Metropolitan Museum of Art · Thailand, text dated 1858",
+    "url": "https://www.metmuseum.org/art/collection/search/38071",
+    "img": "places/38071.jpg",
+    "w": 319,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-lotus",
+  "name": "Lotus",
+  "about": "bodhisattvas",
+  "things": [
+   {
+    "title": "Buddha Maitreya (Mile) Altarpiece",
+    "text": "It shows Maitreya, the bodhisattva who is to be the next buddha.",
+    "site": "The Metropolitan Museum of Art · China, Northern Wei dynasty (386–534), dated 524 (5th year of Zhengguang reign)",
+    "url": "https://www.metmuseum.org/art/collection/search/42162",
+    "img": "places/42162.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Sadaksari-Lokeshvara Surrounded by Manifestations and Monks",
+    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Tibet, late 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37800",
+    "img": "places/37800.jpg",
+    "w": 416,
+    "h": 520
+   },
+   {
+    "title": "Buddha Maitreya (Mile)",
+    "text": "It shows Maitreya, the bodhisattva who is to be the next buddha.",
+    "site": "The Metropolitan Museum of Art · China, Northern Wei dynasty (386–534), dated 486 (10th year of Taihe reign)",
+    "url": "https://www.metmuseum.org/art/collection/search/42733",
+    "img": "places/42733.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Bodhisattva  Avalokiteshvara",
+    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Southern Thailand, second half of the 7th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38177",
+    "img": "places/38177.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "The Bodhisattva Jizō",
+    "text": "It shows Kshitigarbha (Jizō in Japan), the bodhisattva who looks after travellers, children and the dead.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), 1291",
+    "url": "https://www.metmuseum.org/art/collection/search/76084",
+    "img": "places/76084.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Torso of a Bodhisattva",
+    "text": "It shows a bodhisattva, a being on the way to becoming a buddha.",
+    "site": "The Metropolitan Museum of Art · Pakistan (ancient region of Gandhara, mondern Peshawar region), ca. 5th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38648",
+    "img": "places/38648.jpg",
+    "w": 290,
+    "h": 520
+   },
+   {
+    "title": "Bodhisattva, probably Padmapani Lokeshvara",
+    "text": "It shows Avalokiteshvara, the bodhisattva of compassion.",
+    "site": "The Metropolitan Museum of Art · Nepal (Kathmandu Valley), Licchavi–Thakuri periods, 10th–11th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38327",
+    "img": "places/38327.jpg",
+    "w": 519,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-bamboo",
+  "name": "Bamboo",
+  "about": "sugar and factories",
+  "things": [
+   {
+    "title": "The wafer factory",
+    "text": "The New England Confectionery Company made NECCO wafers in this Cambridge factory. Its water tower was painted as a roll of wafers.",
+    "site": "Massachusetts Avenue, 1927 to 2003",
+    "url": "https://en.wikipedia.org/wiki/New_England_Confectionery_Company_Factory"
+   },
+   {
+    "title": "Named after the next town over",
+    "text": "The Kennedy Biscuit Company began mass-producing the Fig Newton here and named it for Newton, Massachusetts. The bakery is apartments now.",
+    "site": "Cambridgeport, 1891",
+    "url": "https://en.wikipedia.org/wiki/F._A._Kennedy_Steam_Bakery"
+   },
+   {
+    "title": "Marshmallow Fluff",
+    "text": "Archibald Query made it in his kitchen and sold it door to door, then sold the formula to two candy makers from Lynn.",
+    "site": "Somerville, around 1917",
+    "url": "https://en.wikipedia.org/wiki/Archibald_Query"
+   },
+   {
+    "title": "The first chocolate chip cookie",
+    "text": "Ruth Wakefield, who ran the inn's kitchen, added chopped chocolate to a cookie dough.",
+    "site": "Toll House Inn, Whitman, around 1938",
+    "url": "https://en.wikipedia.org/wiki/Ruth_Graves_Wakefield"
+   },
+   {
+    "title": "Haymarket",
+    "text": "Pushcarts and stalls near Faneuil Hall every Friday and Saturday. Its roots go back to about 1820.",
+    "site": "Blackstone Street, Boston",
+    "url": "https://en.wikipedia.org/wiki/Haymarket_(Boston)"
+   },
+   {
+    "title": "Union Oyster House",
+    "text": "Known as the oldest restaurant in the country to have stayed open continuously.",
+    "site": "Union Street, 1826",
+    "url": "https://en.wikipedia.org/wiki/Union_Oyster_House"
+   },
+   {
+    "title": "A pie from a hotel kitchen",
+    "text": "Its chef is traditionally credited with the Boston cream pie, around 1856. The Parker House roll came later.",
+    "site": "Parker House hotel, Boston",
+    "url": "https://en.wikipedia.org/wiki/Omni_Parker_House"
+   }
+  ]
+ },
+ {
+  "id": "sample-willow",
+  "name": "Willow",
+  "about": "home kitchens",
+  "things": [
+   {
+    "title": "Marshmallow Fluff",
+    "text": "Archibald Query made it in his kitchen and sold it door to door, then sold the formula to two candy makers from Lynn.",
+    "site": "Somerville, around 1917",
+    "url": "https://en.wikipedia.org/wiki/Archibald_Query"
+   },
+   {
+    "title": "The level cup",
+    "text": "Fannie Farmer's cookbook helped make exact, level measurements the American habit.",
+    "site": "Boston Cooking-School Cook Book, 1896",
+    "url": "https://en.wikipedia.org/wiki/Fannie_Farmer"
+   },
+   {
+    "title": "Julia Child's kitchen",
+    "text": "When she moved to California, the whole room went to the Smithsonian's National Museum of American History.",
+    "site": "103 Irving Street, 1961 to 2001",
+    "url": "https://en.wikipedia.org/wiki/Julia_Child%27s_kitchen"
+   },
+   {
+    "title": "Joyce Chen's restaurant",
+    "text": "She called her pan-fried dumplings \"Peking ravioli\" so new customers would try them. Her TV show was taped at WGBH, on the French Chef set.",
+    "site": "Concord Avenue, 1958",
+    "url": "https://en.wikipedia.org/wiki/Joyce_Chen_(chef)"
+   },
+   {
+    "title": "The first chocolate chip cookie",
+    "text": "Ruth Wakefield, who ran the inn's kitchen, added chopped chocolate to a cookie dough.",
+    "site": "Toll House Inn, Whitman, around 1938",
+    "url": "https://en.wikipedia.org/wiki/Ruth_Graves_Wakefield"
+   },
+   {
+    "title": "Haymarket",
+    "text": "Pushcarts and stalls near Faneuil Hall every Friday and Saturday. Its roots go back to about 1820.",
+    "site": "Blackstone Street, Boston",
+    "url": "https://en.wikipedia.org/wiki/Haymarket_(Boston)"
+   },
+   {
+    "title": "Union Oyster House",
+    "text": "Known as the oldest restaurant in the country to have stayed open continuously.",
+    "site": "Union Street, 1826",
+    "url": "https://en.wikipedia.org/wiki/Union_Oyster_House"
+   }
+  ]
+ },
+ {
+  "id": "sample-fern",
+  "name": "Fern",
+  "about": "monks and teachers",
+  "things": [
+   {
+    "title": "Arhat (Luohan)",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Liao dynasty (907–1125), ca. 1000",
+    "url": "https://www.metmuseum.org/art/collection/search/44799",
+    "img": "places/44799.jpg",
+    "w": 390,
+    "h": 520
+   },
+   {
+    "title": "Portrait of the Indian Monk Atisha",
+    "text": "It shows Atisha, the Indian monk who taught in Tibet in the eleventh century.",
+    "site": "The Metropolitan Museum of Art · Tibet, early to mid-12th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38006",
+    "img": "places/38006.jpg",
+    "w": 376,
+    "h": 520
+   },
+   {
+    "title": "The Sixteen Luohans",
+    "text": "It shows an arhat (luohan in Chinese, rakan in Japanese), a disciple of the Buddha who reached awakening.",
+    "site": "The Metropolitan Museum of Art · China, Ming dynasty (1368–1644), dated 1591",
+    "url": "https://www.metmuseum.org/art/collection/search/48948",
+    "img": "places/48948.jpg",
+    "w": 520,
+    "h": 360
+   },
+   {
+    "title": "Guru Dragpo, Padmasambhava’s Fierce Emanation",
+    "text": "It shows Padmasambhava, the master credited with bringing Buddhism to Tibet.",
+    "site": "The Metropolitan Museum of Art · Tibet, 18th century",
+    "url": "https://www.metmuseum.org/art/collection/search/682118",
+    "img": "places/682118.jpg",
+    "w": 379,
+    "h": 520
+   },
+   {
+    "title": "Illustrated Biography of Hōnen (Shūikotokūden-e)",
+    "text": "It shows Hōnen, the monk who founded the Pure Land school in Japan.",
+    "site": "The Metropolitan Museum of Art · Japan, Kamakura period (1185–1333), ca. 1310–20",
+    "url": "https://www.metmuseum.org/art/collection/search/44852",
+    "img": "places/44852.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Portrait of a Zen Master",
+    "text": "It shows a monk or teacher.",
+    "site": "The Metropolitan Museum of Art · Japan, Muromachi period (1392–1573), 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/44898",
+    "img": "places/44898.jpg",
+    "w": 412,
+    "h": 520
+   },
+   {
+    "title": "Kashyapa",
+    "text": "It shows one of the Buddha's chief disciples.",
+    "site": "The Metropolitan Museum of Art · Korea, Joseon dynasty (1392–1910), dated 1700",
+    "url": "https://www.metmuseum.org/art/collection/search/49889",
+    "img": "places/49889.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ },
+ {
+  "id": "sample-moss",
+  "name": "Moss",
+  "about": "things for practice",
+  "things": [
+   {
+    "title": "Ritual Crown with the Five Transcendent Buddhas",
+    "text": "It was made for use in Buddhist ritual.",
+    "site": "The Metropolitan Museum of Art · Tibet, late 14th–early 15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/37789",
+    "img": "places/37789.jpg",
+    "w": 520,
+    "h": 390
+   },
+   {
+    "title": "Ushnishavijaya Enthroned in the Womb of a Stupa",
+    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
+    "site": "The Metropolitan Museum of Art · Nepal, dated 1510–19",
+    "url": "https://www.metmuseum.org/art/collection/search/78188",
+    "img": "places/78188.jpg",
+    "w": 398,
+    "h": 520
+   },
+   {
+    "title": "Buddhist Shrine",
+    "text": "It is a small shrine, made to hold an image for worship.",
+    "site": "The Metropolitan Museum of Art · Thailand, Angkor period, 13th century",
+    "url": "https://www.metmuseum.org/art/collection/search/39200",
+    "img": "places/39200.jpg",
+    "w": 358,
+    "h": 520
+   },
+   {
+    "title": "Reliquary in the Shape of a Stupa",
+    "text": "It is a reliquary, a container for relics.",
+    "site": "The Metropolitan Museum of Art · Pakistan (ancient region of Gandhara), ca. 4th–5th century",
+    "url": "https://www.metmuseum.org/art/collection/search/38926",
+    "img": "places/38926.jpg",
+    "w": 520,
+    "h": 520
+   },
+   {
+    "title": "Finial of a Buddhist Monk’s Staff (Shakujō)",
+    "text": "It was made for use in Buddhist ritual.",
+    "site": "The Metropolitan Museum of Art · Japan, Edo period (1615–1868)",
+    "url": "https://www.metmuseum.org/art/collection/search/44892",
+    "img": "places/44892.jpg",
+    "w": 411,
+    "h": 520
+   },
+   {
+    "title": "Pagoda base with four Buddhas",
+    "text": "It is, or was part of, a pagoda, the East Asian form of the stupa.",
+    "site": "The Metropolitan Museum of Art · China, Northern Qi dynasty (550–577), ca. 560–75",
+    "url": "https://www.metmuseum.org/art/collection/search/42705",
+    "img": "places/42705.jpg",
+    "w": 414,
+    "h": 520
+   },
+   {
+    "title": "Stupa",
+    "text": "It is, or takes the form of, a stupa, a monument that holds relics.",
+    "site": "The Metropolitan Museum of Art · Tibet, mid-15th century",
+    "url": "https://www.metmuseum.org/art/collection/search/697341",
+    "img": "places/697341.jpg",
+    "w": 390,
+    "h": 520
+   }
+  ]
+ }
+]

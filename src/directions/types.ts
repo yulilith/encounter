@@ -35,7 +35,7 @@ export type PageBrief = { title: string; site: string; url: string; text: string
 /* Messages from the interface to the background worker, and what comes back. */
 export type Ask =
   | { type: "directions"; page: PageBrief }
-  | { type: "articles"; page: PageBrief; subject: string; direction: Direction; opposite: Direction; also?: Direction; alsoOpposite?: Direction; count: number; already?: Passed[] }
+  | { type: "articles"; page: PageBrief; place: Place; subject: string; direction: Direction; opposite: Direction; also?: Direction; alsoOpposite?: Direction; count: number; already?: Passed[] }
   | { type: "settings" };
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; reason: "nokey" | "error"; message: string };

@@ -2,7 +2,7 @@
    Ported from the reference. */
 import {
   BLOOM_RADIUS, CURSOR_BODY_R, CURSOR_KNOB_R, CURSOR_LOBE_R, CURSOR_TAIL1_R, CURSOR_TAIL2_R, PAGE_BLUR_BASE, PAGE_BLUR_FAR, SHOW_TRAIL, CROSSING_BLOB_RADIUS, FIELD_PARALLAX, GROUND, MARK_RANGE, OUTSKIRT_COLOURS, OUTSKIRT_RADIUS, OUTSKIRT_REACH,
-  PAGE_HALO, HOMESPACE_GLOWS, HOMESPACE_GLOW_RADIUS, DIRECTION_MUTE, CURSOR_OPEN_HEAD, CURSOR_OPEN_KNOB, DIRECTION_REST_OPACITY, DIRECTION_LEAN_SCALE, FOOT_APART, FOOT_LENGTH, FOOT_OPACITY, FOOT_STRIDE, INK, SHOW_CONTOURS, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
+  SIDE_COLOUR_AWAY, SIDE_COLOUR_LEAN, SIDE_COLOUR_REST, LABEL_PATCH_LEAN, LABEL_PATCH_REST, PAGE_HALO, HOMESPACE_GLOWS, HOMESPACE_GLOW_RADIUS, HOMESPACE_MUTE, CURSOR_OPEN_HEAD, CURSOR_OPEN_KNOB, DIRECTION_REST_OPACITY, DIRECTION_LEAN_SCALE, FOOT_APART, FOOT_LENGTH, FOOT_OPACITY, FOOT_STRIDE, INK, SHOW_CONTOURS, SHOW_WAKE, SHOW_WEAR, PAGE_RADIUS_OUT, PAGE_SCALE_OUT, DEPTH_LEAVE_FADE, SWIPE_ENTER, SWIPE_PUSH, TRACE_WARMTH_RADIUS, WAKE_LIFE, WAKE_RADIUS,
 } from "../config";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { CARDS, GLOWS, HUBS, depthScale, layered, S, type Card } from "./state";
@@ -46,10 +46,12 @@ function blobs(): number[][] {
 let HOME_GLOWS: number[][] | null = null;
 const homeGlows = () => HOME_GLOWS ??= HOMESPACE_GLOWS.map(([x, y, r, g, b]) => {
   const grey = 0.299 * r + 0.587 * g + 0.114 * b;
-  return [x, y, ...[r, g, b].map(v => Math.round(v + (grey - v) * DIRECTION_MUTE))];
+  return [x, y, ...[r, g, b].map(v => Math.round(v + (grey - v) * HOMESPACE_MUTE))];
 });
 
 let dirEls: { d: "left" | "right" | "up" | "down"; el: HTMLElement }[] = [];
+let sideEls: { d: "left" | "right" | "up" | "down"; el: HTMLElement }[] = [];
+let startMark: HTMLElement | null = null;
 
 /* Strands, other walkers' paths, and your own, drawn crisp over the colour field */
 function drawLines(els: Els, z: number) {
@@ -136,6 +138,15 @@ export function render(els: Els) {
     page.opacity = String(fade);
   }
 
+  /* The mark on the page you started from goes wherever the page goes. */
+  if (!startMark?.isConnected) startMark = host.root.getElementById("startMark");
+  if (startMark) {
+    const m = startMark.style;
+    m.width = W + "px"; m.height = H + "px"; m.left = -W / 2 + "px"; m.top = -H / 2 + "px";
+    m.transform = page.transform;
+    m.opacity = (smooth(0.5, 1, k) * stays).toFixed(3);
+  }
+
   /* The colour field */
   const glow = Math.max(k, Math.min(Math.abs(lateral) / SWIPE_ENTER, 1) * 0.8);
   const { bctx } = els, bw = els.bg.width, bh = els.bg.height, q = bw / W;
@@ -196,8 +207,17 @@ export function render(els: Els) {
     for (const { d, el } of dirEls) {
       const [ux, uy] = d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1];
       const lean = Math.max(0, head.x * ux + head.y * uy) * headK, editing = !!el.querySelector("input");
-      el.style.opacity = ((editing ? 1 : mix(DIRECTION_REST_OPACITY, 1, lean)) * shown).toFixed(3);
+      /* Set as numbers the stylesheet uses, not as the label's own opacity: a see-through label could not blur what lies under it. */
+      el.style.setProperty("--show", ((editing ? 1 : mix(DIRECTION_REST_OPACITY, 1, lean)) * shown).toFixed(3));
+      el.style.setProperty("--glow", (mix(LABEL_PATCH_REST, LABEL_PATCH_LEAN, editing ? 1 : lean) * shown).toFixed(3));
       el.style.scale = String(mix(1, DIRECTION_LEAN_SCALE, lean).toFixed(3));
+    }
+    /* Each side of the screen in its direction's colour: brighter the way you are heading, fainter the way you are leaving. */
+    if (!sideEls.length || !sideEls[0].el.isConnected) sideEls = (["left", "right", "up", "down"] as const).map(d => ({ d, el: host.root.querySelector<HTMLElement>("#sides .side." + d)! })).filter(e => e.el);
+    for (const { d, el } of sideEls) {
+      const [ux, uy] = d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1];
+      const toward = (head.x * ux + head.y * uy) * headK;
+      el.style.opacity = ((toward >= 0 ? mix(SIDE_COLOUR_REST, SIDE_COLOUR_LEAN, toward) : mix(SIDE_COLOUR_REST, SIDE_COLOUR_AWAY, -toward)) * shown * (S.into ? 0 : 1)).toFixed(3);
     }
   }
 

@@ -1,0 +1,114 @@
+/* The garden. Flat pop colours, soft gradients and paper grain over everything, after Lilith's references. */
+:root { --title: "Krikikrak Tape", "Nanum Pen Script", cursive; --read: "Aujournuit", Georgia, serif; --night: #131313; --cream: #fff7ea; }
+* { box-sizing: border-box; }
+html, body, #root, .app { height: 100%; margin: 0; }
+body { background: var(--night); color: var(--cream); font-family: var(--read); font-size: 16px; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.app { position: relative; }
+main { position: absolute; inset: 0; overflow: auto; }
+
+/* Paper grain, the same on every view */
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .55; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"); }
+
+/* The bar along the top */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; pointer-events: none; }
+nav > * { pointer-events: auto; }
+nav button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; }
+nav .mark { font-family: var(--title); font-size: 30px; line-height: 1; padding-left: 4px; color: inherit; }
+nav .home { background: #ff2f92; color: #fff; }
+nav .home.on { background: var(--cream); color: var(--night); }
+
+/* The garden: a wall of windows */
+.garden { padding: 96px 5vw 80px; background: var(--night); }
+.lede { max-width: 46ch; margin: 0 auto 40px; text-align: center; font-size: 18px; line-height: 1.45; opacity: .8; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 38px 28px; max-width: 1180px; margin: 0 auto; }
+.win { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--cream); }
+.win svg { width: 100%; height: auto; display: block; overflow: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1.2); }
+.win:hover svg, .win:focus-visible svg { transform: scale(1.07) rotate(-2deg); }
+.win:nth-child(even):hover svg { transform: scale(1.07) rotate(2deg); }
+.win .who-name { font-family: var(--title); font-size: 30px; line-height: 1.1; margin-top: 8px; }
+.win .who-about { font-size: 13px; opacity: .6; }
+.win.mine .who-about { color: #ff8fd6; opacity: 1; }
+.win .who-about.fresh { color: #c6ff3d; opacity: 1; }
+.win:focus-visible { outline: 2px solid #ff2f92; outline-offset: 6px; border-radius: 12px; }
+.win.lit svg { animation: glow 3.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 5px var(--light)); } 50% { filter: drop-shadow(0 0 20px var(--light)); } }
+
+/* A plant up close: the print (a canvas, see ink.ts) with a button over the words at the end of each twig. The words
+   themselves are printed in the picture, so the buttons' own text is not shown. */
+.place .stage { position: absolute; inset: 0; touch-action: none; user-select: none; }   /* the whole page, so the plant can be as big as the page */
+.stage .print, .stage .people { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.lab { position: absolute; transform: translateY(-50%); font: 400 11.5px/1.68 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; text-align: left;
+  background: none; border: 0; margin: 0 0 0 -44px; padding: 13px 10px 13px 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lab.left { margin: 0 -44px 0 0; padding: 13px 44px 13px 10px; text-align: right; }
+/* Words are set the way a diagram is annotated: each line on its own solid bar of the plant's ink. */
+.bar { background: var(--ink); color: var(--paper); padding: 2px 5px 1.5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lab .bar { animation: bar-in .4s backwards steps(3); }
+.lab:hover .bar, .lab .bar.on { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.lab .bar.printed, .lab:hover .bar.printed, .lab .bar.printed.on { background: none; color: transparent; box-shadow: none; }   /* printed in the picture instead */
+.lab .bar.away { visibility: hidden; }   /* an open inset is over it */
+.lab .bar.fresh::after { content: "\00a0●"; }   /* held to the last word, so the mark never drops to a line of its own */
+@keyframes bar-in { from { opacity: 0; } }   /* it flickers on, in steps; a bar that runs over several lines can't be wiped on */
+@media (prefers-reduced-motion: reduce) { .lab .bar { animation: none; } }
+.lab:focus-visible { outline: 1.5px dashed var(--ink); outline-offset: -4px; }
+
+/* Other people */
+.who { pointer-events: none; transition: transform .45s cubic-bezier(.2, .7, .3, 1); }
+.who .blob { animation: drift 5s ease-in-out infinite; }
+@keyframes drift { 50% { transform: translateY(-10px); } }
+
+/* One plant */
+.place { overflow: hidden; display: flex; flex-direction: column; align-items: center; animation: arrive .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes arrive { from { opacity: 0; transform: scale(.94); } }
+.place header { position: absolute; left: 22px; top: 60px; text-align: left; z-index: 2; max-width: min(30vw, 290px); pointer-events: none; }
+.place header > * { pointer-events: auto; }
+.place .name { font-family: var(--title); font-size: clamp(34px, 4.6vw, 52px); line-height: 1; margin: 0; font-weight: 400; background: none; border: 0; text-align: left; width: 100%; outline: none; }
+.place input.name::placeholder { color: inherit; opacity: .45; }
+.place input.name:focus { border-bottom: 2px dashed currentColor; }
+.place .about { margin: 6px 0 0; font: 500 13px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; opacity: .7; }
+.place footer { position: fixed; bottom: 18px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; z-index: 6; padding: 0 12px; }
+.place footer .tip { flex-basis: 100%; margin: 0 0 4px; text-align: center; font: 500 13px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; opacity: .75; pointer-events: none; }
+.keep-bubble { border: 2px solid #141414; background: #fff; color: #141414; border-radius: 999px; padding: 7px 15px; font-size: 14px; box-shadow: 3px 3px 0 #141414; }
+.place footer > button, .slip button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.place footer > button:active, .slip button:active { transform: translateY(1px); }
+.place footer > button.on { background: none; color: var(--ink); }
+.place.peek header { top: 22px; }
+.place.peek .name { font-size: 44px; }
+.place .shut { position: fixed; right: 14px; top: 10px; z-index: 8; border: 0; background: none; font-size: 30px; line-height: 1; padding: 4px 10px; color: inherit; }
+
+/* What a branch holds: it unfolds beside the branch's label */
+.slip { position: fixed; width: min(250px, calc(100vw - 28px)); z-index: 10; color: var(--ink); animation: unfold .2s steps(4); }
+.slip.left { transform: translateX(-100%); }
+@keyframes unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.lead { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.slip .frame { position: relative; border: 1.5px solid var(--ink); background: var(--paper); }
+.slip .frame.bare { border: 0; background: none; height: 0; }
+.slip .riso { display: block; width: 100%; }   /* the page it is from, printed in this plant's colours */
+.slip .tag { position: absolute; left: -1.5px; bottom: 100%; background: var(--ink); color: var(--paper); padding: 2px 5px 1.5px; font: 400 10.5px/1.3 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-sizing: border-box; max-width: calc(100% + 3px); overflow: hidden; text-overflow: ellipsis; }   /* a long source is cut to the width of the inset */
+.slip.left .tag { left: auto; right: -1.5px; }
+.slip .site { margin: 4px 0 9px; text-align: right; font: 400 10.5px/1.3 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.slip.left .site { text-align: left; }
+.slip blockquote { margin: 0 0 9px; font: 400 12.5px/1.66 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .01em; user-select: text; }
+.slip blockquote .bar::before { content: "“"; }   /* the marks are not part of the passage, so they are not picked up when it is kept again */
+.slip blockquote .bar::after { content: "”"; }
+.slip .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.slip.left .row { justify-content: flex-end; }
+.slip .row a, .slip .row button { border: 1.5px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); padding: 2px 6px 1.5px; font: 400 10.5px/1.3 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.slip .row a:hover, .slip .row button:hover { background: var(--ink); color: var(--paper); }
+.slip ::selection { background: var(--ink); color: var(--paper); }
+
+.keep-bubble { position: fixed; z-index: 40; transform: translate(-50%, calc(-100% - 10px)); background: #c6ff3d; animation: pop .18s cubic-bezier(.2, .8, .2, 1.6); white-space: nowrap; }
+@keyframes pop { from { transform: translate(-50%, calc(-100% - 2px)) scale(.6); opacity: 0; } }
+.keep-bubble.below { transform: translate(-50%, 12px); animation: none; }
+.toast { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 45; background: #141414; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 14px; max-width: calc(100vw - 30px); text-align: center; animation: pop-up .25s; }
+@keyframes pop-up { from { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+
+@media (max-width: 640px) {
+  nav { padding: 10px; } nav .mark { display: none; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 24px 14px; }
+  .place header { top: 54px; max-width: 70vw; }
+  .toast { bottom: auto; top: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -11,7 +11,7 @@ import {
   DEPTH_BLUR, DEPTH_COMMIT, DEPTH_DIM, DEPTH_EXTEND_AHEAD, DEPTH_EXTEND_LEAN, DEPTH_HERE, DEPTH_IDLE_MS, DEPTH_LEAVE_FADE, DEPTH_LOAD_AHEAD,
   DEPTH_OVER, DEPTH_ROAM, DEPTH_SETTLED, DEPTH_SHOW_IN, DEPTH_SHOW_OUT, DEPTH_SNAP,
 } from "../config";
-import { meet, release, saveMyWalk } from "./actions";
+import { arm, meet, release, saveMyWalk } from "./actions";
 import { KEYMAP } from "./input";
 import { clamp, mix, smooth, wrapX, wrapY } from "./math";
 import { type Card, CARDS, cell, depthScale, layered, pathEndReach, reduce, S } from "./state";
@@ -121,10 +121,15 @@ export function step(dt: number) {
     let kx = 0, ky = 0;
     for (const kk of keys) if (KEYMAP[kk]) { kx += KEYMAP[kk][0]; ky += KEYMAP[kk][1]; }
     const n = Math.hypot(kx, ky);
-    if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; S.goTo = null; }
+    if (n) { wheel.x += kx / n * KEY_SPEED * dt; wheel.y += ky / n * KEY_SPEED * dt; S.hold = null; S.goTo = null; arm(); }
   }
+  /* Just after stepping off, the cursor is wherever it was left, and it does not steer. It starts to once it has moved and come
+     onto the page you started from, which lies in the middle of the screen: from there every way out is a choice.
+     Walking some other way first (the keys, the map) is a choice too. */
+  if (!S.armed && live && (S.goTo || (S.ptrFresh
+    && Math.max(Math.abs(S.ptr.x - S.W / 2) / (S.W / 2), Math.abs(S.ptr.y - S.H / 2) / (S.H / 2)) < S.ZmBase * PAGE_SCALE_OUT))) arm();
   /* The cursor steers: which way it lies from the middle of the screen is the way you go, and how far is how fast. */
-  if (STEER_BY_CURSOR && live && S.ptrSeen && !S.overUi && !HS.drag && !ui.get().detail && !S.keys.size && activeEl()?.tagName !== "INPUT") {
+  if (STEER_BY_CURSOR && live && S.armed && S.ptrSeen && !S.overUi && !HS.drag && !ui.get().detail && !ui.get().guide && !S.keys.size && activeEl()?.tagName !== "INPUT") {
     const px = S.ptr.x - S.W / 2, py = S.ptr.y - S.H / 2, far = Math.hypot(px, py);
     /* Measured against the edge in that direction, so the corners are no faster than the sides. */
     const edge = far > 1 ? Math.min(S.W / 2 / Math.max(Math.abs(px) / far, 1e-6), S.H / 2 / Math.max(Math.abs(py) / far, 1e-6)) : 1;

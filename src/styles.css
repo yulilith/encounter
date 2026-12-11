@@ -76,6 +76,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 .mark::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .55; margin-right: 7px; vertical-align: 1px; }
 #whisper { position: absolute; left: 0; right: 0; top: calc(50% + 19vh); text-align: center; font: 300 24px/1.1 var(--hand); color: var(--hand-ink); pointer-events: none; opacity: 0; transition: opacity .9s ease; padding-inline: 20px; }
 #whisper small { display: block; margin-top: 6px; font: 400 13.5px var(--sans); color: var(--soft); }
+/* In the extension the ground under the page you started from says what the directions are about, so the whisper sits above the page. */
+#space.ext #whisper { top: auto; bottom: calc(50% + 18vh + 40px); }
 #trace input { width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; padding: 12px 20px; font: 300 16px var(--sans); color: var(--text); background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 8px 30px rgba(0, 0, 0, .05); outline: none; }
 #trace input:focus { box-shadow: inset 0 0 0 1.5px var(--ink), 0 8px 30px rgba(0, 0, 0, .06); }
 #space.out #trace, #space.out #trace * { cursor: text; }
@@ -84,6 +86,9 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #trace label { display: block; font: 400 18px var(--hand); color: var(--hand-ink); margin-bottom: 6px; }
 #toast { position: absolute; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); text-align: center; font-family: var(--hand); font-size: 20px; color: var(--hand-ink); pointer-events: none; opacity: 0; transition: opacity .8s ease; padding-inline: 20px; }
 #toast.on { opacity: 1; }
+/* In the extension the bottom of the screen holds a direction's words, so word of what just happened sits above them. */
+#space.ext #toast { bottom: calc(122px + env(safe-area-inset-bottom, 0px)); font-size: 22px; }
+#space.ext #toast span { display: inline-block; padding: 9px 20px 7px; border-radius: 999px; background: rgba(251, 250, 247, .9); }
 
 #summary { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto; box-sizing: border-box; padding: 22px 24px 18px; border-radius: 28px; background: rgba(251, 250, 247, .96); box-shadow: 0 20px 60px rgba(0, 0, 0, .12); display: none; z-index: 6; }
 #summary.on { display: block; }
@@ -119,7 +124,29 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #minimap { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; opacity: 0; pointer-events: none; background: rgba(255, 255, 255, .34); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8); backdrop-filter: blur(10px); touch-action: none; }
 #space.out #minimap { cursor: pointer; }
 /* The four directions, one at each edge */
-.dir { position: absolute; z-index: 4; display: grid; gap: 2px; max-width: min(240px, 30vw); font-family: var(--hand); color: var(--hand-ink); }
+.dir { position: absolute; z-index: 4; display: flex; flex-direction: column; gap: 4px; max-width: min(300px, 32vw); font-family: var(--hand); color: var(--hand-ink); }
+/* How strongly a label shows is set by the engine as --show, and used on what is inside it. The label itself stays fully there:
+   a see-through box could not blur what lies under it. */
+.dir > * { opacity: var(--show, 1); }
+/* Under the words: a soft patch of the direction's colour, with what lies beneath it blurred, so the words can always be read. */
+.dir .patch { position: absolute; inset: -38px -60px; z-index: -1; border-radius: 50%; pointer-events: none; background: rgb(var(--c) / var(--glow, .5)); backdrop-filter: blur(var(--blur, 12px)); -webkit-mask-image: radial-gradient(closest-side, #000 42%, transparent 100%); mask-image: radial-gradient(closest-side, #000 42%, transparent 100%); }
+.arrow { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* Each side of the screen in its direction's colour, strongest at the edge. */
+#sides { position: absolute; inset: 0; pointer-events: none; }
+#sides .side { position: absolute; opacity: 0; --fade: rgb(var(--c) / var(--edge, .7)), rgb(var(--c) / calc(var(--edge, .7) * .42)) 34%, rgb(var(--c) / calc(var(--edge, .7) * .1)) 72%, rgb(var(--c) / 0); }
+#sides .left { left: 0; top: 0; bottom: 0; width: var(--reach, 26%); background: linear-gradient(to right, var(--fade)); }
+#sides .right { right: 0; top: 0; bottom: 0; width: var(--reach, 26%); background: linear-gradient(to left, var(--fade)); }
+#sides .up { top: 0; left: 0; right: 0; height: var(--reach, 26%); background: linear-gradient(to bottom, var(--fade)); }
+#sides .down { bottom: 0; left: 0; right: 0; height: var(--reach, 26%); background: linear-gradient(to top, var(--fade)); }
+/* The page you started from: a line around it, a tab that says so, and under it what each pair of opposite sides disagrees about.
+   Sizes are in the page's own pixels; on screen they are about a third of that. */
+#startMark { position: absolute; transform-origin: 50% 50%; pointer-events: none; opacity: 0; }
+#startMark .frame { position: absolute; inset: 0; box-shadow: 0 0 0 6px rgb(43 42 39 / var(--line, .6)); }
+#startMark .tag { position: absolute; left: -6px; top: 0; translate: 0 -100%; padding: 13px 28px 11px; background: #3a3936; color: #fbfaf7; font: 400 46px/1 var(--hand); white-space: nowrap; }
+#startMark .axes { position: absolute; left: -12%; right: -12%; top: calc(100% + 26px); display: grid; gap: 6px; justify-items: center; text-align: center; font: 400 50px/1.1 var(--hand); color: var(--hand-ink); }
+#startMark .axes b { font: 400 38px/1 var(--sans); margin-right: 14px; color: var(--soft); }
+#startMark.wait .frame { animation: breathe 1.8s ease-in-out infinite; }
+#space.into #startMark, #space.into #sides, #space.into #guideKey { opacity: 0 !important; transition: opacity .35s ease; }
 /* Labels and messages arrive softly, one after another, and do not pop. */
 @keyframes arrive { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 .dir, #trouble, #key { animation: arrive .9s cubic-bezier(.2, .7, .2, 1) backwards; }
@@ -128,20 +155,28 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #space.into #key, #space.into #trouble, #space.into #whisper, #space.into .card .why { opacity: 0 !important; transition: opacity .35s ease; }
 /* Waiting breathes. */
 @keyframes breathe { 50% { opacity: .35; } }
-.dir small.wait, .card.pagecard.looking .look, .card.pagecard iframe:not(.shown) ~ .look { animation: breathe 2.4s ease-in-out infinite; }
+.dir small.wait, .dir.looking button span, .card.pagecard.looking .look, .card.pagecard iframe:not(.shown) ~ .look { animation: breathe 2.4s ease-in-out infinite; }
 /* What came back with you rises in. */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 #summary.on { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
 .dir.up { animation-delay: .05s; } .dir.right { animation-delay: .15s; } .dir.down { animation-delay: .25s; } .dir.left { animation-delay: .35s; }
-@media (prefers-reduced-motion: reduce) { .dir, #trouble, #key, #summary.on, .dir small.wait, .card.pagecard.looking .look, .card.pagecard iframe:not(.shown) ~ .look { animation: none; } }
-.dir.left { left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%; justify-items: start; text-align: left; }
-.dir.right { right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; justify-items: end; text-align: right; }
-.dir.up { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; justify-items: center; text-align: center; }
-.dir.down { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; justify-items: center; text-align: center; }
-.dir button { border: 0; background: none; padding: 2px 4px; font: 400 21px/1.05 var(--hand); color: var(--hand-ink); text-align: inherit; border-radius: 8px; transition: background .2s ease; }
-.dir button:hover, .dir button:focus-visible { background: rgba(255, 255, 255, .55); outline: none; }
-.dir input { width: 220px; max-width: 30vw; box-sizing: border-box; border: 0; border-radius: 999px; padding: 6px 14px; font: 400 20px/1.1 var(--hand); color: var(--hand-ink); background: rgba(255, 255, 255, .85); outline: none; box-shadow: inset 0 0 0 1.5px var(--hand-ink); text-align: inherit; }
-.dir small { font: 400 12px var(--sans); color: var(--soft); min-height: 14px; }
+@media (prefers-reduced-motion: reduce) { .dir, #trouble, #key, #summary.on, .dir small.wait, .dir.looking button span, #startMark.wait .frame, #guide, .card.pagecard.looking .look, .card.pagecard iframe:not(.shown) ~ .look { animation: none; } }
+.dir.left { left: max(18px, env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%; align-items: flex-start; text-align: left; }
+.dir.right { right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; translate: 0 -50%; align-items: flex-end; text-align: right; }
+.dir.up { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; align-items: center; text-align: center; }
+.dir.down { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; align-items: center; text-align: center; }
+.dir button { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 4px 8px; font: 400 27px/1.05 var(--hand); color: var(--hand-ink); text-align: inherit; border-radius: 10px; transition: background .2s ease; }
+/* The arrow sits on the outer side of the words, pointing the way they lie. */
+.dir.right button { flex-direction: row-reverse; }
+.dir.up button { flex-direction: column; gap: 3px; }
+.dir.down button { flex-direction: column-reverse; gap: 3px; }
+.dir button:hover, .dir button:focus-visible { background: rgba(255, 255, 255, .6); outline: none; }
+.dir input { width: 280px; max-width: 32vw; box-sizing: border-box; border: 0; border-radius: 999px; padding: 8px 16px; font: 400 24px/1.1 var(--hand); color: var(--hand-ink); background: rgba(255, 255, 255, .92); outline: none; box-shadow: inset 0 0 0 1.5px var(--hand-ink); text-align: inherit; }
+.dir small { font: 400 13px/1.25 var(--sans); color: #55524d; min-height: 16px; padding-inline: 8px; white-space: nowrap; }
+.dir small.long { white-space: normal; max-width: 250px; }
+/* What clicking the words does is only said when you point at them. */
+.dir small.tip { opacity: 0; transition: opacity .25s ease; }
+.dir:hover small.tip { opacity: var(--show, 1); }
 #space.out .dir button { cursor: pointer; }
 #space.out .dir input { cursor: text; }
 #trouble { position: absolute; left: 50%; top: calc(50% + 27vh); translate: -50% 0; max-width: min(520px, calc(100vw - 40px)); text-align: center; font: 300 15px/1.4 var(--sans); color: var(--text); background: rgba(251, 250, 247, .92); padding: 10px 18px; border-radius: 18px; z-index: 5; }
@@ -201,10 +236,35 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 .kept .kwhy, .kept .kopen { opacity: 0; transition: opacity .6s ease; }
 .kept.up .kwhy, .kept.up .kopen { opacity: 1; }
 
-#homeKey { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 8px; border: 0; border-radius: 999px; font: 400 13.5px var(--sans); color: var(--text); background: rgba(236, 234, 229, .92); z-index: 5; animation: arrive .9s cubic-bezier(.2, .7, .2, 1) .45s backwards; }
-#homeKey kbd { font: 400 13px var(--sans); background: #fff; padding: 4px 9px; border-radius: 999px; }
-#homeKey:focus-visible, #shelf button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Bigger since user testing (30 November), where people did not find it. The guide's button at the top right matches it. */
+#homeKey, #guideKey { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 11px; padding: 10px 20px 10px 10px; border: 0; border-radius: 999px; font: 400 17px var(--sans); color: var(--text); background: rgba(236, 234, 229, .94); z-index: 5; animation: arrive .9s cubic-bezier(.2, .7, .2, 1) .45s backwards; }
+#homeKey { left: max(18px, env(safe-area-inset-left, 0px)); }
+#guideKey { right: max(18px, env(safe-area-inset-right, 0px)); }
+#homeKey kbd, #guideKey kbd { font: 400 15px var(--sans); background: #fff; padding: 6px 12px; border-radius: 999px; }
+#homeKey:focus-visible, #guideKey:focus-visible, #guide .ok:focus-visible, #shelf button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 #space.into #homeKey { opacity: 0 !important; transition: opacity .35s ease; }
+#space.out #guideKey { cursor: pointer; }
+
+/* ---------- The guide: what the field is and what the four sides mean ---------- */
+#guide { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; box-sizing: border-box; padding: 26px 30px 22px; border-radius: 28px; background: rgba(251, 250, 247, .97); box-shadow: 0 24px 70px rgba(0, 0, 0, .16); z-index: 8; display: grid; gap: 14px; color: #55524d; animation: arrive .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+#space.out #guide, #space.out #guide * { cursor: auto; }
+#space.out #guide .ok { cursor: pointer; }
+#guide h3 { margin: 0; font: 400 27px/1 var(--hand); color: var(--hand-ink); }
+#guide p, #guide li { margin: 0; font: 400 15px/1.48 var(--sans); }
+#guide ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+#guide p b, #guide li b, #guide em { font-weight: 400; font-style: normal; color: #1d1c1a; }
+#guide em { text-decoration: underline; text-underline-offset: 3px; }
+/* The four sides laid out around the page, as they are on screen. */
+.compass { display: grid; grid-template: ". up ." auto "left page right" auto ". down ." auto / 1fr auto 1fr; gap: 9px 12px; align-items: center; justify-items: center; padding: 4px 0; }
+.gdir { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: rgb(var(--c) / .6); font: 400 20px/1.05 var(--hand); color: var(--hand-ink); text-align: center; }
+.gdir b { font-weight: 400; }
+.gdir .arrow { width: 16px; height: 16px; }
+.gdir.up { grid-area: up; flex-direction: column; gap: 2px; border-radius: 18px; }
+.gdir.down { grid-area: down; flex-direction: column-reverse; gap: 2px; border-radius: 18px; }
+.gdir.left { grid-area: left; justify-self: end; }
+.gdir.right { grid-area: right; justify-self: start; flex-direction: row-reverse; }
+.gpage { grid-area: page; box-sizing: border-box; width: 104px; height: 68px; padding: 6px; display: grid; place-items: center; text-align: center; background: var(--page); box-shadow: 0 0 0 2px rgb(43 42 39 / .6); font: 400 11.5px/1.25 var(--sans); color: var(--soft); }
+#guide .ok { justify-self: end; border: 0; border-radius: 999px; padding: 9px 20px; font: 400 14px var(--sans); background: var(--ink); color: #fff; }
 
 /* The shelf you furnish your space from: drawings for the garden, and the pages you met. */
 #shelf { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); right: 190px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; gap: 26px; opacity: 0; pointer-events: none; transition: opacity .5s ease; z-index: 5; }
@@ -226,9 +286,10 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 #carry { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 90; }
 #carry > * { position: absolute; translate: -50% -50%; opacity: .78; }
 #carry .cthing { display: block; }
-@media (prefers-reduced-motion: reduce) { #homeKey { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #homeKey, #guideKey { animation: none; } }
 @media (max-width: 640px) {
   #shelf { right: 64px; gap: 14px; flex-direction: column; align-items: stretch; }
-  #homeKey span { display: none; }
-  #homeKey { padding: 6px; }
+  #homeKey span, #guideKey span { display: none; }
+  #homeKey, #guideKey { padding: 6px; }
+  #space.ext #whisper { bottom: calc(50% + 15vh + 36px); }
 }

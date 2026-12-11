@@ -157,6 +157,8 @@ export const S = {
   cam: { x: 0, y: 0 }, flow: { x: 0, y: 0 }, wheel: { x: 0, y: 0 }, ptr: { x: 0, y: 0 }, ptrSeen: false,
   /** The cursor is over a button, a label, the reading panel or the thing you met: pointing there is not walking. */
   overUi: false,
+  /** After stepping off, the cursor does not steer until it has moved (ptrFresh) and come onto the page you started from (armed). */
+  armed: true, ptrFresh: false,
   /** Where the start page is on screen right now. */
   pageBox: { x: 0, y: 0, w: 0, h: 0, scale: 1 }, head: { x: 0, y: 1 },
   knob: { x: 0, y: 0, vx: 0, vy: 0 },

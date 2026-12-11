@@ -117,6 +117,9 @@ export const STEER_DEAD = 0.14; // within this share of the way to the screen's 
 export const STEER_FULL = 0.92; // at this share of the way to the edge, you are at full speed
 export const STEER_MAX_SPEED = 1500; // world units a second at full speed
 export const STEER_CURVE = 1.6; // above 1, speed builds slowly near the middle and quickly near the edge
+/* After user testing (30 November): stepping off from the toolbar icon left the cursor at the top right, and the walk set off that way by itself. */
+export const STEER_ARMS_AT_START = true; // you stand still after stepping off until the cursor has come onto the page you started from; false: the cursor steers at once
+export const DIRECTION_LABELS_PAUSE = true; // pointing at a direction's words is not walking, so they can be clicked and retyped in peace; false: pointing at one walks toward it
 export const MEET_HOLDS = false; // true: a page you meet pulls you to its middle and holds you until you push on. false: you glide past, and it is only marked as met
 export const MEET_LEAVE = 1.25; // when not held, a page stops being "met" once you are this many meet-radii from its middle
 export const STEER_MET_SPEED = 0.45; // share of full speed the cursor must ask for before you walk on from something you met
@@ -216,7 +219,7 @@ export const CROSSING_BLOB_COLOURS: [number, number, number][] = [
 export const DIRECTION_COLOURS: Record<"left" | "right" | "up" | "down", [number, number, number]> = {
   left: [118, 232, 70], right: [200, 166, 255], up: [255, 214, 100], down: [143, 188, 255],
 };
-export const DIRECTION_MUTE = 0.45; // how far each direction's colour is pulled toward grey: 0 is the full colour, 1 is grey
+export const DIRECTION_MUTE = 0.2; // how far each direction's colour is pulled toward grey: 0 is the full colour, 1 is grey (was 0.45; testers could not tell the sides apart)
 /* Warm colour with no strand under it, out past the ring between each pair of neighbouring crossings.
    These are the reference's warm blobs, spread round the outskirts now that there is no "left side". */
 export const OUTSKIRT_REACH = 1.6; // how far out, as a multiple of the midpoint between two crossings
@@ -280,8 +283,23 @@ export const FLAT_RING_SPACING = 1.15; // in the flat field, how much further ou
 export const CURSOR_OPEN_RATE = 9; // how fast the cursor opens over a page you can enter
 export const CURSOR_OPEN_HEAD = 1.28; // how much wider its head gets there
 export const CURSOR_OPEN_KNOB = 0.45; // and how much smaller its grey middle
-export const DIRECTION_REST_OPACITY = 0.62; // a direction's label when you are not heading its way
-export const DIRECTION_LEAN_SCALE = 1.08; // how much the label of the way you are heading grows
+export const DIRECTION_REST_OPACITY = 0.88; // a direction's label when you are not heading its way (was 0.62; testers found the words hard to read)
+export const DIRECTION_LEAN_SCALE = 1.16; // how much the label of the way you are heading grows (was 1.08)
+/* The sides of the screen (extension): each side carries its direction's colour, so opposite sides are told apart at a glance
+   and the side you are heading for lights up. Under each direction's words lies a soft patch of that colour, blurred, so the words can be read. */
+export const SIDE_COLOUR_REACH = 0.26; // how far in from its edge a side's colour reaches, as a share of the screen
+export const SIDE_COLOUR_EDGE = 0.7; // how strong the colour is right at the edge, at its fullest (0 to 1)
+export const SIDE_COLOUR_REST = 0.45; // share of that shown when you are not heading that way
+export const SIDE_COLOUR_LEAN = 1; // when you are heading straight for it
+export const SIDE_COLOUR_AWAY = 0.2; // and on the side you are walking away from
+export const LABEL_BLUR = 12; // blur under each direction's words, in pixels; 0 is none. Drawn every frame over live pages: lower it if walking stutters
+export const LABEL_PATCH_REST = 0.5; // how strong the patch of colour under a direction's words is at rest (0 to 1)
+export const LABEL_PATCH_LEAN = 0.9; // and when you are heading that way
+/* The page you started from */
+export const START_MARK_OPACITY = 0.6; // strength of the line drawn around it
+/* The guide: a card that says what the field is and what the four sides mean */
+export const GUIDE_OPENS: "first" | "always" | "never" = "first"; // opens by itself the first time you step off in this browser, every time, or only from its "?" button
+export const GUIDE_STORE = "encounter-guide-seen"; // where "has seen the guide" is kept, in this browser only
 /* How things arrive */
 /* (A found page fades in inside its placeholder; that timing is in styles.css, on .card.pagecard.) */
 /* Footsteps between the pages you actually entered, in order */
@@ -359,6 +377,7 @@ export const HOMESPACE_GLOWS: [number, number, number, number, number][] = [
   [-900, -350, 118, 232, 70], [1100, 650, 198, 242, 120], [500, -1100, 255, 214, 100], [-1700, 900, 143, 188, 255], [2100, -500, 255, 160, 195],
 ];
 export const HOMESPACE_GLOW_RADIUS = 1250;
+export const HOMESPACE_MUTE = 0.45; // how far those colours are pulled toward grey. Its own number, so the garden kept its look when the directions' colours were strengthened
 /** Where the topography lines of your space are read from the made-up ground, so they are not the field's lines. */
 export const HOMESPACE_GROUND = { x: 41000, y: -27000 };
 /* The garden as it is the first time you come: which drawing, and where its feet stand. Lilith's own, as a start. */
@@ -404,3 +423,178 @@ export const MINIMAP_FIT_RATE = 5; // how fast the map eases to a new size when 
 export const MINIMAP_TRAVEL_RATE = 3.2; // how fast a click on the map carries you there: higher arrives sooner
 export const MINIMAP_CURSOR_RATE = 14; // how fast the walking cursor steps aside for a plain pointer over the map, and comes back
 export const MINIMAP_ARRIVE = 3; // within this many steps of the spot you clicked, you have arrived
+
+/* ---------- Places prototype (places.html, src/places/) ----------
+   A separate build of the 10 December idea: each person has a place of their own, seen through a window. */
+export const PLACES_ROOM = "encounter-places-0"; // the playhtml room the prototype shares places and people in
+export const PLACES_CONNECT_MS = 8000;           // give up on the server after this long; the prototype then works alone
+export const PLACES_MAX_SHARED = 60;             // at most this many other people's places are read
+export const PLACE_MAX_THINGS = 80;              // things in one place
+export const PLACE_TEXT_MAX = 1200;              // characters in one kept passage
+export const PLACE_NAME_MAX = 28;
+export const PLACE_PUBLISH_MS = 700;             // wait this long after a change before sharing your place again
+export const PLACE_PRESENCE_MS = 120;             // at most this often, where you are is shared
+/** While your page is on screen it says "still here" this often. */
+export const PLACE_BEAT_MS = 8000;
+/** Someone whose page has said nothing for this long is taken to have left, and their blob goes. */
+export const PLACE_GONE_MS = 25000;
+export const PLACE_SQUASH = 0.5;                 // a platform is drawn this much flatter than it is wide
+export const PLACE_THING_SIZE = 0.23;            // a thing's height as a share of the platform's width, at the front
+export const PLACE_DEPTH_SHRINK = 0.22;          // things at the back are drawn this much smaller
+export const PLACE_SPREAD = 0.8;                 // how far from the middle a thing may stand (1 is the edge)
+export const PLACE_SPOT_TRIES = 60;              // random spots tried when a new thing looks for room
+/** How far a pointer may move, in pixels, and still count as a tap or click. Fingers wobble more than a mouse. */
+export const TAP_SLOP_PX = 8;
+/** How far past the edge of a platform someone else's blob may drift (1 is the edge). */
+export const PLACE_LIGHT_REACH = 1.12;
+export const KEEP_MIN_CHARS = 12;                // a selection shorter than this isn't offered for keeping
+export const MAP_SLOT = 560;                     // distance between neighbouring places on the map
+export const MAP_ZOOM_MIN = 0.25;
+export const MAP_ZOOM_MAX = 1.6;
+export const KEPT_STORE = "encounter-kept";      // where the extension keeps highlighted passages (chrome.storage.local)
+/* Only these pages are handed the passages the extension has kept. Add the deployed address when there is one. */
+export const PLACES_APP_ORIGINS = ["http://localhost:5173"];
+export const PLACES_APP_URL = "http://localhost:5173/places.html";
+/* The garden: one plant per person, a branch for each passage they kept */
+export const PLANT_BASE_H = 190;                 // how tall a plant with nothing kept is, in drawing units
+export const PLANT_STEP = 32;                    // how much taller it grows with each kept passage
+export const PLANT_MAX_TWIGS = 12;               // a plant shows its newest passages, up to this many
+export const PLANT_LABEL_WORDS = 12;             // a branch is labelled with this many of the passage's first words
+export const PLANT_LABEL_CHARS = 72;             // and never more than this many letters
+export const PLANT_LABEL_LINES = 3;              // the words are set in a column of at most this many lines
+export const PLANT_LABEL_WRAP_PX = 150;          // and the column is never wider than this
+export const PLANT_LABEL_LEADING = 1.25;         // the distance from one line of the column to the next, in letter sizes
+export const PLANT_FADE_DAYS = 30;               // a branch this old has faded as far as it goes
+export const PLANT_FADE_MIN = 0.5;               // and is drawn this strong (1 is full)
+export const PLANT_GROW_MS = 5200;               // a plant grows in over this long when you arrive
+export const PLANT_LABEL_PX = 15;                // the size of the words at the end of a branch
+export const PLANT_BAR_PX = 11.5;                // the size of the words when they are set on bars (the same number is in places.css)
+export const PLANT_BAR_LEADING = 1.68;           // from one bar to the next, in letter sizes (also in places.css)
+export const PLANT_BAR_PAD_PX = 5;               // ink to the left and right of the words on a bar
+export const PLANT_LABELS: "crisp" | "ink" | "text" = "ink";   // how the words on a plant are set. crisp: sharp bars laid over the print. ink: the bars are printed in the grainy ink. text: no bars, the words alone printed in the grainy ink
+export const PLANT_LABEL_GAP_PX = 14;            // between the end of a branch and its words
+export const PLANT_LABEL_ROOM_PX = 140;           // a plant is made smaller only until each of its words has this much room; past that the words are cut short
+export const PLANT_MAX_SCALE = 3.2;              // a young plant is not blown up past this many pixels to a drawing unit
+/* The print: how the plant's rough shapes are turned into ink (src/places/ink.ts) */
+export const PRINT_LEAF = 8.5;                   // the size of one leaf, in drawing units
+export const PRINT_LEAF_MIN_PX = 3.2;            // and never smaller than this on screen
+export const PRINT_GRAIN_PX = 1;                 // the size of one grain of ink
+export const PRINT_GRAIN = 0.045;                // how much of the ink the grain knocks out (0 to 1)
+export const PRINT_BITE = 0.16;                  // how rough the edge of a solid shape is
+export const PRINT_GAPS = 1.25;                  // how full of holes the foliage is
+export const PRINT_FULL = 1.46;                  // how solid the middle of a lump of foliage is (lower is lacier all through)
+export const PRINT_DUST = 0.0003;                // stray specks on the paper (the share of grains that carry one)
+export const PRINT_WIND = 4;                     // how far the top of the foliage sways, in drawing units
+export const PRINT_TEXTURES = ["waves", "grain", "photocopy", "dots", "mix"] as const;   // the ways a photographed plant can be screened (ink.ts)
+export const PRINT_TEXTURE: number | "vary" = "vary";   // what every photographed plant but the orchid uses (the orchid keeps the waves): one of those by number, or "vary" = each plant gets one of PRINT_TEXTURE_VARY. Try one with ?tex=2 on the page's address.
+export const PRINT_TEXTURE_VARY = [1, 2, 3];     // grain, photocopy and dots: the three Lilith liked (11 December 2026)
+export const PRINT_ORCHID_LINES = true;          // print an orchid as a screen of wavy lines, thick where the flower is light (after a second poster, 11 December 2026)
+export const PRINT_LINE_FULL = 1.0;             // how much of the gap between lines the lightest part fills (1 or more: the lines run together into solid ink)
+export const PRINT_WARP_PX = 1.2;                 // the orchid's shapes are pushed about by this much, so no edge is a clean curve
+export const PRINT_LINE_NOISE = 0.16;             // how much the lines swell and thin at random, as light and shade would make them (0: an even fill)
+export const PRINT_LINE_FADE = 0.2;              // how far in from an edge the lines taper, as a share of PRINT_LEAF (0: a hard edge)
+export const PRINT_LINE_HALO = 0.05;             // faint thin lines round the flower, where a photograph would have a soft edge
+export const PRINT_LINE_GRAIN = 1.5;               // how many times grainier the orchid's ink is than a tree's
+export const PRINT_LINE_PX = 3.7;                // from one line to the next, in screen pixels
+export const PRINT_WAVE_PX = 2.6;                // how far a line waves from side to side
+export const PRINT_WAVE_LEN_PX = 17;             // and over what length, roughly
+export const ORCHID_ZOOM_MARGIN_PX = 26;         // an orchid's page is zoomed onto its flowers: they fill the page's height but for this much above and below
+export const PRINT_DOTS = false;                 // print every plant's masses as a screen of small dots (tried on 11 December 2026; Lilith liked the solid ink better)
+export const PRINT_DOT_PX = 3.4;                 // an orchid is printed as a screen of small square dots: one dot's cell, in screen pixels
+export const PRINT_DOT_FILL = 0.39;              // half the width of a dot, as a share of its cell (0.5 leaves no gap between dots)
+export const PRINT_EAT = 1.75;                   // how much of an orchid is eaten away in blobs (above about 1.2, holes open inside it too)
+export const PRINT_EAT_SOFT = 0.34;              // how far the eating reaches in from an edge, as a share of PRINT_LEAF
+export const PRINT_EAT_SIZE = 2.6;               // the size of the eaten blobs, as a multiple of PRINT_LEAF
+/* A photographed plant's stages: it starts as a small sprout and gets bigger and fuller with every passage kept (Lilith, 11 December 2026). */
+export const PHOTO_SIZE_MIN = 0.4;               // how large a plant with nothing kept is, as a part of its full size
+export const PHOTO_SIZE_CURVE = 0.7;             // under 1 = the first passages make it grow fastest
+export const PHOTO_SPROUT = 0.2;                 // with nothing kept, this much of the stem or trunk shows, from the foot up
+export const PHOTO_SPROUT_WIDTH = 0.16;           // and only this much of the photograph's width, centred over the foot
+export const PHOTO_RISE_MARGIN_PX = 60;          // the stem shows up to this far (in the photograph's pixels) above its highest open flower
+export const ORCHID_THUMB_FILL = 1.12;            // how much of a wall window's width the orchid's photograph takes (over 1 = cropped)
+export const COMPOSE_OFF_MIN = 0.07;             // a plant stands at least this far to one side of the middle of its picture (as a share of the width)
+export const COMPOSE_OFF_MAX = 0.2;              // and at most this far, on its own page
+export const COMPOSE_LEAN = 1.9;                 // how much it leans back toward the middle: radians for each whole width it stands off
+export const COMPOSE_THUMB_SPREAD = 1.9;         // in its window on the wall it stands this many times further off, and leans the more
+export const COMPOSE_THUMB_ZOOM = [0.9, 1.5];    // and is drawn between this much and this much of the window's height, so some are cut by the frame
+export const COMPOSE_THUMB_SINK = 0.16;          // its foot is up to this far below where the ground would be (as a share of the window)
+export const PRINT_THUMB_PX = 420;               // the size a plant is printed at for its window on the wall
+export const PLANT_SLIP_W_PX = 250;              // how wide the inset that holds a passage is (the same number is in places.css)
+export const PLANT_SLIP_GAP_PX = 14;             // between a label and the inset opened beside it
+export const PLANT_SLIP_EXTRA_PX = 78;           // the height of an inset's date and buttons, used to guess how tall it will be
+export const PLANT_SLIP_LINE_CHARS = 30;         // about this many letters of a passage fit on one line of the inset
+export const PLANT_FRAME_PX = 46;                // the side of the small frame drawn round the flower an open passage belongs to
+/* The picture of the page a passage is from, printed in the plant's own colours (src/places/Riso.tsx, src/places/shots.ts) */
+export const PLANT_SHOT_ASPECT = 0.56;           // the picture's height for a width of 1: the top of the page, as wide as the slip
+export const PLANT_SHOT_PX = 600;                // the picture is printed at most this many pixels wide
+export const SHOTS_STORE = "encounter-shots";    // where the extension keeps those pictures (chrome.storage.local), by page address
+export const PLANT_SHOT_KEEP_W = 480;            // a screenshot is made this many pixels wide before it is kept
+export const PLANT_SHOT_KEEP_QUALITY = 0.6;      // and saved as a JPEG of this quality
+export const PLANT_SHOTS_MAX = 24;              // this many pictures are kept in the browser; the oldest go first
+export const PLANT_SHOT_MAX_CHARS = 200000;      // a picture larger than this (as text) is not kept
+export const PRINT_SHOT_SCREEN_PX = 3.4;         // the pitch of the dot screen the picture is printed through, in screen pixels
+export const PRINT_SHOT_CONTRAST = 1.35;         // how hard the picture's tones are pushed apart before printing
+export const PRINT_SHOT_GRAIN = 0.16;            // how much the ink speckles
+export const PRINT_SHOT_TINT = 0.5;              // how strong the second colour's flat layer is under the dots
+export const PRINT_SHOT_WHITE_PAGE = 0.62;       // a picture lighter than this on average is a mostly white page: pale ink prints its words, not its paper
+export const PRINT_SHOT_SHIFT_PX = 1.6;         // the second colour is printed this far out of register
+export const PLANT_SLIP_LINGER_MS = 260;       // a passage stays open this long after the pointer leaves it, so you can move onto it
+export const SEEN_STORE = "encounter-seen";      // when you last looked at each plant, kept in this browser
+export const ME_STORE = "encounter-me";          // which plant is yours and whether your window is open, for the extension's page script
+export const BLOB_RADIUS = 52;                   // half the width of the blob another person is drawn as, in drawing units
+/* Other readers on ordinary web pages (the extension's near.js) */
+export const NEAR_ROOM = "encounter-near-0-";    // the start of the room name two readers of one page share; the rest is the page's address, scrambled
+export const NEAR_SIZE_PX = 150;                 // how wide another reader's blob is on a page
+export const NEAR_PEEK_PX = 30;                  // a reader who is further up or down the page shows this much at the edge of the screen
+export const NEAR_REST: [number, number] = [0.82, 0.4]; // where on your screen you are taken to be until your pointer moves (share of width, of height)
+export const NEAR_OPACITY = 0.92;
+export const NEAR_HOLD_MS = 1400;                // hold your pointer on someone's blob this long and you look in through their window
+export const NEAR_HOLD_RADIUS_PX = 58;           // how near the middle of a blob counts as being on it
+export const NEAR_PEEK_SIZE: [number, number] = [900, 720]; // the most room their window takes over the page, in pixels
+export const NEAR_SYNC_MS = 12000;                // after a highlight is kept, the garden is loaded out of sight for this long so your plant grows
+export const FIELD_ON = false;                   // the earlier field (the toolbar icon stepping off the page). Off: the icon opens the garden
+
+/* The home screen's three views (11 December 2026): the wall of windows you have added, the leaves, and the map. */
+export const FRIENDS_STORE = "encounter-wall";   // whose plants you have added to your wall, kept in this browser only
+export const HOME_VIEW_STORE = "encounter-home-view"; // which of the three views you were in last
+export const LEAVES_SEEN_STORE = "encounter-leaves-seen"; // when you last looked at the leaves
+export const WINDOW_ADDED_WORDS = 7;             // under a window: this many first words of what was added last
+export const LEAVES_MAX = 36;                    // at most this many leaves fall in one visit, newest first
+export const LEAVES_STANDIN = 14;                // with nothing new, this many passages from the sample plants fall instead
+export const LEAVES_WAIT_MS = 1600;              // wait this long for the shared room before letting the stand-ins fall
+export const LEAF_EVERY_MS = 850;                // from one leaf let go to the next
+export const LEAF_SIZE_PX: [number, number] = [150, 240]; // a leaf's length on screen, smallest and largest
+export const LEAF_FALL_PX_S: [number, number] = [44, 82]; // how fast one falls
+export const LEAF_SWAY_PX: [number, number] = [20, 52];  // how far it swings from side to side
+export const LEAF_SWAY_HZ: [number, number] = [0.16, 0.36]; // and how often
+export const LEAF_TURN = 0.75;                   // how far it tips as it swings, in radians
+export const LEAF_FLOOR_PX = 92;                 // where the first leaves come to rest, up from the bottom of the screen
+export const LEAF_PILE_BIN_PX = 96;              // the pile is kept track of in strips this wide
+export const LEAF_PILE_RISE_PX = 27;             // each leaf that lands raises its strip by this much
+export const LEAF_TAG_WORDS = 7;                 // pointing at a leaf shows this many of its first words
+export const MAP_PLANT_PX = 230;                 // the width of a plant's window on the map, in map units
+export const MAP_ZOOM_START = 0.72;
+export const MAP_CONTOUR_OPACITY = 0.34;         // how faint the map's topography lines are
+export const MAP_CONTOUR_WIDTH_PX = 1.5;         // how thick a line is drawn before the print bites into it
+export const MAP_INK = "#fff7ea";               // the ink the map's lines are printed in: the cream of the garden's words
+export const MAP_CONTOUR_INTERVAL = 0.1;         // height between one line and the next; smaller is more lines
+export const MAP_CONTOUR_CELL_PX = 14;           // the lines are worked out on a grid this fine, in screen pixels
+export const MAP_TERRAIN_SCALE = 1500;           // how wide the made-up ground's rises and dips are, in map units
+export const MAP_HILL_HEIGHT = 0.62;             // every plant stands on a hill this high, so lines ring it
+export const MAP_HILL_SPREAD = 210;              // and this wide
+export const MAP_KEY_STEP_PX = 70;               // an arrow key moves the map this far
+export const LEAF_PLATE_PX = 420;                // a leaf is first drawn at this size, in tones, before it is printed
+export const LEAF_KINDS_EACH = 5;                // how many slightly different leaves each kind of plant has
+/* What makes a made leaf look grown and not drawn. Each is 0 for none. */
+export const LEAF_WOBBLE = 0.03;                 // how far its outline wanders from the drawn one, as a share of its length (slow, wide)
+export const LEAF_ROUGH = 0.007;                 // and how ragged the edge is (quick, small)
+export const LEAF_BEND = 0.09;                   // how far it curls to one side along its length
+export const LEAF_BLOTCH = 0.75;                 // how uneven its tone is: patches that took more ink and patches that took less
+export const LEAF_SPECKS = 70;                   // small marks on it: flecks of ink and pinpricks of none
+export const LEAF_HOLES = 0.22;                  // how much of it is eaten away, in holes and at the edge (above about 0.3 it falls apart)
+/* The leaves are printed like a risograph: two flat inks, the plant's sky and its ink, each grainy and laid down unevenly,
+   the second a little out of register with the first and printed over it so the two mix where they meet. */
+export const RISO_GRAIN = 0.2;                   // how much of each ink the grain knocks out (0 to 1)
+export const RISO_PATCHY = 0.3;                  // how unevenly the drum lays an ink down, in wide soft patches
+export const RISO_SHIFT_PX = 2.4;                // how far the second ink is out of register, on a leaf 120 pixels long
+export const LEAVES_SKY = true;                  // the leaves fall through your own plant's sky (true) or the night of the wall (false)

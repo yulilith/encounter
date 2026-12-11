@@ -2,9 +2,9 @@
 import {
   CLICK_FOCUS, CLICK_SLOP, DRAG, HOLD_CANCEL_PX, HOLD_IGNORE_MAG, PEEK_MS, POINTER_GAIN, STROKE_GAP_MS,
   SWIPE_BIAS, SWIPE_ENTER, SWIPE_MAX, WHEEL_LINE,
-  STEER_BY_CURSOR, DEPTH_SCROLL_PER_LAYER, VIEW_WHEEL_RATE, VIEW_WIDEST,
+  STEER_BY_CURSOR, DEPTH_SCROLL_PER_LAYER, VIEW_WHEEL_RATE, VIEW_WIDEST, DIRECTION_LABELS_PAUSE,
 } from "../config";
-import { closeDetail, enter, exit, isTyping, leaveHome, meet, openDetail, toggleHome } from "./actions";
+import { closeDetail, closeGuide, enter, exit, isTyping, leaveHome, meet, openDetail, toggleGuide, toggleHome } from "./actions";
 import { HS } from "../homespace/state";
 import { clamp } from "./math";
 import { byId, layered, S } from "./state";
@@ -16,12 +16,13 @@ export const KEYMAP: Record<string, [number, number]> = {
   arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
 };
 
-/* Pointing at these is not walking. The direction labels are left out on purpose: they sit on the four axes, so pointing at one walks toward it. */
-const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met, #homeKey, #shelf, .thing, .kept, #minimap";
+/* Pointing at these is not walking. The direction labels are among them since user testing (30 November): people trying to click
+   one to retype it were carried off that way. To walk toward a side, point beside its words. */
+const STEER_PAUSE = "#key, input, a, form, #detail, #summary, #trouble, .card.met, #homeKey, #shelf, .thing, .kept, #minimap, #guide, #guideKey" + (DIRECTION_LABELS_PAUSE ? ", .dir" : "");
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End"]);
 
 const closest = (t: EventTarget | null, sel: string) => (t instanceof Element ? t.closest(sel) : null);
-const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail, #shelf, .thing, .kept, #minimap");
+const isUi = (t: EventTarget | null) => !!closest(t, "input, button, a, form, #summary, #detail, #shelf, .thing, .kept, #minimap, #guide");
 
 export function attachInput(world: HTMLElement, signal: AbortSignal) {
   let wheelAt = 0, onPage = false;
@@ -37,7 +38,9 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
     if (ext) e.stopImmediatePropagation();
     const t = targetOf(e);
     if (e.key === "Escape") {
-      if (isTyping(t)) { (t as HTMLElement).blur(); return; }
+      /* Esc while retyping a direction leaves it as it was. (Leaving the box any other way keeps what was typed.) */
+      if (isTyping(t)) { (t as HTMLElement).dataset.esc = "1"; (t as HTMLElement).blur(); return; }
+      if (ui.get().guide) { closeGuide(); return; }
       if (ui.get().detail) { closeDetail(); return; }
       /* From your home space, Esc leads back to the field first. */
       if (HS.on) { leaveHome(); return; }
@@ -48,6 +51,7 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
     if (S.mode && e.key === "Enter" && S.met && !HS.on) { e.preventDefault(); openDetail(S.met); return; }
     const kk = e.key.toLowerCase();
     if (S.mode && KEYMAP[kk]) { e.preventDefault(); S.keys.add(kk); return; }
+    if (S.mode && e.key === "?" && !HS.on) { e.preventDefault(); if (!e.repeat) toggleGuide(); return; }
     if (S.mode && kk === "h" && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (!e.repeat) toggleHome(); return; }
     if (kk !== "e" || e.altKey || (e.ctrlKey && e.metaKey)) return;
     e.preventDefault(); if (e.repeat) return;
@@ -67,7 +71,7 @@ export function attachInput(world: HTMLElement, signal: AbortSignal) {
 
   on("pointermove", e => {
     if (S.hold && Math.hypot(e.clientX - S.ptr.x, e.clientY - S.ptr.y) > HOLD_CANCEL_PX) S.hold = null;
-    S.ptr.x = e.clientX; S.ptr.y = e.clientY; S.ptrSeen = true;
+    S.ptr.x = e.clientX; S.ptr.y = e.clientY; S.ptrSeen = true; S.ptrFresh = true;
     S.overUi = !!closest(targetOf(e), STEER_PAUSE);
     if (S.mode && (S.touching || S.dragging)) {
       S.wheel.x += (S.touchX - e.clientX) * POINTER_GAIN * DRAG; S.wheel.y += (S.touchY - e.clientY) * POINTER_GAIN * DRAG;

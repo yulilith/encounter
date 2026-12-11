@@ -107,7 +107,7 @@ for (const arg of args) {
       const [a, b] = place in CORNERS ? CORNERS[place] : [place];
       const started = Date.now();
       try {
-        const look = (count, already) => askArticles(key, page, directions.subject, directions[a], directions[OPPOSITE[a]], count,
+        const look = (count, already) => askArticles(key, page, place, directions.subject, directions[a], directions[OPPOSITE[a]], count,
           b && directions[b], b && directions[OPPOSITE[b]], already);
         const found = await look(b ? config.CORNER_STEPS : config.ARTICLE_STEPS, []);
         /* Walking on: each further look is told what already lies on the path, and its pages are added after them. */

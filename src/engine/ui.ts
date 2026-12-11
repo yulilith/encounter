@@ -15,6 +15,10 @@ export type Ui = {
   /** You are in your home space, not the field. */
   atHome: boolean;
   whisper: boolean;
+  /** The cursor steers. False just after stepping off, until it has come onto the page you started from. */
+  armed: boolean;
+  /** The guide is open: the card that says what the field is and what the four sides mean. */
+  guide: boolean;
   detail: string | null;
   traceOpen: boolean;
   toast: string;
@@ -23,7 +27,7 @@ export type Ui = {
   summaryOn: boolean;
 };
 
-let state: Ui = { mode: false, atHome: false, whisper: false, detail: null, traceOpen: false, toast: "", toastOn: false, summary: null, summaryOn: false };
+let state: Ui = { mode: false, atHome: false, whisper: false, armed: true, guide: false, detail: null, traceOpen: false, toast: "", toastOn: false, summary: null, summaryOn: false };
 const subs = new Set<() => void>();
 
 export const ui = {

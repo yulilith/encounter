@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { ARTICLE_STEPS, CORNER_STEPS, DIRECTION_LABEL_MAX_CHARS, PATH_EXTEND_STEPS } from "../config";
 import { CARDS, lengthenPath, measureCards, type Card } from "../engine/state";
+import { toast } from "../engine/actions";
 import { host, type PageInfo } from "../host";
 import { KEPT } from "../engine/kept";
 import {
@@ -22,6 +23,11 @@ export const walk = {
   subject: "",
   /** Null until the directions for this page have come back. */
   dirs: null as Record<Dir, Direction> | null,
+  /** What each pair of opposite directions disagrees about, in a few words. Empty once the walker has retyped either end,
+      because the two are then no longer known to be opposite about that. */
+  axes: { leftRight: "", upDown: "" },
+  /** Directions the walker retyped whose new pages are still being looked for. */
+  again: new Set<Dir>(),
   state: each<DirState>(() => "wait"),
   /** Why a place is empty, in a few words. */
   note: each(() => ""),
@@ -74,7 +80,7 @@ function fill(place: Place) {
 
 let page: PageBrief | null = null, run = 0;
 /* One walk per page is remembered, so stepping off the same page twice doesn't search (or cost) twice. */
-const remembered = new Map<string, { subject: string; dirs: Record<Dir, Direction>; found: Partial<Record<Place, Article[]>> }>();
+const remembered = new Map<string, { subject: string; dirs: Record<Dir, Direction>; axes: { leftRight: string; upDown: string }; found: Partial<Record<Place, Article[]>> }>();
 
 /** Looks for the pages of a place. With further, it carries the path on from the pages already there, onto wider ground. */
 async function search(place: Place, mine: number, further = false) {
@@ -89,7 +95,7 @@ async function search(place: Place, mine: number, further = false) {
   slots(place).forEach((c, i) => { if (i >= have.length) clear(c, i < have.length + count); });
   changed();
   const r = await ask<Found>({
-    type: "articles", page, subject: walk.subject, count,
+    type: "articles", page, place, subject: walk.subject, count,
     direction, opposite: walk.dirs[OPPOSITE[first]],
     ...(also ? { also, alsoOpposite: walk.dirs[OPPOSITE[second]] } : {}),
     ...(have.length || KEPT.length ? { already: [...have, ...KEPT].map(a => ({ url: a.url, title: a.title })) } : {}),
@@ -120,6 +126,11 @@ async function search(place: Place, mine: number, further = false) {
     /* Only a place that found something is remembered, so an empty one is tried again next time. */
     if (memory && f.articles.length) memory.found[place] = f.articles;
   }
+  /* A direction the walker retyped has come back: say so, since its pages may lie out of sight. */
+  if (!further && !isCorner(place) && walk.again.delete(place)) {
+    const label = `“${walk.dirs[place].label}”`;
+    toast(walk.state[place] === "ready" ? `new pages toward ${label} are here` : walk.state[place] === "none" ? `nothing was found toward ${label}` : `couldn't look toward ${label}`);
+  }
   changed();
 }
 
@@ -136,13 +147,13 @@ export function nearing(c: Card) {
 export async function startWalk(info: PageInfo) {
   const mine = ++run;
   page = { title: info.title, site: info.site, url: info.url, text: info.text };
-  walk.trouble = ""; walk.subject = ""; walk.dirs = null;
+  walk.trouble = ""; walk.subject = ""; walk.dirs = null; walk.axes = { leftRight: "", upDown: "" }; walk.again.clear();
   for (const p of PLACES) { walk.state[p] = "wait"; walk.note[p] = ""; paths[p] = []; onward[p] = "idle"; slots(p).forEach((c, i) => clear(c, i < firstSteps(p))); }
   changed();
 
   const memory = remembered.get(page.url);
   if (memory) {
-    walk.subject = memory.subject; walk.dirs = { ...memory.dirs };
+    walk.subject = memory.subject; walk.dirs = { ...memory.dirs }; walk.axes = { ...memory.axes };
     for (const p of PLACES) {
       const found = memory.found[p];
       if (found) { paths[p] = found; fill(p); slots(p).forEach((c, i) => { if (i >= found.length) clear(c, false); }); walk.state[p] = "ready"; } else void search(p, mine);
@@ -161,7 +172,8 @@ export async function startWalk(info: PageInfo) {
   }
   walk.subject = r.value.subject;
   walk.dirs = { left: r.value.left, right: r.value.right, up: r.value.up, down: r.value.down };
-  remembered.set(page.url, { subject: walk.subject, dirs: { ...walk.dirs }, found: {} });
+  walk.axes = { leftRight: r.value.leftRight ?? "", upDown: r.value.upDown ?? "" };
+  remembered.set(page.url, { subject: walk.subject, dirs: { ...walk.dirs }, axes: { ...walk.axes }, found: {} });
   changed();
   for (const p of PLACES) void search(p, mine);
 }
@@ -172,8 +184,12 @@ export function editDirection(dir: Dir, text: string) {
   if (!label || !walk.dirs || !page || label === walk.dirs[dir].label) return;
   walk.dirs = { ...walk.dirs, [dir]: { label, lean: "The reader named this perspective themselves; take the words as they are." } };
   walk.trouble = "";
+  /* The axis this direction lies on is no longer the model's: its two ends may not be opposite any more. */
+  walk.axes = { ...walk.axes, [dir === "left" || dir === "right" ? "leftRight" : "upDown"]: "" };
+  walk.again.add(dir);
+  toast(`looking again, toward “${label}”…`);
   const memory = remembered.get(page.url), touched = PLACES.filter(p => dirsOf(p).includes(dir));
-  if (memory) { memory.dirs = { ...walk.dirs }; for (const p of touched) delete memory.found[p]; }
+  if (memory) { memory.dirs = { ...walk.dirs }; memory.axes = { ...walk.axes }; for (const p of touched) delete memory.found[p]; }
   for (const p of touched) void search(p, run);
 }
 

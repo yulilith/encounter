@@ -1,0 +1,63 @@
+/* The home screen's three views: the switch between them, what stands under a window, the leaves and the map. */
+
+/* The switch, in the middle of the bar along the top */
+.views { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 21; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 247, 234, .08); }
+.views button { border: 0; background: none; color: var(--cream); padding: 6px 15px; border-radius: 999px; font-size: 15px; line-height: 1.2; opacity: .62; transition: opacity .2s, background .2s, color .2s; }
+.views button:hover { opacity: 1; }
+.views button.on { background: var(--cream); color: var(--night); opacity: 1; }
+.views button:focus-visible { outline: 2px solid #ff2f92; outline-offset: 2px; }
+
+/* Under a window: what was added last, in its own first words */
+.win .who-added { font-size: 13px; line-height: 1.3; font-style: italic; opacity: .78; max-width: 24ch; text-align: center; margin-top: 2px; text-wrap: balance; }
+.garden .empty { max-width: 40ch; margin: 34px auto 0; text-align: center; font-size: 15px; line-height: 1.5; opacity: .6; }
+
+/* On someone else's plant: add it to your wall */
+.wall-btn { border: 1.5px solid currentColor; background: none; color: inherit; border-radius: 999px; padding: 5px 13px; margin-top: 10px; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.wall-btn.on { opacity: .7; }
+.wall-btn:active { transform: translateY(1px); }
+
+/* Leaves */
+.leaves, .plant-map { overflow: hidden; background: var(--night); user-select: none; }
+.leaves .lede, .plant-map .lede { position: absolute; left: 0; right: 0; top: 78px; margin: 0 auto; z-index: 3; pointer-events: none; font-size: 16px; }
+.leaves canvas.fall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.leaf { position: absolute; left: 0; top: 0; border: 0; padding: 0; background: none; border-radius: 50%; visibility: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.leaf:focus-visible { outline: 1.5px dashed var(--cream); outline-offset: 2px; }
+.leaf-tag { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .18s;
+  font: 500 11.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 4px 6px 3px; }
+.leaf:hover .leaf-tag, .leaf:focus-visible .leaf-tag { opacity: 1; }
+.leaf:hover, .leaf:focus-visible { z-index: 4; }
+
+.leaf-slip { position: absolute; width: min(330px, calc(100vw - 28px)); z-index: 10; background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; padding: 13px 15px 12px;
+  user-select: text; animation: leaf-open .22s cubic-bezier(.2, .8, .2, 1.2); transform-origin: 50% 0; }
+.leaf-slip.up { transform: translateY(-100%); transform-origin: 50% 100%; animation-name: leaf-open-up; }
+@keyframes leaf-open { from { opacity: 0; transform: scale(.8); } }
+@keyframes leaf-open-up { from { opacity: 0; transform: translateY(-100%) scale(.8); } }
+.leaf-slip blockquote { margin: 0 0 9px; font-size: 16px; line-height: 1.5; max-height: 40vh; overflow: auto; }
+.leaf-slip .why { font-size: 13px; line-height: 1.4; opacity: .75; margin: 0 0 11px; }
+.leaf-slip .whose { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.leaf-slip .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.leaf-slip .row a { color: inherit; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; text-underline-offset: 3px; }
+.leaf-slip .row button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 4px 12px; margin: 0; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.leaf-slip .row .wall-btn { background: none; color: var(--ink); opacity: 1; }
+.leaf-slip ::selection { background: var(--ink); color: var(--paper); }
+
+/* The map */
+.plant-map { cursor: grab; touch-action: none; }
+.plant-map.dragging { cursor: grabbing; }
+.plant-map .lines { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.plant-map .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.map-plant { position: absolute; transform: translate(-50%, -42%); }
+.map-plant .win { width: 100%; cursor: pointer; }
+.map-plant .who-name, .map-plant .who-about { white-space: nowrap; }
+.map-who { position: absolute; overflow: visible; pointer-events: none; }
+.plant-map .to-mine { position: fixed; left: 20px; bottom: 18px; z-index: 6; border: 0; border-radius: 999px; padding: 7px 14px; font-size: 14px; background: rgba(255, 247, 234, .1); color: var(--cream); }
+.plant-map .to-mine:hover { background: var(--cream); color: var(--night); }
+
+@media (max-width: 640px) { .views { top: 10px; } .views button { padding: 6px 11px; font-size: 14px; } .leaves .lede, .plant-map .lede { top: 60px; padding: 0 14px; } }
+.leaves.reading .leaf-tag { opacity: 0; }   /* a passage is open: its first words step aside */
+
+/* On a sky (the leaves, falling through your own plant's colours): the bar's switch takes the plant's ink. */
+.app.on-sky .views { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.app.on-sky .views button { color: var(--ink); opacity: .75; }
+.app.on-sky .views button.on { background: var(--ink); color: var(--paper); opacity: 1; }
+.app.on-sky .leaf:focus-visible { outline-color: var(--ink); }

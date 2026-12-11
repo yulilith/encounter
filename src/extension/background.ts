@@ -4,10 +4,13 @@
    - It holds the API key and makes the LLM calls, so the key never enters a web page. */
 import type { Answer, Ask } from "../directions/types";
 import { askArticles, askDirections, explain } from "./llm";
+import { FIELD_ON, PLANT_SHOTS_MAX, PLANT_SHOT_KEEP_QUALITY, PLANT_SHOT_KEEP_W, SHOTS_STORE } from "../config";
 
 const tell = (tabId: number, msg: unknown) => chrome.tabs.sendMessage(tabId, msg).catch(() => null);
 
 chrome.action.onClicked.addListener(async (tab: { id?: number; windowId: number }) => {
+  /* The field is set aside for now (FIELD_ON in config): the icon opens the garden instead. */
+  if (!FIELD_ON) { await chrome.tabs.create({ url: chrome.runtime.getURL("places.html") }); return; }
   if (!tab.id) return;
   try {
     const there = await tell(tab.id, { type: "ping" });
@@ -58,7 +61,7 @@ async function answer(msg: Ask): Promise<Answer<unknown>> {
   try {
     const value = await whileAwake<unknown>(() => msg.type === "directions"
       ? askDirections(apiKey, msg.page)
-      : askArticles(apiKey, msg.page, msg.subject, msg.direction, msg.opposite, msg.count, msg.also, msg.alsoOpposite, msg.already));
+      : askArticles(apiKey, msg.page, msg.place, msg.subject, msg.direction, msg.opposite, msg.count, msg.also, msg.alsoOpposite, msg.already));
     return { ok: true, value };
   } catch (err) {
     console.warn("[encounter]", err);
@@ -66,10 +69,30 @@ async function answer(msg: Ask): Promise<Answer<unknown>> {
   }
 }
 
+/** A small picture of the page a passage was just kept from, as it looked at that moment (the highlighted words included).
+    It is made small here and kept in this browser only, under the page's address; it is never sent anywhere. */
+async function takeShot(windowId: number | undefined, url: unknown): Promise<boolean> {
+  if (windowId == null || typeof url !== "string" || !/^https?:/.test(url)) return false;
+  try {
+    const full: string = await chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality: 85 });
+    const bmp = await createImageBitmap(await (await fetch(full)).blob());
+    const w = Math.min(PLANT_SHOT_KEEP_W, bmp.width), h = Math.round((bmp.height * w) / bmp.width);
+    const cv = new OffscreenCanvas(w, h); cv.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
+    const bytes = new Uint8Array(await (await cv.convertToBlob({ type: "image/jpeg", quality: PLANT_SHOT_KEEP_QUALITY })).arrayBuffer());
+    let s = ""; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    const all: Record<string, { img: string; at: number }> = (await chrome.storage.local.get(SHOTS_STORE))[SHOTS_STORE] ?? {};
+    all[url] = { img: "data:image/jpeg;base64," + btoa(s), at: Date.now() };
+    const newest = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, PLANT_SHOTS_MAX);
+    await chrome.storage.local.set({ [SHOTS_STORE]: Object.fromEntries(newest) });
+    return true;
+  } catch (err) { console.warn("[encounter] no picture of this page:", err); return false; }
+}
+
 chrome.runtime.onMessage.addListener((msg: Ask | { type: "rest" }, sender: { tab?: { id?: number } }, reply: (a: Answer<unknown>) => void) => {
   /* Kept in the browser's session storage only: it is gone when the browser closes, and it is never sent anywhere. */
   if ((msg as { type?: string })?.type === "keep") { if (sender.tab?.id) void chrome.storage.session.set({ ["world:" + sender.tab.id]: (msg as unknown as { world: unknown }).world }).then(() => reply({ ok: true } as never)); return true; }
   if (msg?.type === "rest") { if (sender.tab?.id) void forbidFraming(sender.tab.id); return; }
+  if ((msg as { type?: string })?.type === "shot") { void takeShot((sender.tab as { windowId?: number } | undefined)?.windowId, (msg as unknown as { url: unknown }).url).then(ok => reply({ ok } as never)); return true; }
   if (msg?.type !== "directions" && msg?.type !== "articles" && msg?.type !== "settings") return;
   void answer(msg as Ask).then(reply);
   return true; // the reply comes later
