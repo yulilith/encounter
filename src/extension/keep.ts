@@ -1,7 +1,7 @@
 /* Highlight to keep. This small script runs on every page (see content_scripts in extension/manifest.json). Select some words and a "keep this" button appears by them; pressing it
    keeps the passage, with the page's title and address, in this browser (chrome.storage.local). Nothing leaves the browser here.
 
-   Kept passages become branches of your plant in the garden (places.html, the extension's new tab page), which reads
+   Kept passages become branches of your plant in the garden (index.html, the extension's new tab page), which reads
    them from that storage itself. In development the garden also runs as an ordinary web page: there, and only on the
    addresses listed in PLACES_APP_ORIGINS, this script hands them over when the page asks. */
 import { KEEP_MIN_CHARS, KEPT_STORE, PLACE_TEXT_MAX, PLACES_APP_ORIGINS, SHOTS_STORE } from "../config";
@@ -81,7 +81,7 @@ async function keepIt(text: string) {
   if (!button) return;
   button.style.visibility = "";
   button.className = "b done"; button.onpointerdown = null;
-  button.innerHTML = `<span>your plant grew a branch</span><a href="${chrome.runtime.getURL("places.html")}#/mine" target="_blank" rel="noopener">see it ↗</a>`;
+  button.innerHTML = `<span>your plant grew a branch</span><a href="${chrome.runtime.getURL("index.html")}#/mine" target="_blank" rel="noopener">see it ↗</a>`;
   getSelection()?.removeAllRanges();
   clearTimeout(hideTimer); hideTimer = window.setTimeout(hide, 3200);
 }

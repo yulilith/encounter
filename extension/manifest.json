@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Encounter",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Highlight words on any page and your plant grows a branch. See who else is reading the page, and open a new tab to walk the garden.",
   "action": {
     "default_title": "Encounter: open the garden",
@@ -32,7 +32,7 @@
         "fonts/*",
         "frame.html",
         "frame.js",
-        "places.html"
+        "index.html"
       ],
       "matches": [
         "<all_urls>"
@@ -69,6 +69,6 @@
   ],
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmQAWkU+TLrb0y7k0BQGlkysesdjysH4eRhRj8gQResGauEJM5Jyqo7lcpj7e8/cHSVycZNqUWD+ce0jMmpvwt2SBa9G8FUddGxPAYlVCks6YkguSqdXLctly2Od1RHS5ikwqeoTPdXCo8l12fLSaaV0oYUp+R6at4MtbQuFr8r7XxFWPQ2JOb0Y9M1S90v3accOPlh8tqw3pjVanJhj18cPWSlt8t1NfORyD3I3DNMKSkuTUHSColvVTJEmyipMdH7NIYbc70oLOdd9Z2QdslNX5c5wvAUPbA+Eh2f0QQm22c4hL40GsOUibH8w/VTz5/A90SX9Dkl0jHU8wrrwfMQIDAQAB",
   "chrome_url_overrides": {
-    "newtab": "places.html"
+    "newtab": "index.html"
   }
 }

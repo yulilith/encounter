@@ -424,7 +424,7 @@ export const MINIMAP_TRAVEL_RATE = 3.2; // how fast a click on the map carries y
 export const MINIMAP_CURSOR_RATE = 14; // how fast the walking cursor steps aside for a plain pointer over the map, and comes back
 export const MINIMAP_ARRIVE = 3; // within this many steps of the spot you clicked, you have arrived
 
-/* ---------- Places prototype (places.html, src/places/) ----------
+/* ---------- The garden (index.html, src/places/): the main build since 11 December 2026 ----------
    A separate build of the 10 December idea: each person has a place of their own, seen through a window. */
 export const PLACES_ROOM = "encounter-places-0"; // the playhtml room the prototype shares places and people in
 export const PLACES_CONNECT_MS = 8000;           // give up on the server after this long; the prototype then works alone
@@ -454,7 +454,7 @@ export const MAP_ZOOM_MAX = 1.6;
 export const KEPT_STORE = "encounter-kept";      // where the extension keeps highlighted passages (chrome.storage.local)
 /* Only these pages are handed the passages the extension has kept. Add the deployed address when there is one. */
 export const PLACES_APP_ORIGINS = ["http://localhost:5173"];
-export const PLACES_APP_URL = "http://localhost:5173/places.html";
+export const PLACES_APP_URL = "http://localhost:5173/";
 /* The garden: one plant per person, a branch for each passage they kept */
 export const PLANT_BASE_H = 190;                 // how tall a plant with nothing kept is, in drawing units
 export const PLANT_STEP = 32;                    // how much taller it grows with each kept passage

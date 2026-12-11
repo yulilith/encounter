@@ -24,7 +24,7 @@ import { KEEP_MIN_CHARS, KEPT_STORE, ME_STORE, NEAR_KEPT_DATA, NEAR_KEPT_EACH, N
 import { BLOBS, blobDefs, blobFor as blobOf, blobMarkup } from "../places/blob";
 
 type Reader = { pid: string; x: number; y: number; p: number; g: string };
-const garden = (hash: string) => chrome.runtime.getURL("places.html") + hash;
+const garden = (hash: string) => chrome.runtime.getURL("index.html") + hash;
 const fin = (v: unknown, a: number, b: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : a);
 
 /** The page, as two readers must agree on it: its path, and its query without the bits that only track where a click came from. */

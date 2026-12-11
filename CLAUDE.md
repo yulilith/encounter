@@ -9,6 +9,11 @@ The idea changed on 29 November 2026. Encounter is now a way to steer toward dif
 - **reference/encounter-space.html** is the single-file prototype. It is still the reference for movement, the enter/exit transition, meet logic, the reading panel and the look. Don't redesign them.
 - **docs/proposal-rough-draft.md** is the written argument from before the change. Whether it is revised is Lilith's call (SPEC.md section 10).
 
+## Layout (11 December 2026)
+- The garden is the main build: `index.html` and `src/places/`. It is the extension's new tab page.
+- The earlier field (`field.html`, `src/main.tsx`, `src/ui`, `src/engine`, `src/world`) is an archive. Don't build on it.
+- `places.html` only redirects old addresses to the main page.
+
 ## Open points
 - SPEC.md marks undecided things **Open**. They are Lilith's design decisions. Don't build on a guess and don't fill them in; ask.
 

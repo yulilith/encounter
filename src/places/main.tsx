@@ -1,4 +1,4 @@
-/* The places prototype's own page (places.html). It is separate from the field in src/ui and shares only the config file,
+/* The places prototype's own page (index.html, the main page since 11 December 2026). It is separate from the field in src/ui and shares only the config file,
    the typefaces and the playhtml library with it. */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

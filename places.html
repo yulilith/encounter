@@ -3,10 +3,8 @@
 <head>
   <meta charset="utf-8">
   <title>Encounter</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The garden used to live here. It is the main page now (index.html); this only sends old addresses on. -->
+  <script>location.replace("./" + location.search + location.hash);</script>
 </head>
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/places/main.tsx"></script>
-</body>
+<body></body>
 </html>

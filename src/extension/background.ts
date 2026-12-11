@@ -10,7 +10,7 @@ const tell = (tabId: number, msg: unknown) => chrome.tabs.sendMessage(tabId, msg
 
 chrome.action.onClicked.addListener(async (tab: { id?: number; windowId: number }) => {
   /* The field is set aside for now (FIELD_ON in config): the icon opens the garden instead. */
-  if (!FIELD_ON) { await chrome.tabs.create({ url: chrome.runtime.getURL("places.html") }); return; }
+  if (!FIELD_ON) { await chrome.tabs.create({ url: chrome.runtime.getURL("index.html") }); return; }
   if (!tab.id) return;
   try {
     const there = await tell(tab.id, { type: "ping" });

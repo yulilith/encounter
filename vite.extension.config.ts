@@ -4,7 +4,7 @@
    - with --mode background, the background worker, which holds the key and calls the LLM;
    - with --mode keep, the small script that runs on every page so that highlighted words can be kept;
    - with --mode near, the script that runs on every page and shows other people reading the same page;
-   - with --mode garden, the garden itself (places.html), which is the extension's new tab page and what opens over a
+   - with --mode garden, the garden itself (index.html), which is the extension's new tab page and what opens over a
      web page when you look in through someone's blob. */
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
   if (mode === "garden") return {
     base: "./", publicDir: false as const,
     define: { "process.env.NODE_ENV": '"production"' },
-    build: { outDir: "dist-extension", emptyOutDir: false, rollupOptions: { input: "places.html" } },
+    build: { outDir: "dist-extension", emptyOutDir: false, rollupOptions: { input: "index.html" } },
   };
   return {
     publicDir: background || keep || near ? false : "extension",
