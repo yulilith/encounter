@@ -1,9 +1,9 @@
 /* The garden. Flat pop colours, soft gradients and paper grain over everything, after Lilith's references. */
-:root { --title: "Krikikrak Tape", "Nanum Pen Script", cursive; --read: "Aujournuit", Georgia, serif; --night: #131313; --cream: #fff7ea; }
+:root { --title: "PP Mori", "Helvetica Neue", Helvetica, Arial, sans-serif; --title-weight: 600; --read: "Test Söhne Mono", "Söhne Mono", ui-monospace, Menlo, monospace; --night: #131313; --cream: #fff7ea; }
 * { box-sizing: border-box; }
 html, body, #root, .app { height: 100%; margin: 0; }
-body { background: var(--night); color: var(--cream); font-family: var(--read); font-size: 16px; overflow: hidden; -webkit-font-smoothing: antialiased; }
-button, input, textarea { font: inherit; color: inherit; }
+body { background: var(--night); color: var(--cream); font-family: var(--read); font-weight: 400; letter-spacing: -.03em; font-size: 16px; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 button { cursor: pointer; }
 .app { position: relative; }
 main { position: absolute; inset: 0; overflow: auto; }
@@ -17,20 +17,22 @@ nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; al
 nav > * { pointer-events: auto; }
 nav button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; }
 /* The mark: Overprint (read from this computer's fonts, like the labels) inside a pill drawn as if by hand: the outline is pushed about by slow noise and broken up by fine grain. */
-nav .mark, nav .home, .views button { position: relative; font: 400 11.5px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .03em; padding: 6px 11px 5px; color: inherit; }
+nav .mark, nav .home, .views button { position: relative; font: 400 11.5px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.01em; word-spacing: .12em; padding: 6px 11px 5px; color: inherit; }
 nav .mark::before, nav .home::before, .views button.on::before { content: ""; position: absolute; inset: 0; border: 1.4px solid currentColor; border-radius: 999px; pointer-events: none; filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='w' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='4' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='4' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' seed='9' result='g'/%3E%3CfeColorMatrix in='g' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -3.2' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/svg%3E#w"); }
 /* "my plant" and the three views are set like the mark (Lilith, 11 December 2026). On your own plant the pill is lightly filled. */
 nav .home.on { background: color-mix(in srgb, currentColor 20%, transparent); }
 
 /* The garden: a wall of windows */
 .garden { padding: 96px 5vw 80px; background: var(--night); }
-.lede { max-width: 46ch; margin: 0 auto 40px; text-align: center; font-size: 18px; line-height: 1.45; opacity: .8; }
+.lede { text-wrap: balance; max-width: 46ch; margin: 0 auto 40px; text-align: center; font-size: 18px; line-height: 1.45; opacity: .8; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 38px 28px; max-width: 1180px; margin: 0 auto; }
 .win { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--cream); }
 .win svg { width: 100%; height: auto; display: block; overflow: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1.2); }
 .win:hover svg, .win:focus-visible svg { transform: scale(1.07) rotate(-2deg); }
 .win:nth-child(even):hover svg { transform: scale(1.07) rotate(2deg); }
-.win .who-name { font-family: var(--title); font-size: 30px; line-height: 1.1; margin-top: 8px; }
+/* A plant's name on the wall and the map: an ink-bar label like the ones on a plant, Overprint capitals on a bar, with rough edges and specks of grain. */
+.win .who-name, .map-plant .who-name { display: inline-block; font: 400 12.5px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; background: #c6c5cc; color: var(--night); padding: 6px 6px 1.5px; filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='b' x='-5%25' y='-15%25' width='110%25' height='130%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='3' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.6' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='11' result='g'/%3E%3CfeColorMatrix in='g' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 20 -3.4' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/svg%3E#b"); }
+.win .who-name { margin: 7px 0 4px; }
 .win .who-about { font-size: 13px; opacity: .6; }
 .win.mine .who-about { color: #ff8fd6; opacity: 1; }
 .win .who-about.fresh { color: #c6ff3d; opacity: 1; }
@@ -66,14 +68,14 @@ nav .home.on { background: color-mix(in srgb, currentColor 20%, transparent); }
 @keyframes arrive { from { opacity: 0; transform: scale(.94); } }
 .place header { position: absolute; left: 22px; top: 60px; text-align: left; z-index: 2; max-width: min(30vw, 290px); pointer-events: none; }
 .place header > * { pointer-events: auto; }
-.place .name { font-family: var(--title); font-size: clamp(34px, 4.6vw, 52px); line-height: 1; margin: 0; font-weight: 400; background: none; border: 0; text-align: left; width: 100%; outline: none; }
+.place .name { font-family: var(--title); font-size: clamp(34px, 4.4vw, 52px); letter-spacing: -.02em; line-height: 1; margin: 0; font-weight: var(--title-weight); background: none; border: 0; text-align: left; width: 100%; outline: none; }
 .place input.name::placeholder { color: inherit; opacity: .45; }
 .place input.name:focus { border-bottom: 2px dashed currentColor; }
-.place .about { margin: 6px 0 0; font: 500 13px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; opacity: .7; }
+.place .about { margin: 6px 0 0; font: 400 13px/1.3 var(--read); opacity: .7; }
 .place footer { position: fixed; bottom: 18px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; z-index: 6; padding: 0 12px; }
-.place footer .tip { flex-basis: 100%; margin: 0 0 4px; text-align: center; font: 500 13px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; opacity: .75; pointer-events: none; }
+.place footer .tip { flex-basis: 100%; margin: 0 0 4px; text-align: center; font: 400 13px/1.3 var(--read); opacity: .75; pointer-events: none; }
 .keep-bubble { border: 2px solid #141414; background: #fff; color: #141414; border-radius: 999px; padding: 7px 15px; font-size: 14px; box-shadow: 3px 3px 0 #141414; }
-.place footer > button, .slip button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.place footer > button, .slip button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font: 400 13px/1.2 var(--read); }
 .place footer > button:active, .slip button:active { transform: translateY(1px); }
 .place footer > button.on { background: none; color: var(--ink); }
 .place.peek header { top: 22px; }

@@ -122,7 +122,6 @@ function Garden() {
   const wall = [...all.filter(isMine), ...added];
   return (
     <main className="garden">
-      <p className="lede">your wall: your plant, and the ones you have added. look in through a window.</p>
       <div className="grid">{wall.map(pl => <WindowOn key={pl.id} place={pl} />)}</div>
       {!added.length && <p className="empty">nobody is on your wall yet. find people in the leaves or on the map, and add them from their plant.</p>}
     </main>

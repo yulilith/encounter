@@ -12,7 +12,7 @@
 .garden .empty { max-width: 40ch; margin: 34px auto 0; text-align: center; font-size: 15px; line-height: 1.5; opacity: .6; }
 
 /* On someone else's plant: add it to your wall */
-.wall-btn { border: 1.5px solid currentColor; background: none; color: inherit; border-radius: 999px; padding: 5px 13px; margin-top: 10px; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.wall-btn { border: 1.5px solid currentColor; background: none; color: inherit; border-radius: 999px; padding: 5px 13px; margin-top: 10px; font: 400 13px/1.2 var(--read); }
 .wall-btn.on { opacity: .7; }
 .wall-btn:active { transform: translateY(1px); }
 
@@ -36,8 +36,8 @@
 .leaf-slip .why { font-size: 13px; line-height: 1.4; opacity: .75; margin: 0 0 11px; }
 .leaf-slip .whose { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 .leaf-slip .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
-.leaf-slip .row a { color: inherit; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; text-underline-offset: 3px; }
-.leaf-slip .row button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 4px 12px; margin: 0; font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.leaf-slip .row a { color: inherit; font: 400 13px/1.2 var(--read); text-underline-offset: 3px; }
+.leaf-slip .row button { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 4px 12px; margin: 0; font: 400 13px/1.2 var(--read); }
 .leaf-slip .row .wall-btn { background: none; color: var(--ink); opacity: 1; }
 .leaf-slip ::selection { background: var(--ink); color: var(--paper); }
 
