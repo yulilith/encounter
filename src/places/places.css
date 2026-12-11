@@ -16,9 +16,11 @@ main { position: absolute; inset: 0; overflow: auto; }
 nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; pointer-events: none; }
 nav > * { pointer-events: auto; }
 nav button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; }
-nav .mark { font-family: var(--title); font-size: 30px; line-height: 1; padding-left: 4px; color: inherit; }
-nav .home { background: #ff2f92; color: #fff; }
-nav .home.on { background: var(--cream); color: var(--night); }
+/* The mark: Overprint (read from this computer's fonts, like the labels) inside a pill drawn as if by hand: the outline is pushed about by slow noise and broken up by fine grain. */
+nav .mark, nav .home, .views button { position: relative; font: 400 11.5px/1 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .03em; padding: 6px 11px 5px; color: inherit; }
+nav .mark::before, nav .home::before, .views button.on::before { content: ""; position: absolute; inset: 0; border: 1.4px solid currentColor; border-radius: 999px; pointer-events: none; filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='w' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='4' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='4' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' seed='9' result='g'/%3E%3CfeColorMatrix in='g' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -3.2' result='m'/%3E%3CfeComposite in='d' in2='m' operator='in'/%3E%3C/filter%3E%3C/svg%3E#w"); }
+/* "my plant" and the three views are set like the mark (Lilith, 11 December 2026). On your own plant the pill is lightly filled. */
+nav .home.on { background: color-mix(in srgb, currentColor 20%, transparent); }
 
 /* The garden: a wall of windows */
 .garden { padding: 96px 5vw 80px; background: var(--night); }

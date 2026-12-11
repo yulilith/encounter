@@ -1,10 +1,10 @@
 /* The home screen's three views: the switch between them, what stands under a window, the leaves and the map. */
 
 /* The switch, in the middle of the bar along the top */
-.views { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 21; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 247, 234, .08); }
-.views button { border: 0; background: none; color: var(--cream); padding: 6px 15px; border-radius: 999px; font-size: 15px; line-height: 1.2; opacity: .62; transition: opacity .2s, background .2s, color .2s; }
+.views { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 21; display: flex; gap: 4px; }
+.views button { position: relative; border: 0; background: none; color: var(--cream); border-radius: 999px; opacity: .62; transition: opacity .2s; }   /* the type, the padding and the hand-drawn pill of the one that is on are the mark's, in places.css */
 .views button:hover { opacity: 1; }
-.views button.on { background: var(--cream); color: var(--night); opacity: 1; }
+.views button.on { opacity: 1; }
 .views button:focus-visible { outline: 2px solid #ff2f92; outline-offset: 2px; }
 
 /* Under a window: what was added last, in its own first words */
@@ -53,11 +53,10 @@
 .plant-map .to-mine { position: fixed; left: 20px; bottom: 18px; z-index: 6; border: 0; border-radius: 999px; padding: 7px 14px; font-size: 14px; background: rgba(255, 247, 234, .1); color: var(--cream); }
 .plant-map .to-mine:hover { background: var(--cream); color: var(--night); }
 
-@media (max-width: 640px) { .views { top: 10px; } .views button { padding: 6px 11px; font-size: 14px; } .leaves .lede, .plant-map .lede { top: 60px; padding: 0 14px; } }
+@media (max-width: 640px) { .views { top: 10px; } .leaves .lede, .plant-map .lede { top: 60px; padding: 0 14px; } }
 .leaves.reading .leaf-tag { opacity: 0; }   /* a passage is open: its first words step aside */
 
 /* On a sky (the leaves, falling through your own plant's colours): the bar's switch takes the plant's ink. */
-.app.on-sky .views { background: color-mix(in srgb, var(--ink) 13%, transparent); }
 .app.on-sky .views button { color: var(--ink); opacity: .75; }
-.app.on-sky .views button.on { background: var(--ink); color: var(--paper); opacity: 1; }
+.app.on-sky .views button.on { opacity: 1; }
 .app.on-sky .leaf:focus-visible { outline-color: var(--ink); }

@@ -22,13 +22,13 @@ export type Palette = {
 export const PALETTES: Palette[] = [
   { name: "peony", sky: ["#ff8fd6", "#fff1fa"], ground: "#1fb357", rim: "#0c7a36", a: "#ff2f92", b: "#0b6b2e", c: "#ffe14a", ink: "#141414", paper: "#fff7fb", print: "#0b5a2a" },
   { name: "playground", sky: ["#cfd6da", "#ffe234"], ground: "#fff8e1", rim: "#f2311d", a: "#f2311d", b: "#2f6fed", c: "#ff9fc6", ink: "#1c1c1c", paper: "#ffffff", print: "#e02a18" },
-  { name: "pool", sky: ["#1aa7ff", "#6fcbff"], ground: "#f3f3ef", rim: "#ffe600", a: "#e8112d", b: "#1f3fd1", c: "#ffe600", ink: "#111111", paper: "#ffffff", print: "#0f2283" },
-  { name: "persimmon", sky: ["#ff7a1a", "#ffd0a1"], ground: "#2447d6", rim: "#0f2a94", a: "#ff4fa3", b: "#ffe14a", c: "#9be7c4", ink: "#10131f", paper: "#fff5ea", print: "#10278c" },
-  { name: "wisteria", sky: ["#b7a6ff", "#efeaff"], ground: "#ff5a3c", rim: "#c53a22", a: "#1fb357", b: "#ffe14a", c: "#ffffff", ink: "#241a4a", paper: "#faf7ff", print: "#2a1d5c" },
+  { name: "fan", sky: ["#ff66b3", "#ff7cc0"], ground: "#f3f3ef", rim: "#e2ff5c", a: "#e2ff5c", b: "#9a7fc4", c: "#a23a1c", ink: "#2a0a1c", paper: "#fff7ea", print: "#e2ff5c" },   // after a window in the wall reference Lilith picked on 11 December 2026 (reference/wall-reference): lime on flat pink
+  { name: "dusk", sky: ["#ff8ab4", "#8aa4ff"], ground: "#2447d6", rim: "#0f2a94", a: "#ff4fa3", b: "#ffe14a", c: "#9be7c4", ink: "#1a1030", paper: "#fff7ea", print: "#fff04a" },   // after a window in the wall reference Lilith picked on 11 December 2026 (reference/wall-reference): bright yellow on pink falling into blue
+  { name: "sky", sky: ["#4db5ff", "#d4f3ff"], ground: "#ff5a3c", rim: "#c53a22", a: "#1fb357", b: "#ffe14a", c: "#ffffff", ink: "#0a1c3a", paper: "#fff7ea", print: "#e8185a" },   // after a window in the wall reference Lilith picked on 11 December 2026 (reference/wall-reference): pink-red on blue fading pale
   { name: "night", sky: ["#201e23", "#2d2b31"], ground: "#ff4fd8", rim: "#b3209a", a: "#c6ff3d", b: "#22d3ee", c: "#ffb020", ink: "#0a0a0a", paper: "#f6f6f6", print: "#c9c7cf" },
   { name: "mint", sky: ["#8fecc8", "#f2fff9"], ground: "#ff8fc7", rim: "#e0509a", a: "#2447d6", b: "#ff5a3c", c: "#ffe14a", ink: "#12302a", paper: "#ffffff", print: "#2140c8" },
-  { name: "clay", sky: ["#c9502e", "#f3b08a"], ground: "#f3ead7", rim: "#8fb0ff", a: "#2447d6", b: "#1fb357", c: "#ff9fdc", ink: "#2a130c", paper: "#fff9ee", print: "#1b2c96" },
-  { name: "incantation", sky: ["#62f04e", "#ff2fd0"], stops: [[0, "#62f04e"], [0.16, "#62f04e"], [0.3, "#ff3fd6"], [1, "#ff2fd0"]], ground: "#e6e1e8", rim: "#62f04e", a: "#62f04e", b: "#ff2fd0", c: "#e6e1e8", ink: "#1a1020", paper: "#f6f2f7", print: "#e6e1e8" },   // after a poster Lilith showed: pale grey lines on bright pink under bright green
+  { name: "lime", sky: ["#d6f08f", "#fbfde9"], ground: "#f3ead7", rim: "#8fb0ff", a: "#2447d6", b: "#1fb357", c: "#ff9fdc", ink: "#1d0c4a", paper: "#fbfde9", print: "#5a25c9" },
+  { name: "olive", sky: ["#c9f02c", "#fff8ae"], ground: "#e6e1e8", rim: "#c4108a", a: "#c4108a", b: "#ff8fd6", c: "#e6e1e8", ink: "#1c2006", paper: "#fff7ea", print: "#c4108a" },   // after a window in the wall reference Lilith picked on 11 December 2026 (reference/wall-reference): magenta on bright chartreuse fading to pale yellow. This slot was incantation, which she found too much
 ];
 /** The colour for words set straight on a colour set's sky: its ink on a light sky, its paper on a dark one. */
 export const onSky = (p: Palette) => {
