@@ -98,7 +98,7 @@ function App() {
           <article key={t.id} id={t.id} className="section" aria-labelledby={"h-" + t.id}>
             {/* Two columns all the way down: the section's big title on the narrow left, and everything in it on the wide right. */}
             <div className="sec-side">
-              <h1 id={"h-" + t.id}>{t.number && <span className="num">{t.number}</span>}{t.heading}</h1>
+              <h1 id={"h-" + t.id}>{t.heading}</h1>
             </div>
             <div className="sec-main">
               {t.intro && <p className="intro">{t.intro}</p>}
