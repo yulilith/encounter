@@ -68,3 +68,6 @@ const tabs = [
 
 writeFileSync("src/catalog/data.json", JSON.stringify({ tabs, books }, null, 1));
 console.log("tabs", tabs.length, "books", books.length);
+
+// Then record the pictures' sizes, so the page holds their space before they load.
+await import("./catalog-sizes.mjs");

@@ -1,17 +1,21 @@
-/* The visual catalog as a web page (catalog.html), linked from the garden. One tab a section of the catalog in Figma;
-   the sources stand on a shelf as books that come out and open. Everything that moves animates transform and opacity
-   only, and tabs, pictures and books change through the View Transitions API where the browser has it. */
+/* The visual catalog as a web page (catalog.html), linked from the garden. One long page, a section for each section
+   of the catalog in Figma; the tabs along the top scroll to them. The sources stand on a shelf as books that come out and open. Everything that moves animates transform and opacity
+   only, and pictures and books open through the View Transitions API where the browser has it. */
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { BOOKS, TABS } from "./data";
 import type { Block, Book, Fig, Item, Slide } from "./types";
+import SIZES from "./sizes.json";
+import { SCROLL_GLIDE_SCREENS } from "../config";
 import "./catalog.css";
 
 /* Pictures and films are found by file name in src/catalog/media and built into the site. */
 const files = import.meta.glob("./media/*", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const media = (name: string) => files["./media/" + name] ?? name;
 const isFilm = (name: string) => /\.(mp4|webm)$/.test(name);
+/* Each picture's own width and height, so its space is held before it loads. */
+const sizeOf = (name: string) => { const wh = (SIZES as Record<string, number[]>)[name]; return wh ? { width: wh[0], height: wh[1] } : {}; };
 
 /* Runs a change of what is shown as a view transition when the browser can, and plainly when it can't (or when the
    reader asks for less motion). */
@@ -28,58 +32,84 @@ function transition(change: () => void, kind?: string) {
 }
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-const tabFromHash = () => { const id = location.hash.slice(1); return TABS.some(t => t.id === id) ? id : TABS[0].id; };
+
+/* The section whose top has passed a line a third of the way down the screen is the one you are in. */
+function useSectionInView() {
+  const [on, setOn] = useState(TABS[0].id);
+  useEffect(() => {
+    let frame = 0;
+    const look = () => {
+      frame = 0;
+      const line = innerHeight * 0.34;
+      let id = TABS[0].id;
+      for (const t of TABS) { const el = document.getElementById(t.id); if (el && el.getBoundingClientRect().top <= line) id = t.id; }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = TABS[TABS.length - 1].id;
+      setOn(id);
+    };
+    const later = () => { if (!frame) frame = requestAnimationFrame(look); };
+    look(); addEventListener("scroll", later, { passive: true }); addEventListener("resize", later);
+    return () => { removeEventListener("scroll", later); removeEventListener("resize", later); cancelAnimationFrame(frame); };
+  }, []);
+  /* The address follows along, so a link copied mid-scroll opens at the same section. */
+  useEffect(() => { if (location.hash.slice(1) !== on) history.replaceState(null, "", "#" + on); }, [on]);
+  return on;
+}
+
+/* A tab doesn't change the page: it scrolls the one long page to its section. A far section is reached by a cut to a
+   little way short of it and a glide for the rest, so the jump never takes long. */
+function scrollToSection(id: string, smooth = true) {
+  const el = document.getElementById(id); if (!el) return;
+  if (!smooth || still()) { el.scrollIntoView({ block: "start" }); return; }
+  const to = el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(el).scrollMarginTop || "0"), from = scrollY;
+  const reach = innerHeight * SCROLL_GLIDE_SCREENS;
+  if (Math.abs(to - from) > reach) scrollTo({ top: to - Math.sign(to - from) * reach, behavior: "instant" as ScrollBehavior });
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 function App() {
-  const [tab, setTab] = useState(tabFromHash);
   const [fig, setFig] = useState<Fig | null>(null);
   const [book, setBook] = useState<number | null>(null);
-  const index = TABS.findIndex(t => t.id === tab);
+  const on = useSectionInView();
+  const index = TABS.findIndex(t => t.id === on);
 
-  const go = useCallback((id: string) => {
-    if (id === tab) return;
-    const dir = TABS.findIndex(t => t.id === id) > index ? "next" : "back";
-    transition(() => { setTab(id); history.replaceState(null, "", "#" + id); scrollTo({ top: 0 }); }, "tab-" + dir);
-  }, [tab, index]);
-
-  useEffect(() => {
-    const on = () => transition(() => setTab(tabFromHash()), "tab-next");
-    addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
-  }, []);
+  /* Opened at an address with a section in it: start there. */
+  useLayoutEffect(() => { const id = location.hash.slice(1); if (TABS.some(t => t.id === id)) scrollToSection(id, false); }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") { if (fig) transition(() => setFig(null), "fig"); else if (book !== null) transition(() => setBook(null), "book"); }
       if (fig || book !== null || (e.target as HTMLElement).closest("input, textarea")) return;
-      if (e.key === "ArrowRight" && index < TABS.length - 1) go(TABS[index + 1].id);
-      if (e.key === "ArrowLeft" && index > 0) go(TABS[index - 1].id);
+      if (e.key === "ArrowRight" && index < TABS.length - 1) scrollToSection(TABS[index + 1].id);
+      if (e.key === "ArrowLeft" && index > 0) scrollToSection(TABS[index - 1].id);
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
-  }, [fig, book, index, go]);
+  }, [fig, book, index]);
 
   const open = (f: Fig) => transition(() => setFig(f), "fig");
-  const t = TABS[index];
   return (
     <>
       <header className="top">
         <a className="mark" href="./">encounter</a>
-        <Tabs tab={tab} go={go} />
+        <Tabs tab={on} go={scrollToSection} />
         <a className="back" href="./">try the garden ↗</a>
       </header>
-      <main className="page" key={t.id}>
-        <section className="head reveal">
-          {t.number && <span className="num">{t.number}</span>}
-          <h1>{t.heading}</h1>
-          {t.intro && <p className="intro">{t.intro}</p>}
-        </section>
-        {t.cover && <Picture f={{ src: t.cover, wide: true }} open={open} className="cover reveal" />}
-        {t.blocks.map((b, i) => <BlockView key={i} b={b} open={open} openBook={i => transition(() => setBook(i), "book")} />)}
-        <nav className="pager reveal">
-          {index > 0 ? <button type="button" onClick={() => go(TABS[index - 1].id)}><small>back</small>{TABS[index - 1].label}</button> : <span />}
-          {index < TABS.length - 1 ? <button type="button" className="next" onClick={() => go(TABS[index + 1].id)}><small>next</small>{TABS[index + 1].label}</button> : <span />}
-        </nav>
-        <footer className="foot">Encounter · Lilith Yu · VIS 2489, Harvard GSD · Fall 2026</footer>
+      <main className="page">
+        {TABS.map(t => (
+          <article key={t.id} id={t.id} className="section" aria-labelledby={"h-" + t.id}>
+            <section className="head reveal">
+              {t.number && <span className="num">{t.number}</span>}
+              <h1 id={"h-" + t.id}>{t.heading}</h1>
+              {t.intro && <p className="intro">{t.intro}</p>}
+            </section>
+            {t.cover && <Picture f={{ src: t.cover, wide: true }} open={open} className="cover reveal" />}
+            {t.blocks.map((b, i) => <BlockView key={i} b={b} open={open} openBook={i => transition(() => setBook(i), "book")} />)}
+          </article>
+        ))}
+        <footer className="foot">
+          <span>Encounter · Lilith Yu · VIS 2489, Harvard GSD · Fall 2026</span>
+          <button type="button" onClick={() => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" })}>back to the top ↑</button>
+        </footer>
       </main>
-      <Reveal dep={tab} />
+      <Reveal />
       {fig && <Lightbox f={fig} close={() => transition(() => setFig(null), "fig")} />}
       {book !== null && <OpenBook i={book} close={() => transition(() => setBook(null), "book")} step={d => transition(() => setBook((book + d + BOOKS.length) % BOOKS.length), "book-step")} />}
       <div className="grain" aria-hidden="true" />
@@ -87,7 +117,7 @@ function App() {
   );
 }
 
-/* ---------- Tabs: a pill slides under the tab you are on ---------- */
+/* ---------- Tabs: a pill slides under the section you are in ---------- */
 function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
   const row = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<CSSProperties>({ opacity: 0 });
@@ -95,24 +125,25 @@ function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
     const el = row.current?.querySelector<HTMLElement>(`[data-id="${tab}"]`); if (!el || !row.current) return;
     setPill({ transform: `translateX(${el.offsetLeft}px)`, width: el.offsetWidth, opacity: 1 });
     const r = row.current, left = el.offsetLeft - (r.clientWidth - el.offsetWidth) / 2;
-    r.scrollTo({ left, behavior: still() ? "auto" : "smooth" });
+    if (r.scrollWidth > r.clientWidth) r.scrollTo({ left, behavior: still() ? "auto" : "smooth" });
   }, [tab]);
   useLayoutEffect(place, [place]);
   useEffect(() => { addEventListener("resize", place); document.fonts?.ready.then(place); return () => removeEventListener("resize", place); }, [place]);
   return (
-    <div className="tabs" ref={row} role="tablist" aria-label="Sections of the catalog">
+    <nav className="tabs" ref={row} aria-label="Sections of the catalog">
       <span className="pill" style={pill} aria-hidden="true" />
       {TABS.map(t => (
-        <button key={t.id} data-id={t.id} type="button" role="tab" aria-selected={t.id === tab} className={t.id === tab ? "on" : ""} onClick={() => go(t.id)}>
+        <a key={t.id} data-id={t.id} href={"#" + t.id} aria-current={t.id === tab ? "true" : undefined} className={t.id === tab ? "on" : ""}
+          onClick={e => { e.preventDefault(); go(t.id); }}>
           {t.number && <span className="tn">{t.number}</span>}{t.label}
-        </button>
+        </a>
       ))}
-    </div>
+    </nav>
   );
 }
 
 /* ---------- Things come up softly as they scroll into view, one after another ---------- */
-function Reveal({ dep }: { dep: string }) {
+function Reveal() {
   useEffect(() => {
     const els = [...document.querySelectorAll<HTMLElement>(".reveal:not(.in)")];
     if (still()) { els.forEach(e => e.classList.add("in")); return; }
@@ -126,7 +157,7 @@ function Reveal({ dep }: { dep: string }) {
     }, { rootMargin: "0px 0px -8% 0px" });
     els.forEach(e => io.observe(e));
     return () => io.disconnect();
-  }, [dep]);
+  }, []);
   return null;
 }
 
@@ -238,7 +269,7 @@ function Picture({ f, open, className = "" }: { f: Fig; open: (f: Fig) => void; 
       <button type="button" aria-label={"Enlarge" + (f.caption ? ": " + f.caption : "")}
         onClick={() => { setBusy(true); requestAnimationFrame(() => { open(f); setBusy(false); }); }}
         style={{ viewTransitionName: busy ? "lightbox" : undefined } as CSSProperties}>
-        {isFilm(f.src) ? <video src={media(f.src)} autoPlay loop muted playsInline preload="metadata" /> : <img src={media(f.src)} alt={f.caption ?? ""} loading="lazy" decoding="async" />}
+        {isFilm(f.src) ? <video src={media(f.src)} {...sizeOf(f.src)} autoPlay loop muted playsInline preload="metadata" /> : <img src={media(f.src)} {...sizeOf(f.src)} alt={f.caption ?? ""} loading="lazy" decoding="async" />}
       </button>
       {f.caption && <figcaption>{f.caption}</figcaption>}
     </figure>

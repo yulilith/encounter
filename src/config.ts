@@ -757,3 +757,6 @@ export const MAP_APART_ROUNDS = 24;                // how many times they are as
 export const SITE_URL = "https://yulilith.github.io/encounter/";
 export const CATALOG_URL = SITE_URL + "catalog.html";
 export const EXTENSION_URL = "https://github.com/yulilith/encounter#install-the-chrome-extension";
+
+/* The visual catalog (catalog.html): a tab's jump to a far section cuts to this many screens short of it and glides the rest. */
+export const SCROLL_GLIDE_SCREENS = 1.2;
