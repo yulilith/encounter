@@ -117,13 +117,12 @@ function App() {
   );
 }
 
-/* ---------- Tabs: a pill slides under the section you are in ---------- */
+/* ---------- Tabs: plain words, and a name bar on the section you are in ---------- */
 function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
   const row = useRef<HTMLDivElement>(null);
-  const [pill, setPill] = useState<CSSProperties>({ opacity: 0 });
+  /* On a narrow screen the row scrolls sideways to keep the section you are in near its middle. */
   const place = useCallback(() => {
     const el = row.current?.querySelector<HTMLElement>(`[data-id="${tab}"]`); if (!el || !row.current) return;
-    setPill({ transform: `translateX(${el.offsetLeft}px)`, width: el.offsetWidth, opacity: 1 });
     const r = row.current, left = el.offsetLeft - (r.clientWidth - el.offsetWidth) / 2;
     if (r.scrollWidth > r.clientWidth) r.scrollTo({ left, behavior: still() ? "auto" : "smooth" });
   }, [tab]);
@@ -131,7 +130,6 @@ function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
   useEffect(() => { addEventListener("resize", place); document.fonts?.ready.then(place); return () => removeEventListener("resize", place); }, [place]);
   return (
     <nav className="tabs" ref={row} aria-label="Sections of the catalog">
-      <span className="pill" style={pill} aria-hidden="true" />
       {TABS.map(t => (
         <a key={t.id} data-id={t.id} href={"#" + t.id} aria-current={t.id === tab ? "true" : undefined} className={t.id === tab ? "on" : ""}
           onClick={e => { e.preventDefault(); go(t.id); }}>
