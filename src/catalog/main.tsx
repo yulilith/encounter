@@ -96,13 +96,15 @@ function App() {
       <main className="page">
         {TABS.map(t => (
           <article key={t.id} id={t.id} className="section" aria-labelledby={"h-" + t.id}>
-            <section className="head reveal">
-              {t.number && <span className="num">{t.number}</span>}
-              <h1 id={"h-" + t.id}>{t.heading}</h1>
+            {/* Two columns all the way down: the section's big title on the narrow left, and everything in it on the wide right. */}
+            <div className="sec-side">
+              <h1 id={"h-" + t.id}>{t.number && <span className="num">{t.number}</span>}{t.heading}</h1>
+            </div>
+            <div className="sec-main">
               {t.intro && <p className="intro">{t.intro}</p>}
-            </section>
-            {t.cover && <Picture f={{ src: t.cover, wide: true }} open={open} className="cover reveal" />}
-            {t.blocks.map((b, i) => <BlockView key={i} b={b} open={open} openBook={i => transition(() => setBook(i), "book")} />)}
+              {t.cover && <Picture f={{ src: t.cover, wide: true }} open={open} className="cover" />}
+              {t.blocks.map((b, i) => <BlockView key={i} b={b} heading={t.heading} open={open} openBook={i => transition(() => setBook(i), "book")} />)}
+            </div>
           </article>
         ))}
         <footer className="foot">
@@ -140,10 +142,11 @@ function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
   );
 }
 
-function BlockView({ b, open, openBook }: { b: Block; open: (f: Fig) => void; openBook: (i: number) => void }) {
+function BlockView({ b, heading, open, openBook }: { b: Block; heading: string; open: (f: Fig) => void; openBook: (i: number) => void }) {
   if (b.kind === "shelf") return <Shelf openBook={openBook} />;
   if (b.kind === "screens") return <Screens open={open} />;
-  return <SlideView s={b} open={open} />;
+  /* A slide whose title only repeats its section's, beside it on the left, goes without. */
+  return <SlideView s={b.title?.toLowerCase() === heading.toLowerCase() ? { ...b, title: undefined } : b} open={open} />;
 }
 
 /* ---------- One slide of the deck, laid out by its kind ---------- */
