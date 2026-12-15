@@ -5,7 +5,7 @@ import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, 
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { BOOKS, TABS } from "./data";
-import type { Block, Book, Fig, Item, Slide } from "./types";
+import type { Block, Fig, Item, Slide } from "./types";
 import SIZES from "./sizes.json";
 import { SCROLL_GLIDE_SCREENS } from "../config";
 import { DEMOS, SPECIMENS, Specimen } from "./specimens";
@@ -69,7 +69,6 @@ function scrollToSection(id: string, smooth = true) {
 
 function App() {
   const [fig, setFig] = useState<Fig | null>(null);
-  const [book, setBook] = useState<number | null>(null);
   const on = useSectionInView();
   const index = TABS.findIndex(t => t.id === on);
 
@@ -77,13 +76,13 @@ function App() {
   useLayoutEffect(() => { const id = location.hash.slice(1); if (TABS.some(t => t.id === id)) scrollToSection(id, false); }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { if (fig) transition(() => setFig(null), "fig"); else if (book !== null) transition(() => setBook(null), "book"); }
-      if (fig || book !== null || (e.target as HTMLElement).closest("input, textarea")) return;
+      if (e.key === "Escape" && fig) transition(() => setFig(null), "fig");
+      if (fig || (e.target as HTMLElement).closest("input, textarea")) return;
       if (e.key === "ArrowRight" && index < TABS.length - 1) scrollToSection(TABS[index + 1].id);
       if (e.key === "ArrowLeft" && index > 0) scrollToSection(TABS[index - 1].id);
     };
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
-  }, [fig, book, index]);
+  }, [fig, index]);
 
   const open = (f: Fig) => transition(() => setFig(f), "fig");
   return (
@@ -103,7 +102,7 @@ function App() {
             <div className="sec-main">
               {t.intro && <p className="intro">{t.intro}</p>}
               {t.cover && <Picture f={{ src: t.cover, wide: true }} open={open} className="cover" />}
-              {t.blocks.map((b, i) => <BlockView key={i} b={b} heading={t.heading} open={open} openBook={i => transition(() => setBook(i), "book")} />)}
+              {t.blocks.map((b, i) => <BlockView key={i} b={b} heading={t.heading} open={open} />)}
             </div>
           </article>
         ))}
@@ -113,7 +112,6 @@ function App() {
         </footer>
       </main>
       {fig && <Lightbox f={fig} close={() => transition(() => setFig(null), "fig")} />}
-      {book !== null && <OpenBook i={book} close={() => transition(() => setBook(null), "book")} step={d => transition(() => setBook((book + d + BOOKS.length) % BOOKS.length), "book-step")} />}
       <div className="grain" aria-hidden="true" />
     </>
   );
@@ -142,8 +140,8 @@ function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
   );
 }
 
-function BlockView({ b, heading, open, openBook }: { b: Block; heading: string; open: (f: Fig) => void; openBook: (i: number) => void }) {
-  if (b.kind === "shelf") return <Shelf openBook={openBook} />;
+function BlockView({ b, heading, open }: { b: Block; heading: string; open: (f: Fig) => void }) {
+  if (b.kind === "shelf") return <Books />;
   if (b.kind === "screens") return <Screens open={open} />;
   /* A slide whose title only repeats its section's, beside it on the left, goes without. */
   return <SlideView s={b.title?.toLowerCase() === heading.toLowerCase() ? { ...b, title: undefined } : b} open={open} />;
@@ -272,80 +270,26 @@ function Lightbox({ f, close }: { f: Fig; close: () => void }) {
   );
 }
 
-/* ---------- The sources: books on a shelf ----------
-   Each book's colour, height, width and band come from its title, so the shelf looks the same every visit. Hover tips
-   a book forward off the shelf; click pulls it out and it opens to its reading note. */
-const INKS = [
-  ["#ff48b0", "#151515"], ["#0078bf", "#fff7ea"], ["#ffe800", "#151515"], ["#00a95c", "#fff7ea"], ["#ff6c2f", "#151515"],
-  ["#3d5588", "#fff7ea"], ["#f2cdcf", "#151515"], ["#9d7ad2", "#fff7ea"], ["#82d8d5", "#151515"], ["#a5aaa8", "#151515"], ["#bb8b41", "#fff7ea"],
-];
-const seed = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.charCodeAt(0), 16777619)) >>> 0, 2166136261);
-export const bookLook = (b: Book) => {
-  const h = seed(b.title + b.author), ink = INKS[h % INKS.length];
-  return { bg: ink[0], fg: ink[1], height: 330 + (h >> 4) % 110, width: 70 + Math.min(40, b.title.length * 0.7) + ((h >> 9) % 14), band: (h >> 13) % 4 };
-};
-
-function Shelf({ openBook }: { openBook: (i: number) => void }) {
-  const [hot, setHot] = useState<number | null>(null);
-  const [out, setOut] = useState<number | null>(null);
+/* ---------- The sources: each book's cover, then what it gave the project ---------- */
+function Books() {
   return (
-    <section className="block shelf-block">
-      <div className="shelf" onPointerLeave={() => setHot(null)}>
-        {BOOKS.map((b, i) => {
-          const L = bookLook(b), near = hot === null ? 0 : i - hot;
-          /* The neighbours of the book you are on lean away from it a little. */
-          const lean = hot === null || near === 0 ? 0 : Math.abs(near) === 1 ? Math.sign(near) * 4 : Math.abs(near) === 2 ? Math.sign(near) * 1.5 : 0;
-          return (
-            <button key={i} type="button" className={"spine band-" + L.band + (hot === i ? " hot" : "")}
-              style={{ "--bg": L.bg, "--fg": L.fg, "--h": L.height + "px", "--w": L.width + "px", "--lean": lean + "deg", viewTransitionName: out === i ? "book" : undefined } as CSSProperties}
-              onPointerEnter={() => setHot(i)} onFocus={() => setHot(i)}
-              onClick={() => { setOut(i); requestAnimationFrame(() => { openBook(i); setOut(null); }); }}
-              aria-label={`${b.title}, ${b.author}. Open the reading note`}>
-              <span className="s-title">{b.title}</span>
-              <span className="s-author">{b.author.split(/[ ,]/).filter(Boolean).slice(-1)[0]}</span>
-            </button>
-          );
-        })}
-        <div className="plank" aria-hidden="true" />
-      </div>
-      <p className="hint reveal">{matchMedia("(pointer: coarse)").matches ? "tap a book to open it" : "hover to tip a book off the shelf · click to open it · ← → to turn to the next"}</p>
-    </section>
-  );
-}
-
-function OpenBook({ i, close, step }: { i: number; close: () => void; step: (d: number) => void }) {
-  const b = BOOKS[i], L = bookLook(b);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); };
-    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
-  }, [step]);
-  return (
-    <div className="book-stage" onClick={close} role="dialog" aria-modal="true" aria-label={b.title}>
-      <div className="book" onClick={e => e.stopPropagation()} style={{ "--bg": L.bg, "--fg": L.fg, viewTransitionName: "book" } as CSSProperties}>
-        <div className="leaf left">
-          <span className="b-kind">{b.kind}</span>
-          {b.figs[0] && <img className="b-pic" src={media(b.figs[0].src)} alt="" />}
-          <h2>{b.title}</h2>
-          <p className="b-by">{b.author}</p>
-          <p className="b-pub">{b.cite}</p>
-        </div>
-        <div className="leaf right">
-          <div className="page-text">
+    <section className="block books">
+      {BOOKS.map((b, i) => (
+        <article key={i} className="book-row">
+          {b.figs[0] ? <img className="book-cover" src={media(b.figs[0].src)} {...sizeOf(b.figs[0].src)} alt={`Cover of ${b.title}`} loading="lazy" decoding="async" /> : <span />}
+          <div className="book-text">
+            <span className="tag">{b.kind}</span>
+            <h3>{b.title}</h3>
+            <p className="meta">{b.author}</p>
+            <p className="meta">{b.cite}</p>
             {b.noteLabel && <span className="label">{b.noteLabel}</span>}
-            {b.note.map((p, j) => <p key={j} className="b-note">{p}</p>)}
+            {b.note.map((p, j) => <p key={j}>{p}</p>)}
             {b.quotes.length > 0 && <span className="label">Quotes and passages</span>}
             {b.quotes.map((q, j) => <blockquote key={j}>{q}</blockquote>)}
           </div>
-          <div className="b-nav">
-            <button type="button" onClick={() => step(-1)}>← previous</button>
-            <span>{i + 1} / {BOOKS.length}</span>
-            <button type="button" onClick={() => step(1)}>next →</button>
-          </div>
-        </div>
-        <div className="cover-flap" aria-hidden="true"><span>{b.title}</span></div>
-      </div>
-      <button type="button" className="lb-close" onClick={close}>back to the shelf</button>
-    </div>
+        </article>
+      ))}
+    </section>
   );
 }
 
