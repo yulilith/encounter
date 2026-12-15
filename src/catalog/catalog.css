@@ -161,7 +161,7 @@ html[data-vt="fig"] .top, html[data-vt="book"] .top { view-transition-name: none
 .block.slide > .grid.figs-keyword-moodboard { display: block; columns: 4 220px; column-gap: 14px; }
 .block.slide > .grid.figs-keyword-moodboard .pic { break-inside: avoid; margin-bottom: 14px; }
 .block.slide > .grid.figs-type-specimen .pic.wide, .block.slide > .grid .pic.wide { grid-column: 1 / -1; }
-.essay { font-size: 15px; line-height: 1.6; }
+.essay { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.45; letter-spacing: -.01em; }   /* the size of a section's opening line */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .chips span { font: 400 12px/1 var(--mono); padding: 6px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--soft); }
 .tag { display: inline-block; margin-bottom: 8px; font: 400 11.5px/1 var(--mono); letter-spacing: -.02em; padding: 5px 9px; border-radius: 999px; background: var(--ink); color: var(--paper); }
