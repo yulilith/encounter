@@ -2,7 +2,7 @@
    docs/catalog-captures) into the web catalog's data: src/catalog/data.json, and web-sized pictures in src/catalog/media.
    Run it again after the Figma deck changes and catalog.json is read out again. The words are used exactly as they are. */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const deck = JSON.parse(readFileSync("content/catalog/catalog.json", "utf8")).slides;
 const S = Object.fromEntries(deck.map(s => [s.index, s]));
@@ -66,6 +66,16 @@ const tabs = [
   { id: "garden", label: "The garden", number: "7", heading: "The garden", intro: S[50].items?.[0]?.text, blocks: [{ kind: "screens" }, ...range(50, 60).map(slide)] },
   { id: "lessons", label: "Lessons", number: "8", heading: "Lessons learned", blocks: [slide(S[61])] },
 ];
+
+/* Lilith's changes on the web page that the Figma deck doesn't have (14 December 2026): in "Later references" the
+   sheet of garden windows is taken out and three images she added (kept in content/catalog/added) go in. */
+for (const t of tabs) for (const b of t.blocks) if (b.title?.startsWith("Later references")) {
+  b.figs = b.figs.filter(f => f.src !== "img--slide24-2.webp");
+  for (const f of ["ref--chair-garden.webp", "ref--incantamento.webp", "ref--chair-branch.webp"]) {
+    copyFileSync("content/catalog/added/" + f, "src/catalog/media/" + f);
+    b.figs.push({ src: f });
+  }
+}
 
 writeFileSync("src/catalog/data.json", JSON.stringify({ tabs, books }, null, 1));
 console.log("tabs", tabs.length, "books", books.length);

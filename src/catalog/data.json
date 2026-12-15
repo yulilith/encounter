@@ -686,12 +686,17 @@
        "caption": "natochi.cv · A tree whose branches end in short labels. One ink on one paper colour, grainy, growing in when you arrive. The garden’s plants and their labels start here."
       },
       {
-       "src": "img--slide24-2.webp",
-       "caption": "A sheet of garden windows · Tall ornate frames set edge to edge, two inks to a plant, light grain over each window. The wall of windows follows it."
-      },
-      {
        "src": "img--slide24-3.webp",
        "caption": "A photograph, not a drawing · Orchid and Light, Romain Guy, CC0. The first plant printed from a real photograph, after drawn shapes looked fake."
+      },
+      {
+       "src": "ref--chair-garden.webp"
+      },
+      {
+       "src": "ref--incantamento.webp"
+      },
+      {
+       "src": "ref--chair-branch.webp"
       }
      ]
     }
