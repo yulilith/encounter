@@ -12,7 +12,7 @@
   --title: "PP Mori", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);          /* a long, soft stop */
   --spring: cubic-bezier(.34, 1.4, .5, 1);       /* a little past, then back */
-  --gutter: 24px; --measure: 760px; --edge: clamp(14px, 1.8vw, 26px);
+  --gutter: 24px; --measure: 880px; --edge: clamp(14px, 1.8vw, 26px);
 }
 * { box-sizing: border-box; }
 /* The two faces from the first field, served with the page (their licence texts are beside them in ./fonts). */
