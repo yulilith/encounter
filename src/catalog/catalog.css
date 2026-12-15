@@ -29,7 +29,7 @@ img, video { display: block; max-width: 100%; }
 /* ---------- The bar along the top ---------- */
 .top { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 12px var(--edge);
   background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); view-transition-name: top; }
+  view-transition-name: top; }
 /* The mark, as in the garden: Overprint inside a pill drawn as if by hand, its outline pushed about by slow noise and
    broken up by fine grain. */
 .mark { position: relative; font: 400 13px/1 var(--print); letter-spacing: -.01em; word-spacing: .12em; padding: 7px 12px 6px; text-decoration: none; color: var(--ink); }
