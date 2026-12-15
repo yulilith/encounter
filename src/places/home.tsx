@@ -34,7 +34,7 @@ export function firstWords(text: string, n: number) {
 /** What was last added to a plant, in its own first words. Empty when nothing has been. */
 export function addedOf(place: Place) {
   const last = keptOf(place).at(-1);
-  return last?.text ? `“${firstWords(last.text, WINDOW_ADDED_WORDS)}”` : "";
+  return last?.text ? `“${firstWords(last.text, WINDOW_ADDED_WORDS)}”` : last?.title ? firstWords(last.title, WINDOW_ADDED_WORDS) : "";
 }
 
 /* ---------- Which of the three you are in: kept in the address, and remembered for the next time you open it ---------- */
@@ -397,14 +397,16 @@ function Leaves() {
         <button key={thing.id} type="button" className="leaf" style={inks(place)} ref={b => { if (b) els.current.set(thing.id, b); else els.current.delete(thing.id); }}
           onPointerEnter={e => { if (e.pointerType === "mouse") held.current.hover = thing.id; }} onPointerLeave={() => { if (held.current.hover === thing.id) held.current.hover = ""; }}
           onFocus={() => { held.current.hover = thing.id; }} onBlur={() => { if (held.current.hover === thing.id) held.current.hover = ""; }}
-          onClick={() => read(thing.id)} aria-label={`${firstWords(thing.text ?? "", LEAF_TAG_WORDS)}, from ${nameOf(place)}`}>
-          <span className="leaf-tag">{firstWords(thing.text ?? "", LEAF_TAG_WORDS)}</span>
+          onClick={() => read(thing.id)} aria-label={`${firstWords(thing.text || thing.title || thing.site || "", LEAF_TAG_WORDS)}, from ${nameOf(place)}`}>
+          <span className="leaf-tag">{firstWords(thing.text || thing.title || thing.site || "", LEAF_TAG_WORDS)}</span>
         </button>
       ))}
       {it && open && (
         <aside className={"leaf-slip" + (open.up ? " up" : "")} style={{ left: open.x, top: open.y, ...inks(it.place) }}
           data-keep-title={it.thing.title ?? ""} data-keep-url={it.thing.url ?? ""} data-keep-site={it.thing.site ?? ""} data-keep-from={nameOf(it.place)}>
-          <blockquote><span className="bar" data-keepable>{it.thing.text}</span></blockquote>
+          {it.thing.text
+            ? <blockquote><span className="bar" data-keepable>{it.thing.text}</span></blockquote>
+            : <blockquote className="named"><span className="bar">{it.thing.title || it.thing.site || it.thing.url}</span></blockquote>}
           <p className="why">
             {it.place.sample ? "from a sample plant, " : it.thing.at ? `kept ${ago(it.thing.at)} on ` : "from "}
             <button type="button" className="whose" onClick={() => openPlant(it.place.id)}>{nameOf(it.place)}</button>
@@ -412,7 +414,7 @@ function Leaves() {
           </p>
           <div className="row">
             {it.thing.url && <a href={it.thing.url} target="_blank" rel="noopener noreferrer">open the page ↗</a>}
-            <button type="button" onClick={() => keep({ text: it.thing.text ?? "", title: it.thing.title, url: it.thing.url, site: it.thing.site, from: nameOf(it.place) })}>keep it</button>
+            <button type="button" onClick={() => keep({ kind: it.thing.text ? undefined : "link", text: it.thing.text ?? "", title: it.thing.title, url: it.thing.url, site: it.thing.site, from: nameOf(it.place) })}>keep it</button>
             <WallButton place={it.place} />
           </div>
         </aside>
@@ -887,7 +889,7 @@ function PlantMap() {
       {card && card.piece.thing && (() => { const { place, thing } = card.piece as Piece & { thing: Thing }, pal = paletteOf(place.palette); return (
         <aside className={"leaf-slip" + (card.up ? " up" : "")} style={{ left: card.x, top: card.y, "--ink": pal.print, "--paper": pal.sky[1] } as CSSProperties}>
           {thing.title && <p className="why" style={{ opacity: 1 }}>{thing.title}</p>}
-          <blockquote><span className="bar">{thing.text}</span></blockquote>
+          {thing.text && <blockquote><span className="bar">{thing.text}</span></blockquote>}
           <p className="why">{place.sample ? "on a sample plant, " : thing.at ? `kept ${ago(thing.at)} on ` : "on "}{isMine(place) ? "your plant" : nameOf(place)}{thing.site ? ` · from ${thing.site}` : ""}</p>
           <div className="row">
             <button type="button" onClick={() => openPlant(place.id)}>{isMine(place) ? "go to your plant" : `go to ${nameOf(place)}`}</button>

@@ -10,16 +10,18 @@ import { playhtml } from "playhtml";
 import type { PageDataChannel } from "playhtml";
 import { useSyncExternalStore } from "react";
 import { PLACE_BEAT_MS, PLACE_GONE_MS, KEPT_STORE, ME_STORE, PLANT_MAX_TWIGS, SEEN_STORE,
-  KEEP_MIN_CHARS, MAP_SLOT, PLACE_MAX_THINGS, PLACE_NAME_MAX, PLACE_PRESENCE_MS, PLACE_PUBLISH_MS, PLACE_SPOT_TRIES, PLACE_SPREAD, PLACE_TEXT_MAX,
+  KEEP_INK_MIN_CHROMA, KEEP_MIN_CHARS, IMAGES_STORE, MAP_SLOT, PLACE_MAX_THINGS, PLACE_NAME_MAX, PLACE_PRESENCE_MS, PLACE_PUBLISH_MS, PLACE_SPOT_TRIES, PLACE_SPREAD, PLACE_TEXT_MAX,
   PLACES_CONNECT_MS, PLACES_MAX_SHARED, PLACES_ROOM, STARTER_LINKS } from "../config";
-import { HOLDERS, KINDS, PALETTES, WINDOWS } from "./kit";
+import { HOLDERS, KINDS, PALETTES, WINDOWS, paletteOf, secondInk } from "./kit";
 import { blobFor } from "./blob";
 import { PLANTS, nextPlantNo } from "./plant";
 import seeds from "./seeds.json";
 
 export type Thing = {
   id: string; kind: string; x: number; y: number;
-  /** What it holds, if anything: a passage someone kept, where it is from, and sometimes a picture. */
+  /** What it holds, if anything: a passage someone kept and where it is from; or only where it is from, when a whole page
+      was kept as a link; or an image kept from a page. An image you kept yourself is named "kept:" and its id: the
+      picture itself stays in your browser (shots.ts), so other people see that branch as a link. */
   title?: string; text?: string; site?: string; url?: string; img?: string;
   /** Whose place it was kept from, when it was not kept from the page itself. */
   from?: string; at?: number;
@@ -27,7 +29,7 @@ export type Thing = {
 export type Place = { id: string; name: string; about?: string; shape: number; palette: number; plant: number; things: Thing[]; mx: number; my: number; sample?: boolean };
 /** Someone else, as far as anyone can tell: which view they are in, where their pointer is, and which blob they are drawn as (`p`). */
 export type Person = { pid: string; v: string; x: number; y: number; p: number };
-export type Kept = { id?: string; text: string; title?: string; url?: string; site?: string; img?: string; from?: string; at?: number };
+export type Kept = { id?: string; kind?: "link" | "image"; text: string; title?: string; url?: string; site?: string; img?: string; from?: string; at?: number };
 
 /* ---------- Small tools ---------- */
 export const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -99,7 +101,7 @@ function clean(raw: unknown): Place | null {
     things.push({
       id: str(t.id, 40) || newId(), kind, x, y,
       title: str(t.title, 200) || undefined, text: str(t.text, PLACE_TEXT_MAX) || undefined, site: str(t.site, 200) || undefined, url: web(t.url) || undefined,
-      img: /^places\/\d+\.jpg$/.test(img) ? img : undefined, from: str(t.from, PLACE_NAME_MAX) || undefined, at: fin(t.at, 0, Date.now() + 864e5) || undefined,
+      img: /^(places\/\d+\.jpg|kept:[a-z0-9-]{6,40})$/.test(img) ? img : undefined, from: str(t.from, PLACE_NAME_MAX) || undefined, at: fin(t.at, 0, Date.now() + 864e5) || undefined,
     });
   }
   return { id, name: str(r.name, PLACE_NAME_MAX), shape: Math.round(fin(r.shape, 0, 99)), palette: Math.round(fin(r.palette, 0, 99)), plant: Math.round(fin(r.plant, 0, 99)), things, mx: fin(r.mx, -1e4, 1e4), my: fin(r.my, -1e4, 1e4) };
@@ -122,13 +124,15 @@ export const allPlaces = () => [state.mine, ...state.shared.filter(p => p.id !==
 export const placeById = (id: string) => allPlaces().find(p => p.id === id);
 export const isMine = (p: Place) => p.id === state.mine.id;
 export const nameOf = (p: Place) => (isMine(p) ? p.name || "your plant" : p.name || "someone");
-/** The passages a plant shows as branches: the newest ones it has room for, oldest first (so the newest is at the top). */
-export const keptOf = (p: Place) => p.things.filter(t => t.text).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).slice(-PLANT_MAX_TWIGS);
+/** Whether a thing holds something kept: a passage, or a page or image kept without one. */
+export const held = (t: Thing) => !!(t.text || t.url);
+/** What a plant shows as branches: the newest kept things it has room for, oldest first (so the newest is at the top). */
+export const keptOf = (p: Place) => p.things.filter(held).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).slice(-PLANT_MAX_TWIGS);
 /** When something was last kept on a plant, or 0 if that isn't known (the samples). */
 /** When the last thing was kept, for showing under a window. A sample has no real times, so it is given a made-up one
     that stays put: between about twenty minutes and six days ago, fixed by which sample it is. */
 export const lastKeptAt = (p: Place) => p.sample ? (p.things.length ? Date.now() - (20 + (hash(p.id) % 8600)) * 60000 : 0) : grewAt(p);
-export const grewAt = (p: Place) => p.things.reduce((m, t) => Math.max(m, t.text ? t.at ?? 0 : 0), 0);
+export const grewAt = (p: Place) => p.things.reduce((m, t) => Math.max(m, held(t) ? t.at ?? 0 : 0), 0);
 
 /* When you last looked at each plant, so that what has grown since can be shown as new. Kept in this browser only. */
 let looked: Record<string, number> = {};
@@ -166,7 +170,7 @@ function changeMine(f: (p: Place) => void) {
 }
 export const rename = (name: string) => { changeMine(p => { p.name = name.slice(0, PLACE_NAME_MAX); }); tellExtension(); };
 export const nextWindow = () => changeMine(p => { p.shape = (p.shape + 1) % WINDOWS.length; });
-export const nextColours = () => changeMine(p => { p.palette = (p.palette + 1) % PALETTES.length; });
+export const nextColours = () => { changeMine(p => { p.palette = (p.palette + 1) % PALETTES.length; }); tellExtension(); };
 export const nextPlant = () => changeMine(p => { p.plant = nextPlantNo(p.plant); });
 export const moveThing = (id: string, x: number, y: number) => changeMine(p => {
   const t = p.things.find(t => t.id === id); if (!t) return;
@@ -177,9 +181,12 @@ export const removeThing = (id: string) => {
   /* A passage taken off your plant is also taken out of what the extension keeps, so the page it came from stops showing
      it to other readers (the next time you have that page open). */
   const gone = state.mine.things.find(t => t.id === id), store = ext();
-  if (gone?.text && store) void store.get(KEPT_STORE).then((got: Record<string, Kept[] | undefined>) => {
-    const all = got[KEPT_STORE] ?? [], left = all.filter(k => !(k.url === gone.url && k.text?.replace(/\s+/g, " ").trim() === gone.text));
-    if (left.length !== all.length) return store.set({ [KEPT_STORE]: left });
+  if (gone && held(gone) && store) void store.get([KEPT_STORE, IMAGES_STORE]).then((got: Record<string, unknown>) => {
+    const all = (got[KEPT_STORE] ?? []) as Kept[], pic = gone.img?.startsWith("kept:") ? gone.img.slice(5) : "";
+    /* The same page and the same words; a kept image is told from a kept link by its own id. */
+    const left = all.filter(k => !(pic ? k.id === pic : k.kind !== "image" && k.url === gone.url && (k.text ?? "").replace(/\s+/g, " ").trim() === (gone.text ?? "")));
+    const pics = { ...((got[IMAGES_STORE] ?? {}) as Record<string, unknown>) }; if (pic) delete pics[pic];
+    if (left.length !== all.length || pic) return store.set({ [KEPT_STORE]: left, [IMAGES_STORE]: pics });
   }).catch(() => { /* cut off from the extension */ });
   changeMine(p => { p.things = p.things.filter(t => t.id !== id); });
 };
@@ -187,16 +194,18 @@ export function addThing(kind: string) {
   if (state.mine.things.length >= PLACE_MAX_THINGS) { toast("your place is full"); return; }
   changeMine(p => { p.things.push({ id: newId(), kind, ...freeSpot(p.things) }); });
 }
-/** Keeps a passage in your place. It is put in the next holder and stood where there is most room. Returns the new thing's id. */
+/** Keeps a passage in your place, or a page as a link (kind "link"), or an image. It is put in the next holder and stood
+    where there is most room. Returns the new thing's id. */
 export function keep(k: Kept, quiet = false): string | null {
   const text = k.text.replace(/\s+/g, " ").trim().slice(0, PLACE_TEXT_MAX);
-  if (text.length < KEEP_MIN_CHARS && !k.img) return null;
+  const words = text.length >= KEEP_MIN_CHARS;
+  if (!words && !k.img && !(k.kind === "link" && web(k.url))) return null;
   if (state.mine.things.length >= PLACE_MAX_THINGS) { toast("your plant can't hold any more"); return null; }
-  const id = newId(), held = state.mine.things.filter(t => t.text || t.img).length;
+  const id = newId(), holding = state.mine.things.filter(t => held(t) || t.img).length;
   changeMine(p => {
     p.things.push({
-      id, kind: k.img ? "scroll" : HOLDERS[held % HOLDERS.length], ...freeSpot(p.things),
-      text, title: k.title?.slice(0, 200), site: k.site?.slice(0, 200), url: web(k.url) || undefined, img: k.img, from: k.from, at: k.at ?? Date.now(),
+      id, kind: k.img ? "scroll" : HOLDERS[holding % HOLDERS.length], ...freeSpot(p.things),
+      text: words || !k.kind ? text : undefined, title: k.title?.slice(0, 200), site: k.site?.slice(0, 200), url: web(k.url) || undefined, img: k.img, from: k.from, at: k.at ?? Date.now(),
     });
   });
   if (!quiet) toast("your plant grew a branch");
@@ -215,18 +224,28 @@ function takeIn(items: unknown) {
   for (const it of items as Kept[]) {
     const id = str(it?.id, 40); if (!id || taken.includes(id)) continue;
     taken.push(id);
-    if (keep({ text: str(it.text, PLACE_TEXT_MAX), title: str(it.title, 200), url: str(it.url, 600), site: str(it.site, 200), at: fin(it.at, 0, Date.now()) || undefined }, true)) n++;
+    const kind = it.kind === "image" || it.kind === "link" ? it.kind : undefined;
+    if (keep({ kind, img: kind === "image" ? "kept:" + id : undefined, text: kind ? "" : str(it.text, PLACE_TEXT_MAX), title: str(it.title, 200), url: str(it.url, 600), site: str(it.site, 200), at: fin(it.at, 0, Date.now()) || undefined }, true)) n++;
   }
   localStorage.setItem(TAKEN, JSON.stringify(taken.slice(-2000)));
-  if (n) toast(n === 1 ? "your plant grew a branch from what you highlighted" : "your plant grew branches from what you highlighted");
+  if (n) toast(n === 1 ? "your plant grew a branch from what you kept" : "your plant grew branches from what you kept");
+}
+/** The ink your highlights are made in on web pages: your plant's print ink (its second ink, if the print ink is nearly
+    grey), and whichever of the colour set's ink and paper reads better on it for the words. */
+export function highlightInk(palette: number) {
+  const p = paletteOf(palette), v = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const chroma = (h: string) => { const c = v(h); return Math.max(...c) - Math.min(...c); }, lum = (h: string) => { const c = v(h); return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; };
+  const ink = chroma(p.print) >= KEEP_INK_MIN_CHROMA ? p.print : secondInk(p);
+  return { ink, on: Math.abs(lum(p.ink) - lum(ink)) >= Math.abs(lum(p.paper) - lum(ink)) ? p.ink : p.paper };
 }
 /** Tells the extension's page script which plant is yours and whether your window is open, so that someone who meets
-    your blob on a web page can look in. Nothing else about you is put there. */
+    your blob on a web page can look in, and what ink your plant is printed in, so that what you highlight on a page is
+    in your plant's colour. Nothing else about you is put there. */
 function tellExtension() {
   /* Not from inside a frame on someone else's page: if the browser gave that frame a storage of its own, the plant in it
      would not be the real one. */
   if (window.top !== window) return;
-  try { void ext()?.set({ [ME_STORE]: { id: state.mine.id, open: state.open, ...(state.open && state.mine.name ? { name: state.mine.name } : {}) } }); } catch { /* not in the extension */ }
+  try { void ext()?.set({ [ME_STORE]: { id: state.mine.id, open: state.open, ...highlightInk(state.mine.palette), ...(state.open && state.mine.name ? { name: state.mine.name } : {}) } }); } catch { /* not in the extension */ }
 }
 export function askExtension() {
   /* Lilith's own links (starter.json) go onto the plant once, like passages kept by the extension, so that her plant
@@ -352,7 +371,7 @@ function pageIndex() {
   if (pagesAt === state.version) return pages;
   pagesAt = state.version; pages = new Map();
   for (const place of allPlaces()) for (const thing of place.things) {
-    const k = thing.text ? pageOf(thing.url) : ""; if (!k) continue;
+    const k = held(thing) ? pageOf(thing.url) : ""; if (!k) continue;
     const list = pages.get(k) ?? []; pages.set(k, list);
     /* One passage a person for a page: their newest. */
     const had = list.findIndex(o => o.place.id === place.id);
@@ -364,4 +383,4 @@ function pageIndex() {
     means anything, and they are never counted. */
 export const alsoKept = (place: Place, thing: Thing) => (pageIndex().get(pageOf(thing.url)) ?? []).filter(o => o.place.id !== place.id);
 /** Whether two people have kept from any one page. */
-export const sharePage = (a: Place, b: Place) => a.id !== b.id && a.things.some(t => t.text && t.url && alsoKept(a, t).some(o => o.place.id === b.id));
+export const sharePage = (a: Place, b: Place) => a.id !== b.id && a.things.some(t => t.url && alsoKept(a, t).some(o => o.place.id === b.id));

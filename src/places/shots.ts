@@ -1,7 +1,7 @@
 /* Pictures of the pages your passages are from.
    A picture is a small screenshot taken when the passage was kept. It stays in this browser (localStorage) under the
    page's address and is never sent to anyone: a screenshot shows whatever was on your screen. */
-import { PLANT_SHOTS_MAX, PLANT_SHOT_MAX_CHARS, SHOTS_STORE } from "../config";
+import { IMAGES_STORE, PLANT_SHOTS_MAX, PLANT_SHOT_MAX_CHARS, SHOTS_STORE } from "../config";
 import greatwork from "./starter-shots/greatwork.jpg?inline";
 import tinydesk from "./starter-shots/tinydesk.jpg?inline";
 import lastlecture from "./starter-shots/lastlecture.jpg?inline";
@@ -23,14 +23,22 @@ const BUILT: Shots = {
 };
 let fromExtension: Shots = {};
 const take = (shots: unknown) => { if (shots && typeof shots === "object") fromExtension = shots as Shots; };
+/* Images you kept from pages: a small copy of each, held by the extension under the kept thing's id. Like the page
+   pictures they stay in this browser, so on your plant as other people see it that branch is only a link. */
+type Pic = { img: string; at: number; w?: number; h?: number };
+let images: Record<string, Pic> = {};
+const takeImages = (pics: unknown) => { if (pics && typeof pics === "object") images = pics as Record<string, Pic>; };
 if (typeof window !== "undefined") {
   let store: { get: (k: string) => Promise<Record<string, unknown>> } | null = null;
   try { store = typeof chrome !== "undefined" && chrome.storage?.local ? chrome.storage.local : null; } catch { /* not in the extension */ }
   if (store) {
-    const load = async () => { try { take((await store!.get(SHOTS_STORE))[SHOTS_STORE]); } catch { /* cut off from the extension */ } };
-    try { chrome.storage.onChanged.addListener((changes: Record<string, unknown>, area: string) => { if (area === "local" && SHOTS_STORE in changes) void load(); }); } catch { /* cut off */ }
+    const load = async () => { try { take((await store!.get(SHOTS_STORE))[SHOTS_STORE]); takeImages((await store!.get(IMAGES_STORE))[IMAGES_STORE]); } catch { /* cut off from the extension */ } };
+    try { chrome.storage.onChanged.addListener((changes: Record<string, unknown>, area: string) => { if (area === "local" && (SHOTS_STORE in changes || IMAGES_STORE in changes)) void load(); }); } catch { /* cut off */ }
     void load();
-  } else addEventListener("message", e => { if (e.source === window && e.data?.type === "encounter-places:shots") take(e.data.shots); });
+  } else addEventListener("message", e => {
+    if (e.source === window && e.data?.type === "encounter-places:shots") take(e.data.shots);
+    if (e.source === window && e.data?.type === "encounter-places:images") takeImages(e.data.images);
+  });
 }
 /** An address without its fragment and without a trailing slash, so the same page is found however it was written down. */
 const plain = (url: string) => url.split("#")[0].replace(/\/$/, "");
@@ -41,6 +49,13 @@ export function shotOf(url?: string): string | null {
   const want = plain(url);
   for (const all of [fromExtension, read(), BUILT]) for (const [at, s] of Object.entries(all)) if (plain(at) === want && s && ok(s.img)) return s.img;
   return null;
+}
+/** The image a thing holds, if it is one you kept from a page and its picture is in this browser: the picture, and how
+    tall it is for a width of 1. */
+export function imageOf(thing?: { img?: string }): { src: string; aspect: number } | null {
+  const ref = thing?.img; if (!ref?.startsWith("kept:")) return null;
+  const pic = images[ref.slice(5)]; if (!pic || !ok(pic.img)) return null;
+  return { src: pic.img, aspect: pic.w && pic.h ? pic.h / pic.w : 0.75 };
 }
 /** Keeps a picture for a page. Only a small picture held as data is taken; the oldest are dropped past the limit. */
 export function saveShot(url: string, img: string): boolean {

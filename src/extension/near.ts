@@ -20,8 +20,9 @@
 
    The garden page has its own way of showing people, so this script stays out of it. */
 import { playhtml } from "playhtml";
-import { KEEP_MIN_CHARS, KEPT_STORE, ME_STORE, NEAR_KEPT_DATA, NEAR_KEPT_EACH, NEAR_KEPT_GAP_PX, NEAR_KEPT_MAX, NEAR_KEPT_PEOPLE, NEAR_KEPT_PX, NEAR_KEPT_RETRY_MS, NEAR_KEPT_TINT, PLACE_NAME_MAX, PLACE_TEXT_MAX, NEAR_HOLD_MS, NEAR_HOLD_RADIUS_PX, NEAR_PEEK_SIZE, NEAR_SYNC_MS, NEAR_OPACITY, NEAR_PEEK_PX, NEAR_REST, NEAR_ROOM, NEAR_SIZE_PX, PLACE_BEAT_MS, PLACE_GONE_MS, PLACE_PRESENCE_MS, PLACES_APP_URL, BLOB_RADIUS } from "../config";
+import { KEEP_INK, KEEP_INK_ON, KEEP_MIN_CHARS, KEPT_STORE, ME_STORE, NEAR_KEPT_DATA, NEAR_KEPT_EACH, NEAR_KEPT_GAP_PX, NEAR_KEPT_MAX, NEAR_KEPT_PEOPLE, NEAR_KEPT_PX, NEAR_KEPT_RETRY_MS, NEAR_KEPT_TINT, PLACE_NAME_MAX, PLACE_TEXT_MAX, NEAR_HOLD_MS, NEAR_HOLD_RADIUS_PX, NEAR_PEEK_SIZE, NEAR_SYNC_MS, NEAR_OPACITY, NEAR_PEEK_PX, NEAR_REST, NEAR_ROOM, NEAR_SIZE_PX, PLACE_BEAT_MS, PLACE_GONE_MS, PLACE_PRESENCE_MS, PLACES_APP_URL, BLOB_RADIUS } from "../config";
 import { BLOBS, blobDefs, blobFor as blobOf, blobMarkup } from "../places/blob";
+import { grainLayer, linesOf } from "./grain";
 
 type Reader = { pid: string; x: number; y: number; p: number; g: string };
 const garden = (hash: string) => chrome.runtime.getURL("index.html") + hash;
@@ -81,7 +82,8 @@ function start() {
   let holding = "", holdTimer = 0, veil: HTMLElement | null = null;
   /* Passages kept from this page, by anyone (see "What has been kept here"). */
   type Mark = { key: string; who: string; name: string; open: boolean; p: number; text: string; at: number; range: Range | null; el: HTMLElement | null; x: number; y: number };
-  let marks: Mark[] = [], me: { id?: string; open?: boolean; name?: string } = {};
+  let marks: Mark[] = [], me: { id?: string; open?: boolean; name?: string; ink?: string; on?: string } = {};
+  const grain = grainLayer("encounter-kept-grain");
   const blobSvg = (p: number) => `<svg viewBox="${-box} ${-box} ${box * 2} ${box * 2}" aria-hidden="true"><defs>${blobDefs()}</defs>${blobMarkup(p)}</svg>`;
 
   function place() {
@@ -102,6 +104,8 @@ function start() {
       m.x = Math.max(kh + 2, r.left - NEAR_KEPT_GAP_PX - kh - n * NEAR_KEPT_PX * 0.55); m.y = r.top + r.height / 2;
       m.el.style.transform = `translate(${Math.round(m.x - kh)}px, ${Math.round(m.y - kh)}px)`;
     }
+    /* The kept words carry the same grain as words you have selected (grain.ts). */
+    grain.set(marks.flatMap(m => (m.range ? linesOf(m.range) : [])));
   }
   function draw() {
     const here = new Set(readers.map(r => r.pid));
@@ -150,7 +154,7 @@ function start() {
   let mine = Math.floor(Math.random() * BLOBS.length);
   /* Which plant is yours, and whether your window is open: written by the garden page, read here. */
   const store = (() => { try { return chrome.storage.local; } catch { return null; } })();
-  const readMe = async () => { try { me = (await store?.get(ME_STORE))?.[ME_STORE] ?? {}; if (me.id) mine = blobOf(me.id); saySoon(); void publishKept(); } catch { /* cut off from the extension */ } };
+  const readMe = async () => { try { me = (await store?.get(ME_STORE))?.[ME_STORE] ?? {}; if (me.id) mine = blobOf(me.id); wearMine(); anchor(); saySoon(); void publishKept(); } catch { /* cut off from the extension */ } };
   let beat = 0, sentAt = 0, later = 0;
   const say = () => {
     sentAt = performance.now();
@@ -209,12 +213,19 @@ function start() {
      shown as plain text. The page itself is not changed: the tint is laid over its words (CSS highlights). */
   const keptData = playhtml.createPageData<{ by: Record<string, unknown> }>(NEAR_KEPT_DATA, { by: {} });
   const plain = (v: unknown) => { try { return JSON.parse(JSON.stringify(v ?? null)); } catch { return null; } };
-  const inks = BLOBS.map((_, i) => "encounter-kept-" + i);
-  try {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(BLOBS.map((c, i) => `::highlight(${inks[i]}) { background-color: color-mix(in srgb, ${c} ${Math.round(NEAR_KEPT_TINT * 100)}%, transparent); }`).join("\n"));
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  } catch { /* an old browser: the blobs still stand by the words */ }
+  const inks = BLOBS.map((_, i) => "encounter-kept-" + i), MINE = "encounter-kept-mine";
+  /* Other people's passages are tinted in their blob's colour. Your own are in your plant's ink, as solid as the words
+     you select (keep.ts), so that what you kept looks like what you highlighted. */
+  let sheet: CSSStyleSheet | null = null;
+  const hex = (v: unknown, or: string) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : or);
+  function wearMine() {
+    try {
+      if (!sheet) { sheet = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
+      sheet.replaceSync(BLOBS.map((c, i) => `::highlight(${inks[i]}) { background-color: color-mix(in srgb, ${c} ${Math.round(NEAR_KEPT_TINT * 100)}%, transparent); }`).join("\n")
+        + `\n::highlight(${MINE}) { background-color: ${hex(me.ink, KEEP_INK)}; color: ${hex(me.on, KEEP_INK_ON)}; }`);
+    } catch { /* an old browser: the blobs still stand by the words */ }
+  }
+  wearMine();
 
   /** Finds each passage in the page's words. White space is left out of the comparison, since a selection and the page's
       own text disagree about it. A passage that isn't found whole is looked for by its first and last words. */
@@ -240,11 +251,11 @@ function start() {
   }
   function anchor() {
     const found = document.body ? find(marks.map(m => m.text)) : [];
-    try { for (const name of inks) CSS.highlights.delete(name); } catch { /* no highlights here */ }
+    try { for (const name of [...inks, MINE]) CSS.highlights.delete(name); } catch { /* no highlights here */ }
     marks.forEach((m, i) => {
       m.range = found[i] ?? null;
       if (!m.range) { m.el?.remove(); m.el = null; return; }
-      try { const h = CSS.highlights.get(inks[m.p]) ?? new Highlight(); h.add(m.range); CSS.highlights.set(inks[m.p], h); } catch { /* no highlights here */ }
+      try { const ink = m.who === me.id ? MINE : inks[m.p], h = CSS.highlights.get(ink) ?? new Highlight(); h.add(m.range); CSS.highlights.set(ink, h); } catch { /* no highlights here */ }
       if (m.el) return;
       const el = m.el = document.createElement("div");
       el.className = "one kept"; el.innerHTML = blobSvg(m.p); all.append(el);
@@ -304,7 +315,8 @@ function start() {
     const id = me.id; if (!id || !/^p[a-z0-9]{6,20}$/.test(id)) return;
     let all: { id?: string; text?: string; url?: string; at?: number }[] = [];
     try { all = (await store?.get(KEPT_STORE))?.[KEPT_STORE] ?? []; } catch { return; }
-    const here = pageKey(), items = all.filter(it => { try { const u = new URL(it.url ?? ""); return u.hostname === location.hostname && pageKey(u) === here; } catch { return false; } })
+    /* Only passages: a page kept as a link, or an image, has no words to mark here. */
+    const here = pageKey(), items = all.filter(it => { if ((it.text ?? "").length < KEEP_MIN_CHARS) return false; try { const u = new URL(it.url ?? ""); return u.hostname === location.hostname && pageKey(u) === here; } catch { return false; } })
       .slice(-NEAR_KEPT_EACH).map(it => ({ id: String(it.id ?? "").slice(0, 40), text: String(it.text ?? "").slice(0, PLACE_TEXT_MAX), at: it.at ?? 0 }));
     const next = items.length ? { items, open: !!me.open, ...(me.open && me.name ? { name: me.name.slice(0, PLACE_NAME_MAX) } : {}) } : null;
     const was = plain(keptData.getData())?.by?.[id] ?? null;

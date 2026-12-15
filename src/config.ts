@@ -452,6 +452,22 @@ export const MAP_SLOT = 560;                     // distance between neighbourin
 export const MAP_ZOOM_MIN = 0.25;
 export const MAP_ZOOM_MAX = 1.6;
 export const KEPT_STORE = "encounter-kept";      // where the extension keeps highlighted passages (chrome.storage.local)
+/* Keeping from a web page (src/extension/keep.ts): words you select, the whole page as a link, or an image. */
+export const IMAGES_STORE = "encounter-images";  // where the extension keeps a small copy of each image you kept (chrome.storage.local), by the kept thing's id
+export const KEEP_INK = "#e8185a";               // the highlight's ink before the garden has said what your plant's colours are
+export const KEEP_INK_ON = "#fff7ea";            // and the colour of words set on that ink
+export const KEEP_INK_MIN_CHROMA = 0.3;          // a plant whose print ink is greyer than this (0 to 1) highlights in its second ink instead
+export const KEEP_GRAIN = 0.62;                  // how strongly the grain shows on highlighted and kept words (0 to 1)
+export const KEEP_GRAIN_TILE_PX = 96;            // the grain is one square of specks this wide, repeated
+export const KEEP_GRAIN_RECTS_MAX = 400;         // a highlight is grained over at most this many pieces of line
+export const KEEP_DONE_MS = 4200;                // how long "your plant grew a branch" stays up
+export const KEEP_IMAGE_MIN_PX = 140;            // an image narrower or shorter than this on the page is not offered for keeping
+export const KEEP_IMAGE_HOVER_MS = 450;          // the pointer rests on an image this long before "add image to my plant" appears
+export const KEEP_IMAGE_PX = 520;                // a kept image is made this many pixels on its longer side before it is stored
+export const KEEP_IMAGE_QUALITY = 0.72;          // and saved as a JPEG of this quality
+export const KEEP_IMAGES_MAX = 30;               // this many kept images are stored in the browser; the oldest go first
+export const KEEP_IMAGE_MAX_CHARS = 150000;      // a kept image larger than this (as text) is not stored: the browser gives an extension about 10 MB in all
+export const KEEP_IMAGE_TALLEST = 1.5;           // on the plant a kept image is shown at most this many times as tall as it is wide
 /* Only these pages are handed the passages the extension has kept. Add the deployed address when there is one. */
 export const PLACES_APP_ORIGINS = ["http://localhost:5173"];
 export const PLACES_APP_URL = "http://localhost:5173/";
@@ -734,3 +750,10 @@ export const PLANT_GRAFT_BLOB_PX = 26;            // how wide the other person's
 export const MAP_BENCH_SPACE = 190;                // no plant stands closer to a bench than this
 export const MAP_PIECE_APART = 0.8;               // two plants on the map never stand closer than this share of a plant's width
 export const MAP_APART_ROUNDS = 24;                // how many times they are asked to step apart; more settles a crowded bed better
+
+/* Submission (14 December 2026). The garden is also a public web page that anyone can try without the extension, and
+   both link to the visual catalog. On the web the catalog sits next to the garden (catalog.html); the extension has no
+   such neighbour, so it opens the published address. Change SITE_URL if the site is published somewhere else. */
+export const SITE_URL = "https://yulilith.github.io/encounter/";
+export const CATALOG_URL = SITE_URL + "catalog.html";
+export const EXTENSION_URL = "https://github.com/yulilith/encounter#install-the-chrome-extension";

@@ -17,18 +17,19 @@ const lum = (c: [number, number, number]) => (0.299 * c[0] + 0.587 * c[1] + 0.11
 /** A speck of noise for a pixel: the same every time, so the print doesn't shimmer when it is drawn again. */
 const speck = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
-export function Riso({ src, ink, second, paper, alt, screen = PRINT_SHOT_SCREEN_PX }: { src: string; ink: string; second: string; paper: string; alt: string; screen?: number }) {
+/** `aspect` is the picture's height for a width of 1. Left out, it is the top of a page (PLANT_SHOT_ASPECT). */
+export function Riso({ src, ink, second, paper, alt, screen = PRINT_SHOT_SCREEN_PX, aspect = PLANT_SHOT_ASPECT }: { src: string; ink: string; second: string; paper: string; alt: string; screen?: number; aspect?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     let gone = false; const img = new Image();
     img.onload = () => {
       if (gone) return;
-      const dpr = Math.min(2, devicePixelRatio || 1), W = Math.min(PLANT_SHOT_PX, Math.round(cv.clientWidth * dpr) || PLANT_SHOT_PX), H = Math.round(W * PLANT_SHOT_ASPECT);
+      const dpr = Math.min(2, devicePixelRatio || 1), W = Math.min(PLANT_SHOT_PX, Math.round(cv.clientWidth * dpr) || PLANT_SHOT_PX), H = Math.round(W * aspect);
       cv.width = W; cv.height = H;
       const ctx = cv.getContext("2d", { willReadFrequently: true }); if (!ctx) return;
       /* The top of the page, as wide as the picture. */
-      const sh = Math.min(img.naturalHeight, img.naturalWidth * PLANT_SHOT_ASPECT);
+      const sh = Math.min(img.naturalHeight, img.naturalWidth * aspect);
       ctx.drawImage(img, 0, 0, img.naturalWidth, sh, 0, 0, W, H);
       const px = ctx.getImageData(0, 0, W, H), d = px.data;
       const a = rgb(ink), b = rgb(second);
@@ -61,6 +62,6 @@ export function Riso({ src, ink, second, paper, alt, screen = PRINT_SHOT_SCREEN_
     };
     img.src = src;
     return () => { gone = true; };
-  }, [src, ink, second, paper, screen]);
-  return <canvas ref={ref} className="riso" role="img" aria-label={alt} style={{ aspectRatio: `1 / ${PLANT_SHOT_ASPECT}` }} />;
+  }, [src, ink, second, paper, screen, aspect]);
+  return <canvas ref={ref} className="riso" role="img" aria-label={alt} style={{ aspectRatio: `1 / ${aspect}` }} />;
 }

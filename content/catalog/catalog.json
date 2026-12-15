@@ -1,0 +1,3626 @@
+{
+ "source": {
+  "fileKey": "XzTF5QRxzT3piO9hz0pqzq",
+  "file": "Lilith Yu VIS 2489",
+  "page": "Final (3:642)",
+  "section": "Visual research catalog · Encounter (139:1470)",
+  "slideSize": [
+   1920,
+   1080
+  ],
+  "extractedOn": "2026-12-14",
+  "note": "Text copied verbatim from Figma (checked by checksum). x/y/w/h are in slide pixels. images[].file is exported here; images[].localMatch is a byte-identical file already in docs/catalog-captures. Image files are shared across slides when the same Figma image is reused."
+ },
+ "slides": [
+  {
+   "index": 1,
+   "nodeId": "139:1471",
+   "frameName": "01 · Cover",
+   "section": "Visual research catalog",
+   "kind": "cover",
+   "title": "encounter.",
+   "lead": null,
+   "body": [
+    "To meet something that is not you, and that meets you back."
+   ],
+   "labels": [
+    "verb"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1500",
+     "name": "media:cover",
+     "x": 972,
+     "y": 50,
+     "w": 900,
+     "h": 506,
+     "imageHash": "8001a66d",
+     "file": "img/slide01-1.jpg"
+    }
+   ],
+   "links": [],
+   "subtitle": "Visual research catalog"
+  },
+  {
+   "index": 2,
+   "nodeId": "139:1480",
+   "frameName": "02 · At a glance",
+   "section": "Verb",
+   "kind": "overview",
+   "title": "At a glance",
+   "lead": "Encounter is a proposed new verb for meeting information online. In a Chrome extension, each person grows one plant from the passages they keep while reading. A new tab shows everyone’s plants as a wall of windows. Rather than a top-down retrieval or algorithmic feed, this gives agency back to the user to decide what kind of information they meet.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Course",
+     "text": "VIS 2489, Harvard GSD, Fall 2026"
+    },
+    {
+     "label": "Made by",
+     "text": "Lilith Yu: concept, research, interaction design and build"
+    },
+    {
+     "label": "Form",
+     "text": "a Chrome extension"
+    },
+    {
+     "label": "Built with",
+     "text": "TypeScript, React and Vite. Plants are printed from photographs in WebGL. No language model."
+    },
+    {
+     "label": "Typefaces",
+     "text": "Overprint, PP Mori and Söhne Mono"
+    },
+    {
+     "label": "In this catalog",
+     "text": "1   Verb\n2   Proposal and critical position\n3   Resources\n4   Visual research\n5   Typography\n6   Drawings\n7   Builds\n8   Lessons learned",
+     "columns": [
+      [
+       "1   Verb",
+       "2   Proposal and critical position",
+       "3   Resources",
+       "4   Visual research"
+      ],
+      [
+       "5   Typography",
+       "6   Drawings",
+       "7   Builds",
+       "8   Lessons learned"
+      ]
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "174:1524",
+     "name": "media:glance_hero",
+     "x": 48,
+     "y": 474,
+     "w": 900,
+     "h": 506,
+     "imageHash": "b5ec7042",
+     "file": "img/slide02-1.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 3,
+   "nodeId": "174:1528",
+   "frameName": "03 · 2  Proposal",
+   "section": "Proposal",
+   "kind": "section",
+   "title": "Proposal",
+   "lead": "Why search and the feed leave no room to meet anything, and what a new verb could do about it.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1529",
+     "name": "media:div2",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "imageHash": "8779d87a",
+     "hidden": true,
+     "note": "background art layer, hidden in the deck",
+     "file": "img/slide03-bg.jpg"
+    }
+   ],
+   "links": [],
+   "number": "2."
+  },
+  {
+   "index": 4,
+   "nodeId": "139:1486",
+   "frameName": "04 · Encounter: proposal and critical position",
+   "section": "Proposal",
+   "kind": "essay",
+   "title": "Proposal and critical position",
+   "lead": null,
+   "body": [
+    "Most of what we do with information online comes down to two gestures. We search, typing what we already want and receiving a ranked list. Or we scroll, and a feed decides what comes next. Both inherit the logic of the office and the database: a query, a result, a folder, a file. Both were built by companies whose business is efficiency and attention, and both treat information as something to retrieve or deliver, never something to meet. Kyle Chayka calls the result \"the culture of presets,\" in which algorithms make \"so many decisions for us\" that \"you can't stray outside of the lines\" (introduction). What these gestures leave out is coming across something you did not know to look for, and choosing for yourself which way to go from there.",
+    "Searching was not always this narrow. Vilém Flusser calls it \"the paradigm of all our gestures\" (147), but the searching he describes is open: a gesture \"in which one does not know in advance what one is looking for\" (147). He saw a new kind emerging, guided by proximity, by what feels near and matters to each individual. The searching he describes would move \"from digging down for reasons to reaching out broadly for attractive possibilities\" (159). Flusser even uses the verb encounter: \"I encounter others spontaneously in the course of researching my environment\" (157). Unfortunately, neither the search box nor the feed allows for this type of experience.",
+    "My position is that the problem is structural, not only commercial. Christopher Alexander argued that planned cities fail because designers organize them as trees, where every unit sits inside exactly one larger unit. Cities that grew over time are semilattices: \"wherever two units overlap, the area of overlap is itself a recognizable entity\" (part I). His example recounts a Berkeley corner where people waiting for the light read the headlines on a drugstore's newsrack. That small scene belongs to the street, the shop and the crowd at once. Search results, feeds and folders are trees. Each thing gets one slot, so the overlaps where encounters happen are designed away.",
+    "I propose encounter as a new verb. It comes from the Latin in- and contra, \"facing\": to meet something that is not you, and that meets you back. Unlike search, it does not start from a known target. Unlike a feed, it is not delivered. You move toward it and you choose the direction.",
+    "The project takes the form of a browser extension. On any web page, you highlight a passage and keep it. Each person has one plant, and every passage they keep grows a branch on it that ends in the passage’s first words. Opening a new tab shows everyone’s plants as a wall of windows, the latest passages as falling leaves, and a map where every kept page stands as a small plant. Click a branch and you are on the page it came from. When two people keep from the same page, their branches are grafted together, and on the map their plants for that page grow in one spot. A reader who is on the same page as you appears as a small pale blob, and nothing more.",
+    "Here my project departs from Alexander and Flusser. Rather than designing the entire city or space in architecture, this project proposes that no one has to hold the whole structure. Nobody arranges the garden and no algorithm ranks it. What is there is only what people chose to keep while they were reading, so it grows from the bottom up, out of curiosity.",
+    "Wandering only works if you cannot get completely lost. Kevin Lynch argued that surprise \"must occur in an over-all framework,\" because \"complete chaos without hint of connection is never pleasurable\" (6). So every window carries a name, every branch says what it holds and where it is from, and the map has paths and benches to find your way by. Lawrence Halprin asks \"what you control through the score and what you leave to chance\" (7). Encounter is an open score where you keep what you like on any page, and what other people kept is what you come across.",
+    "Encounter is not meant to replace search. It asks whether reading online can work more like walking through a garden that other people planted, where curiosity has somewhere to go.",
+    "An earlier build let you step off a page into a field of four directions named by a language model. That version is set aside, and the garden uses no model."
+   ],
+   "labels": [],
+   "items": [],
+   "images": [],
+   "links": []
+  },
+  {
+   "index": 5,
+   "nodeId": "174:1530",
+   "frameName": "05 · 3  Resources",
+   "section": "Resources",
+   "kind": "section",
+   "title": "Resources",
+   "lead": "Five texts the argument stands on, and what each one gave the project.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1531",
+     "name": "media:div3",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "imageHash": "121a9f41",
+     "hidden": true,
+     "note": "background art layer, hidden in the deck",
+     "file": "img/slide05-bg.jpg"
+    }
+   ],
+   "links": [],
+   "number": "3."
+  },
+  {
+   "index": 6,
+   "nodeId": "139:1495",
+   "frameName": "06 · Resources",
+   "section": "Resources",
+   "kind": "bibliography",
+   "title": "Resources",
+   "lead": null,
+   "body": [],
+   "labels": [
+    "Chicago style, bibliography form",
+    "Texts",
+    "Projects referenced",
+    "Typefaces"
+   ],
+   "items": [
+    {
+     "label": "Texts",
+     "text": "Alexander, Christopher. “A City Is Not a Tree.” Architectural Forum 122, no. 1 (April 1965): 58–62; no. 2 (May 1965): 58–62.",
+     "author": "Alexander, Christopher",
+     "title": "A City Is Not a Tree",
+     "container": "Architectural Forum 122, no. 1 (April 1965): 58–62; no. 2 (May 1965): 58–62",
+     "year": "1965",
+     "notesSlide": 7
+    },
+    {
+     "label": "Texts",
+     "text": "Chayka, Kyle. Filterworld: How Algorithms Flattened Culture. New York: Doubleday, 2024.",
+     "author": "Chayka, Kyle",
+     "title": "Filterworld: How Algorithms Flattened Culture",
+     "year": "2024",
+     "publisher": "Doubleday",
+     "place": "New York",
+     "notesSlide": 11
+    },
+    {
+     "label": "Texts",
+     "text": "Flusser, Vilém. “The Gesture of Searching.” In Gestures, translated by Nancy Ann Roth, 147–59. Minneapolis: University of Minnesota Press, 2014.",
+     "author": "Flusser, Vilém",
+     "title": "The Gesture of Searching",
+     "container": "Gestures, translated by Nancy Ann Roth, 147–59",
+     "year": "2014",
+     "publisher": "University of Minnesota Press",
+     "place": "Minneapolis",
+     "notesSlide": 9
+    },
+    {
+     "label": "Texts",
+     "text": "Halprin, Lawrence. The RSVP Cycles: Creative Processes in the Human Environment. New York: George Braziller, 1969.",
+     "author": "Halprin, Lawrence",
+     "title": "The RSVP Cycles: Creative Processes in the Human Environment",
+     "year": "1969",
+     "publisher": "George Braziller",
+     "place": "New York",
+     "notesSlide": 10
+    },
+    {
+     "label": "Texts",
+     "text": "Lynch, Kevin. The Image of the City. Cambridge, MA: MIT Press, 1960.",
+     "author": "Lynch, Kevin",
+     "title": "The Image of the City",
+     "year": "1960",
+     "publisher": "MIT Press",
+     "place": "Cambridge, MA",
+     "notesSlide": 8
+    },
+    {
+     "label": "Projects referenced",
+     "text": "playhtml. Spencer Chang. playhtml.fun"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Cursor Park. Chris Shank. cursors.place"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "We See in Every Direction. Jonas Lund, 2013. jonaslund.com"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Are.na. are.na"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Magic Ink. Bret Victor, 2006. worrydream.com/MagicInk"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Dynamicland. dynamicland.org"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Ground News. ground.news"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Luminate. Suh et al., CHI 2024. luminate-research.github.io"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Talk to the City. AI Objectives Institute. talktothecity.org"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "natochi.cv. natochi.cv"
+    },
+    {
+     "label": "Projects referenced",
+     "text": "Curius. curius.app"
+    },
+    {
+     "label": "Typefaces",
+     "text": "Krikikrak. Jenny du Carrois, bBox Type."
+    },
+    {
+     "label": "Typefaces",
+     "text": "Aujournuit. Collletttivo."
+    },
+    {
+     "label": "Typefaces",
+     "text": "Overprint."
+    },
+    {
+     "label": "Typefaces",
+     "text": "PP Mori. Pangram Pangram."
+    },
+    {
+     "label": "Typefaces",
+     "text": "Söhne Mono. Klim Type Foundry."
+    }
+   ],
+   "images": [],
+   "links": []
+  },
+  {
+   "index": 7,
+   "nodeId": "139:1510",
+   "frameName": "07 · Reading notes: Christopher Alexander",
+   "section": "Resources",
+   "kind": "reading-notes",
+   "title": "Christopher Alexander, A City Is Not a Tree",
+   "lead": "Search results and feeds are trees: every item sits in one ranked list, one category, one slot. Alexander shows that life happens where systems overlap, and that the overlap is a place of its own, like the newsrack where people waiting for the light stop to read. My encounter canvas treats information as a semilattice, where one thing can belong to many neighborhoods and encounters happen at their crossings.",
+   "body": [],
+   "labels": [
+    "What I take from it",
+    "Quotes and passages"
+   ],
+   "items": [
+    {
+     "label": "Quotes and passages",
+     "text": "\"Play itself, the play that children practise, goes on somewhere different every day. One day it may be indoors, another day in a friendly gas station, another day down by the river, another day in a derelict building, another day on a construction site which has been abandoned for the weekend.\" (Part II)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"For example, in Berkeley at the corner of Hearst and Euclid, there is a drugstore, and outside the drugstore a traffic light. In the entrance to the drugstore there is a newsrack where the day's papers are displayed. When the light is red, people who are waiting to cross the street stand idly by the light; and since they have nothing to do, they look at the papers displayed on the newsrack which they can see from where they stand. Some of them just read the headlines, others actually buy a paper while they wait.\" (Part I)"
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "140:1470",
+     "name": "image 1344",
+     "x": 48,
+     "y": 130,
+     "w": 340,
+     "h": 506,
+     "imageHash": "9421e78c",
+     "file": "img/slide07-1.png"
+    }
+   ],
+   "links": [],
+   "leadLabel": "What I take from it",
+   "source": {
+    "author": "Alexander, Christopher",
+    "title": "A City Is Not a Tree",
+    "container": "Architectural Forum 122, no. 1 (April 1965): 58–62; no. 2 (May 1965): 58–62",
+    "year": "1965"
+   }
+  },
+  {
+   "index": 8,
+   "nodeId": "139:1521",
+   "frameName": "08 · Reading notes: Kevin Lynch",
+   "section": "Resources",
+   "kind": "reading-notes",
+   "title": "Kevin Lynch, The Image of the City",
+   "lead": "Lynch emphasis the importance of wandering without getting lost. Search is built for \"routine trips,\" and the feed serves \"meanings and feelings already possessed\"; Lynch argues a good environment should instead be \"a guide and a stimulus for new exploration.\" But he insists surprise only works inside \"a visible whole,\" since \"complete chaos without hint of connection is never pleasurable.\" This makes me wonder how I can give the user structure to steer by, using nodes, clusters they can enter, and landmarks, standout items they navigate by. Within that structure, chance encounters can happen without the anxiety of being lost.",
+   "body": [],
+   "labels": [
+    "What I take from it",
+    "Quotes and passages"
+   ],
+   "items": [
+    {
+     "label": "Quotes and passages",
+     "text": "\"The surprise must occur in an over-all framework; the confusions must be small regions in a visible whole. Furthermore, the labyrinth or mystery must in itself have some form that can be explored and in time be apprehended. Complete chaos without hint of connection is never pleasurable.\" (p. 6)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"Approaching Everest from a new direction, Shipton immediately recognized the main peaks and saddles that he knew from the north side. But the Sherpa guide accompanying him, to whom both sides were long familiar, had never realized that these were the same features, and he greeted the revelation with surprise and delight.\" (p. 11)"
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "140:1471",
+     "name": "image 1365",
+     "x": 48,
+     "y": 130,
+     "w": 340,
+     "h": 515,
+     "imageHash": "328543ac",
+     "file": "img/slide08-1.jpg"
+    }
+   ],
+   "links": [],
+   "leadLabel": "What I take from it",
+   "source": {
+    "author": "Lynch, Kevin",
+    "title": "The Image of the City",
+    "year": "1960",
+    "publisher": "MIT Press",
+    "place": "Cambridge, MA"
+   }
+  },
+  {
+   "index": 9,
+   "nodeId": "139:1542",
+   "frameName": "09 · Reading notes: Vilém Flusser",
+   "section": "Resources",
+   "kind": "reading-notes",
+   "title": "Vilém Flusser, Gestures",
+   "lead": "The searching Flusser describes is open-ended, it is a gesture \"in which one does not know in advance what one is looking for.\" Today's search box has narrowed that gesture into retrieval. It assumes you already know what you want, and returns ranked answers to a question you've already formed. Flusser imagines the opposite. Searching measures proximity, what feels near or interesting, rather than precision.",
+   "body": [],
+   "labels": [
+    "What I take from it",
+    "Quotes and passages"
+   ],
+   "items": [
+    {
+     "label": "Quotes and passages",
+     "text": "\"The gesture of searching, in which one does not know in advance what one is looking for, this testing gesture known as 'scientific method,' is the paradigm of all our gestures.\" (p. 147)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"I encounter others spontaneously in the course of researching my environment. They are more or less close to me, more or less interesting… So the gesture of searching once again becomes a gesture in search of others.\" (p. 157)"
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "140:1473",
+     "name": "image 1367",
+     "x": 48,
+     "y": 130,
+     "w": 340,
+     "h": 526,
+     "imageHash": "fdc24a8b",
+     "file": "img/slide09-1.jpg"
+    }
+   ],
+   "links": [],
+   "leadLabel": "What I take from it",
+   "source": {
+    "author": "Flusser, Vilém",
+    "title": "The Gesture of Searching",
+    "container": "Gestures, translated by Nancy Ann Roth, 147–59",
+    "year": "2014",
+    "publisher": "University of Minnesota Press",
+    "place": "Minneapolis"
+   }
+  },
+  {
+   "index": 10,
+   "nodeId": "139:1552",
+   "frameName": "10 · Reading notes: Lawrence Halprin",
+   "section": "Resources",
+   "kind": "reading-notes",
+   "title": "Lawrence Halprin, The RSVP Cycles",
+   "lead": "I’m inspired by Halprin’s approach to what you control through the score and what you leave to chance. Search and the feed are closed scores, like buildings that were planned by architects that leaves no room for creativity for the people living in them. For my encounter canvas, I should design the conditions, the canvas and its structure, but leave what each person meets to chance. Like Halprin's cycle, a wanderer \"can start at any point and move in any direction,\" much as Mac Low's reader moves square by square across a grid.",
+   "body": [],
+   "labels": [
+    "What I take from it",
+    "Quotes and passages"
+   ],
+   "items": [
+    {
+     "label": "Quotes and passages",
+     "text": "\"The cycle operates in any direction and by overlapping. The cycle can start at any point and move in any direction.\" (p. 2)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"Scores are not goal-oriented; they are hope-oriented.\" (p. 4)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"such latter-day Versailles as Le Corbusier's new city of Chandigarh, in India, the capital of Brazil called Brasilia, by Costa and Niemeyer, the British new towns or even Corbu's Unité d'Habitation in Marseilles, though often beautiful in visual form, lack congruence with the lifestyles of their people because the score was closed to them.\" (p. 14)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"The real nub of the issue, however, is what you control through the score and what you leave to chance; what the score determines and what it leaves indeterminate . . .\" (p. 7)"
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "140:1474",
+     "name": "image 1368",
+     "x": 48,
+     "y": 130,
+     "w": 340,
+     "h": 335,
+     "imageHash": "7fecf80d",
+     "file": "img/slide10-1.png"
+    }
+   ],
+   "links": [],
+   "leadLabel": "What I take from it",
+   "source": {
+    "author": "Halprin, Lawrence",
+    "title": "The RSVP Cycles: Creative Processes in the Human Environment",
+    "year": "1969",
+    "publisher": "George Braziller",
+    "place": "New York"
+   }
+  },
+  {
+   "index": 11,
+   "nodeId": "139:1564",
+   "frameName": "11 · Reading notes: Kyle Chayka",
+   "section": "Resources",
+   "kind": "reading-notes",
+   "title": "Kyle Chayka, Filterworld",
+   "lead": "In Filterworld, Chayka argues that algorithms lead us to a state of passivity and creates a “culture of presets” that does not hold room for deviation. I want to combat this with encounter and to allow people to stray. Chayka also shows the alternative doesn't have to be randomness: \"culture itself offers a kind of algorithm to follow,\" a web of influences and references. I want the “paths” of my canvas lay out information along those human connections.",
+   "body": [],
+   "labels": [
+    "What I take from it",
+    "Quotes and passages"
+   ],
+   "items": [
+    {
+     "label": "Quotes and passages",
+     "text": "\"The culture of Filterworld is the culture of presets, established patterns that get repeated again and again. The technology limits us to certain modes of consumption; you can't stray outside of the lines.\" (Introduction)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"It is very much possible to host enormous bodies of culture online without the help of algorithmic feeds; after all, culture itself offers a kind of algorithm to follow, as each artist influences and inspires others, referencing and building on history.\" (ch. 6)"
+    },
+    {
+     "label": "Quotes and passages",
+     "text": "\"An academic work of philosophy from a small press was nestled next to popular nonfiction; the fiction table didn't just hold novels but poetry, zines, fictionalized memoirs, and hybrid-genre books. The arrangements always seemed to say: Just trust us.\" (ch. 2)"
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "140:1475",
+     "name": "image 1369",
+     "x": 48,
+     "y": 130,
+     "w": 340,
+     "h": 508,
+     "imageHash": "a4150eef",
+     "file": "img/slide11-1.png"
+    }
+   ],
+   "links": [],
+   "leadLabel": "What I take from it",
+   "source": {
+    "author": "Chayka, Kyle",
+    "title": "Filterworld: How Algorithms Flattened Culture",
+    "year": "2024",
+    "publisher": "Doubleday",
+    "place": "New York"
+   }
+  },
+  {
+   "index": 12,
+   "nodeId": "174:1532",
+   "frameName": "12 · 4  Visual research",
+   "section": "Visual research",
+   "kind": "section",
+   "title": "Visual research",
+   "lead": "Inspired by the benefits of unexpected encounters in lived physical experiences, encounter is a new philosophy of a way of browsing the internet that allows for encounters rather than merely top-down search retrievals.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1533",
+     "name": "media:div4",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "imageHash": "5aa4d00f",
+     "hidden": true,
+     "note": "background art layer, hidden in the deck",
+     "file": "img/slide12-bg.jpg"
+    }
+   ],
+   "links": [],
+   "number": "4."
+  },
+  {
+   "index": 13,
+   "nodeId": "167:1535",
+   "frameName": "13 · Being on a page with other people",
+   "section": "Visual research",
+   "kind": "related-projects",
+   "title": "Being on a page with other people",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "playhtml",
+     "meta": "Spencer Chang · open-source library · playhtml.fun",
+     "text": "Makes any HTML element shared: everyone on the page moves the same thing and sees each other’s cursors.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "It powered the first build’s live walkers and shared lines. It makes one page shared, but leads nowhere beyond it."
+      }
+     ]
+    },
+    {
+     "label": "Cursor Park",
+     "meta": "Chris Shank · The HTML Review, issue 5 · cursors.place",
+     "text": "A small online park where each visitor is a cursor that can wander and sit on a bench.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "A place with no feed and nothing to do but be there. Encounter keeps the calm and adds somewhere to go."
+      }
+     ]
+    },
+    {
+     "label": "We See in Every Direction",
+     "meta": "Jonas Lund · 2013 · for Rhizome’s The Download",
+     "text": "A browser where everyone surfs in one window and anyone can change the address.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "Direction fought over by a crowd. In Encounter one walker steers, and every direction has a name."
+      }
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "167:1540",
+     "name": "media:rel_playhtml",
+     "x": 510,
+     "y": 50,
+     "w": 438,
+     "h": 274,
+     "imageHash": "01f5dfd1",
+     "localMatch": "docs/catalog-captures/related/playhtml.png"
+    },
+    {
+     "nodeId": "167:1546",
+     "name": "media:rel_cursorpark",
+     "x": 972,
+     "y": 170,
+     "w": 438,
+     "h": 274,
+     "imageHash": "9fe24600",
+     "localMatch": "docs/catalog-captures/related/cursorpark.png"
+    },
+    {
+     "nodeId": "167:1552",
+     "name": "media:rel_lund",
+     "x": 1434,
+     "y": 100,
+     "w": 438,
+     "h": 274,
+     "imageHash": "070cbd52",
+     "localMatch": "docs/catalog-captures/related/lund.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 14,
+   "nodeId": "167:1558",
+   "frameName": "14 · Collecting, and computing as a place",
+   "section": "Visual research",
+   "kind": "related-projects",
+   "title": "Collecting, and computing as a place",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Are.na",
+     "meta": "Charles Broskoski and others · are.na",
+     "text": "A place to save things into channels and connect them. One block can sit in many channels, and there are no ads.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "A block in several channels is Alexander’s overlap as a data structure. Encounter finds its overlaps the moment you step off a page."
+      }
+     ]
+    },
+    {
+     "label": "Magic Ink",
+     "meta": "Bret Victor · essay, 2006 · worrydream.com/MagicInk",
+     "text": "Argues that information software should answer questions from context, and that interaction is often a burden.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "Encounter keeps interaction to one gesture, pointing, and lets the page you are on supply the context."
+      }
+     ]
+    },
+    {
+     "label": "Dynamicland",
+     "meta": "Bret Victor and collaborators · Oakland · dynamicland.org",
+     "text": "A research space where the room is the computer and programs are things on a table.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "Computing as a place you move through with others. Encounter tries a small version on an ordinary web page."
+      }
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "167:1563",
+     "name": "media:rel_arena2",
+     "x": 510,
+     "y": 50,
+     "w": 438,
+     "h": 274,
+     "imageHash": "1866f903",
+     "localMatch": "docs/catalog-captures/related/arena2.png"
+    },
+    {
+     "nodeId": "167:1569",
+     "name": "media:rel_magicink",
+     "x": 972,
+     "y": 170,
+     "w": 438,
+     "h": 274,
+     "imageHash": "78058a18",
+     "localMatch": "docs/catalog-captures/related/magicink.png"
+    },
+    {
+     "nodeId": "167:1575",
+     "name": "media:rel_dynamicland",
+     "x": 1434,
+     "y": 100,
+     "w": 438,
+     "h": 274,
+     "imageHash": "88fd9e52",
+     "localMatch": "docs/catalog-captures/related/dynamicland.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 15,
+   "nodeId": "167:1581",
+   "frameName": "15 · Seeing more than one side",
+   "section": "Visual research",
+   "kind": "related-projects",
+   "title": "Seeing more than one side",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Ground News",
+     "meta": "ground.news · site, apps and browser extension",
+     "text": "Shows how one story is covered across the political spectrum, with a bias rating for each outlet.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "One fixed axis, left to right, for every story. Encounter names four directions afresh for each page."
+      }
+     ]
+    },
+    {
+     "label": "Luminate",
+     "meta": "Suh and colleagues · CHI 2024 · luminate-research.github.io",
+     "text": "A language model first names the dimensions of a space, then fills it with responses the user arranges along them.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "The closest mechanism: dimensions named by a model and used as axes. Luminate arranges generated text; Encounter arranges real pages."
+      }
+     ]
+    },
+    {
+     "label": "Talk to the City",
+     "meta": "AI Objectives Institute · open source · talktothecity.org",
+     "text": "Uses a language model to cluster many people’s responses into a map of opinions.",
+     "parts": [
+      {
+       "label": "Next to Encounter",
+       "text": "A map of viewpoints made with a model. It summarizes what people said; Encounter sends you to the sources."
+      }
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "173:1566",
+     "name": "media:rel3_0",
+     "x": 510,
+     "y": 50,
+     "w": 438,
+     "h": 274,
+     "imageHash": "3c495e60",
+     "localMatch": "docs/catalog-captures/related/groundnews2.png"
+    },
+    {
+     "nodeId": "173:1567",
+     "name": "media:rel3_1",
+     "x": 972,
+     "y": 170,
+     "w": 438,
+     "h": 274,
+     "imageHash": "6daa97bc",
+     "localMatch": "docs/catalog-captures/related/luminate2.png"
+    },
+    {
+     "nodeId": "173:1568",
+     "name": "media:rel3_2",
+     "x": 1434,
+     "y": 100,
+     "w": 438,
+     "h": 274,
+     "imageHash": "2a7853cd",
+     "localMatch": "docs/catalog-captures/related/t3c2.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 16,
+   "nodeId": "139:1608",
+   "frameName": "16 · Precedents: perspective",
+   "section": "Visual research",
+   "kind": "precedents",
+   "title": "Precedents: perspective",
+   "lead": "From above you can see where everything lies; from inside you see only what is near. Encounter is a field seen from above that comes clear only close to you.",
+   "body": [],
+   "labels": [
+    "top down",
+    "first person"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1515",
+     "name": "image 1356",
+     "x": 48,
+     "y": 282,
+     "w": 438,
+     "h": 238,
+     "imageHash": "8b89f91d",
+     "file": "img/slide16-1.png"
+    },
+    {
+     "nodeId": "140:1516",
+     "name": "image 1352",
+     "x": 741,
+     "y": 282,
+     "w": 438,
+     "h": 546,
+     "imageHash": "f311d361",
+     "file": "img/slide16-2.png"
+    },
+    {
+     "nodeId": "140:1517",
+     "name": "image 1357",
+     "x": 1434,
+     "y": 282,
+     "w": 438,
+     "h": 237,
+     "imageHash": "1922e4bc",
+     "file": "img/slide16-3.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 17,
+   "nodeId": "139:1616",
+   "frameName": "17 · Precedents: representation",
+   "section": "Visual research",
+   "kind": "precedents",
+   "title": "Precedents: representation",
+   "lead": "A metaphor, such as a library, tells you where things belong. Encounter stays abstract: a pale ground with no shelves and no real geography, where only direction carries meaning.",
+   "body": [],
+   "labels": [
+    "metaphorical",
+    "abstract"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1518",
+     "name": "image 1349",
+     "x": 48,
+     "y": 282,
+     "w": 438,
+     "h": 438,
+     "imageHash": "f5eb9951",
+     "file": "img/slide17-1.png"
+    },
+    {
+     "nodeId": "140:1519",
+     "name": "image 1350",
+     "x": 972,
+     "y": 282,
+     "w": 438,
+     "h": 548,
+     "imageHash": "70a331d1",
+     "file": "img/slide17-2.jpg"
+    },
+    {
+     "nodeId": "140:1520",
+     "name": "image 1345",
+     "x": 1434,
+     "y": 282,
+     "w": 438,
+     "h": 385,
+     "imageHash": "13b6eb38",
+     "file": "img/slide17-3.png"
+    },
+    {
+     "nodeId": "140:1521",
+     "name": "image 1362",
+     "x": 1434,
+     "y": 691,
+     "w": 438,
+     "h": 246,
+     "imageHash": "eac50e4d",
+     "file": "img/slide17-4.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 18,
+   "nodeId": "139:1624",
+   "frameName": "18 · Precedents: environment",
+   "section": "Visual research",
+   "kind": "precedents",
+   "title": "Precedents: environment",
+   "lead": "Alone, or among others? The first build was a shared field with other walkers in it. The Chrome extension was for one person. The garden is made of other people: their plants, what they kept, and a blob where someone is reading.",
+   "body": [],
+   "labels": [
+    "individual",
+    "social"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1522",
+     "name": "image 1359",
+     "x": 279,
+     "y": 282,
+     "w": 438,
+     "h": 305,
+     "imageHash": "47bee790",
+     "file": "img/slide18-1.png"
+    },
+    {
+     "nodeId": "140:1523",
+     "name": "image 1353",
+     "x": 741,
+     "y": 282,
+     "w": 438,
+     "h": 426,
+     "imageHash": "f0036393",
+     "file": "img/slide18-2.jpg"
+    },
+    {
+     "nodeId": "140:1524",
+     "name": "image 1358",
+     "x": 1203,
+     "y": 282,
+     "w": 438,
+     "h": 278,
+     "imageHash": "dbd37c4e",
+     "file": "img/slide18-3.png"
+    },
+    {
+     "nodeId": "140:1525",
+     "name": "image 1361",
+     "x": 1434,
+     "y": 584,
+     "w": 207,
+     "h": 305,
+     "imageHash": "454a6bf3",
+     "file": "img/slide18-4.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 19,
+   "nodeId": "139:1584",
+   "frameName": "19 · Keyword: local",
+   "section": "Visual research",
+   "kind": "keyword-moodboard",
+   "title": "Keyword: local",
+   "lead": "Guided by what is near, not by what ranks first.",
+   "body": [],
+   "labels": [
+    "Shape",
+    "Color",
+    "Space"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1476",
+     "name": "image 1370",
+     "x": 510,
+     "y": 84,
+     "w": 207,
+     "h": 310,
+     "imageHash": "da5c2c57",
+     "file": "img/slide19-1.jpg"
+    },
+    {
+     "nodeId": "140:1477",
+     "name": "image 1389",
+     "x": 741,
+     "y": 84,
+     "w": 207,
+     "h": 314,
+     "imageHash": "7e38c336",
+     "file": "img/slide19-2.jpg"
+    },
+    {
+     "nodeId": "140:1478",
+     "name": "image 1397",
+     "x": 510,
+     "y": 418,
+     "w": 207,
+     "h": 276,
+     "imageHash": "7dceb699",
+     "file": "img/slide19-3.jpg"
+    },
+    {
+     "nodeId": "140:1479",
+     "name": "image 1398",
+     "x": 741,
+     "y": 422,
+     "w": 207,
+     "h": 274,
+     "imageHash": "ddb17dbd",
+     "file": "img/slide19-4.jpg"
+    },
+    {
+     "nodeId": "140:1480",
+     "name": "image 1391",
+     "x": 972,
+     "y": 367,
+     "w": 207,
+     "h": 270,
+     "imageHash": "5cc2a2b4",
+     "file": "img/slide19-5.jpg"
+    },
+    {
+     "nodeId": "140:1481",
+     "name": "image 1393",
+     "x": 972,
+     "y": 84,
+     "w": 207,
+     "h": 259,
+     "imageHash": "1a089b6b",
+     "file": "img/slide19-6.png"
+    },
+    {
+     "nodeId": "140:1482",
+     "name": "image 1395",
+     "x": 1203,
+     "y": 418,
+     "w": 207,
+     "h": 259,
+     "imageHash": "85e56a38",
+     "file": "img/slide19-7.jpg"
+    },
+    {
+     "nodeId": "140:1483",
+     "name": "image 1396",
+     "x": 1203,
+     "y": 84,
+     "w": 207,
+     "h": 310,
+     "imageHash": "92284862",
+     "file": "img/slide19-8.jpg"
+    },
+    {
+     "nodeId": "140:1484",
+     "name": "image 1385",
+     "x": 1665,
+     "y": 84,
+     "w": 207,
+     "h": 259,
+     "imageHash": "3a4045f1",
+     "file": "img/slide19-9.jpg"
+    },
+    {
+     "nodeId": "140:1485",
+     "name": "image 1386",
+     "x": 1434,
+     "y": 84,
+     "w": 207,
+     "h": 276,
+     "imageHash": "9e02654d",
+     "file": "img/slide19-10.jpg"
+    },
+    {
+     "nodeId": "140:1486",
+     "name": "image 1387",
+     "x": 1665,
+     "y": 664,
+     "w": 207,
+     "h": 259,
+     "imageHash": "0ac4f6b0",
+     "file": "img/slide19-11.jpg"
+    },
+    {
+     "nodeId": "140:1487",
+     "name": "image 1388",
+     "x": 1434,
+     "y": 384,
+     "w": 207,
+     "h": 311,
+     "imageHash": "9f0bba4d",
+     "file": "img/slide19-12.jpg"
+    },
+    {
+     "nodeId": "140:1488",
+     "name": "image 1404",
+     "x": 1665,
+     "y": 367,
+     "w": 207,
+     "h": 273,
+     "imageHash": "bceb1fe0",
+     "file": "img/slide19-13.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 20,
+   "nodeId": "139:1592",
+   "frameName": "20 · Keyword: wandering",
+   "section": "Visual research",
+   "kind": "keyword-moodboard",
+   "title": "Keyword: wandering",
+   "lead": "Moving without a target, with enough structure not to get lost.",
+   "body": [],
+   "labels": [
+    "Shape",
+    "Color",
+    "Space"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1489",
+     "name": "image 1382",
+     "x": 510,
+     "y": 84,
+     "w": 207,
+     "h": 206,
+     "imageHash": "66d61f1e",
+     "file": "img/slide20-1.png"
+    },
+    {
+     "nodeId": "140:1490",
+     "name": "image 1383",
+     "x": 741,
+     "y": 84,
+     "w": 207,
+     "h": 202,
+     "imageHash": "5dafeb2a",
+     "file": "img/slide20-2.jpg"
+    },
+    {
+     "nodeId": "140:1491",
+     "name": "image 1384",
+     "x": 510,
+     "y": 314,
+     "w": 207,
+     "h": 208,
+     "imageHash": "98188314",
+     "file": "img/slide20-3.png"
+    },
+    {
+     "nodeId": "140:1492",
+     "name": "image 1390",
+     "x": 741,
+     "y": 310,
+     "w": 207,
+     "h": 259,
+     "imageHash": "2b810653",
+     "file": "img/slide20-4.jpg"
+    },
+    {
+     "nodeId": "140:1493",
+     "name": "image 1400",
+     "x": 510,
+     "y": 546,
+     "w": 207,
+     "h": 301,
+     "imageHash": "4c0630a2",
+     "file": "img/slide20-5.png"
+    },
+    {
+     "nodeId": "140:1494",
+     "name": "image 1377",
+     "x": 972,
+     "y": 84,
+     "w": 207,
+     "h": 116,
+     "imageHash": "eac50e4d",
+     "file": "img/slide17-4.png"
+    },
+    {
+     "nodeId": "140:1495",
+     "name": "image 1380",
+     "x": 972,
+     "y": 224,
+     "w": 207,
+     "h": 287,
+     "imageHash": "2166831c",
+     "file": "img/slide20-7.png"
+    },
+    {
+     "nodeId": "140:1496",
+     "name": "image 1381",
+     "x": 1203,
+     "y": 367,
+     "w": 207,
+     "h": 341,
+     "imageHash": "85e6a207",
+     "file": "img/slide20-8.png"
+    },
+    {
+     "nodeId": "140:1497",
+     "name": "image 1401",
+     "x": 1203,
+     "y": 84,
+     "w": 207,
+     "h": 259,
+     "imageHash": "4b2846d7",
+     "file": "img/slide20-9.png"
+    },
+    {
+     "nodeId": "140:1498",
+     "name": "image 1402",
+     "x": 972,
+     "y": 535,
+     "w": 207,
+     "h": 276,
+     "imageHash": "c8565f8d",
+     "file": "img/slide20-10.png"
+    },
+    {
+     "nodeId": "140:1499",
+     "name": "image 1403",
+     "x": 1203,
+     "y": 732,
+     "w": 207,
+     "h": 259,
+     "imageHash": "e1f895f3",
+     "file": "img/slide20-11.jpg"
+    },
+    {
+     "nodeId": "140:1500",
+     "name": "image 1375",
+     "x": 1665,
+     "y": 84,
+     "w": 207,
+     "h": 259,
+     "imageHash": "a702f56d",
+     "file": "img/slide20-12.png"
+    },
+    {
+     "nodeId": "140:1501",
+     "name": "image 1376",
+     "x": 1434,
+     "y": 84,
+     "w": 207,
+     "h": 276,
+     "imageHash": "d104b967",
+     "file": "img/slide20-13.png"
+    },
+    {
+     "nodeId": "140:1502",
+     "name": "image 1399",
+     "x": 1665,
+     "y": 367,
+     "w": 207,
+     "h": 276,
+     "imageHash": "9b13d8c1",
+     "file": "img/slide20-14.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 21,
+   "nodeId": "139:1600",
+   "frameName": "21 · Keyword: shared",
+   "section": "Visual research",
+   "kind": "keyword-moodboard",
+   "title": "Keyword: shared",
+   "lead": "A place other people also pass through, and leave marks in.",
+   "body": [],
+   "labels": [
+    "Shape",
+    "Color",
+    "Space"
+   ],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1503",
+     "name": "image 1371",
+     "x": 510,
+     "y": 84,
+     "w": 207,
+     "h": 207,
+     "imageHash": "4b47af42",
+     "file": "img/slide21-1.png"
+    },
+    {
+     "nodeId": "140:1504",
+     "name": "image 1373",
+     "x": 741,
+     "y": 84,
+     "w": 207,
+     "h": 207,
+     "imageHash": "5e4a28bb",
+     "file": "img/slide21-2.png"
+    },
+    {
+     "nodeId": "140:1505",
+     "name": "image 1378",
+     "x": 510,
+     "y": 315,
+     "w": 207,
+     "h": 125,
+     "imageHash": "fd35aeec",
+     "file": "img/slide21-3.jpg"
+    },
+    {
+     "nodeId": "140:1506",
+     "name": "image 1379",
+     "x": 1203,
+     "y": 84,
+     "w": 207,
+     "h": 270,
+     "imageHash": "f8b3eb9d",
+     "file": "img/slide21-4.jpg"
+    },
+    {
+     "nodeId": "140:1507",
+     "name": "image 1409",
+     "x": 972,
+     "y": 84,
+     "w": 207,
+     "h": 207,
+     "imageHash": "50005349",
+     "file": "img/slide21-5.png"
+    },
+    {
+     "nodeId": "140:1508",
+     "name": "image 1410",
+     "x": 972,
+     "y": 315,
+     "w": 207,
+     "h": 138,
+     "imageHash": "9525a5e7",
+     "file": "img/slide21-6.jpg"
+    },
+    {
+     "nodeId": "140:1509",
+     "name": "image 1372",
+     "x": 1665,
+     "y": 84,
+     "w": 207,
+     "h": 158,
+     "imageHash": "40148397",
+     "file": "img/slide21-7.png"
+    },
+    {
+     "nodeId": "140:1510",
+     "name": "image 1374",
+     "x": 1434,
+     "y": 84,
+     "w": 207,
+     "h": 213,
+     "imageHash": "1919d698",
+     "file": "img/slide21-8.jpg"
+    },
+    {
+     "nodeId": "140:1511",
+     "name": "image 1405",
+     "x": 1665,
+     "y": 266,
+     "w": 207,
+     "h": 297,
+     "imageHash": "ac658b2f",
+     "file": "img/slide21-9.jpg"
+    },
+    {
+     "nodeId": "140:1512",
+     "name": "image 1406",
+     "x": 1434,
+     "y": 321,
+     "w": 207,
+     "h": 161,
+     "imageHash": "30177262",
+     "file": "img/slide21-10.jpg"
+    },
+    {
+     "nodeId": "140:1513",
+     "name": "image 1407",
+     "x": 1665,
+     "y": 587,
+     "w": 207,
+     "h": 168,
+     "imageHash": "393ac317",
+     "file": "img/slide21-11.jpg"
+    },
+    {
+     "nodeId": "140:1514",
+     "name": "image 1413",
+     "x": 1434,
+     "y": 506,
+     "w": 207,
+     "h": 184,
+     "imageHash": "ea1d8ffe",
+     "file": "img/slide21-12.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 22,
+   "nodeId": "139:1641",
+   "frameName": "22 · From search to wander",
+   "section": "Visual research",
+   "kind": "table",
+   "title": "From search to wander",
+   "lead": "To find what the verb could be, I ran SCAMPER on the gestures we already have. Substituting was the step that mattered: for each way of searching, I looked for the way of wandering that could take its place.",
+   "body": [],
+   "labels": [
+    "The search gesture",
+    "The wandering one",
+    "What it became in the build"
+   ],
+   "items": [
+    {
+     "label": "search in a search bar",
+     "text": "going down a rabbit hole, starting with one link you clicked You start from the page you are already on. There is no query.",
+     "cells": {
+      "The search gesture": "search in a search bar",
+      "The wandering one": "going down a rabbit hole, starting with one link you clicked",
+      "What it became in the build": "You start from the page you are already on. There is no query."
+     }
+    },
+    {
+     "label": "searching for a place on a map, then riding straight there",
+     "text": "taking a stroll and going wherever you feel like You choose a direction, never a destination.",
+     "cells": {
+      "The search gesture": "searching for a place on a map, then riding straight there",
+      "The wandering one": "taking a stroll and going wherever you feel like",
+      "What it became in the build": "You choose a direction, never a destination."
+     }
+    },
+    {
+     "label": "ordering a book online by searching its title",
+     "text": "browsing in the bookstore and taking interest in the adjacent books What lies next to a thing matters: the corners hold pages that share two perspectives.",
+     "cells": {
+      "The search gesture": "ordering a book online by searching its title",
+      "The wandering one": "browsing in the bookstore and taking interest in the adjacent books",
+      "What it became in the build": "What lies next to a thing matters: the corners hold pages that share two perspectives."
+     }
+    },
+    {
+     "label": "click",
+     "text": "hover The cursor steers by pointing. Nothing is clicked to move.",
+     "cells": {
+      "The search gesture": "click",
+      "The wandering one": "hover",
+      "What it became in the build": "The cursor steers by pointing. Nothing is clicked to move."
+     }
+    },
+    {
+     "label": "mouse",
+     "text": "gaze? Not built. Still a question.",
+     "cells": {
+      "The search gesture": "mouse",
+      "The wandering one": "gaze?",
+      "What it became in the build": "Not built. Still a question."
+     }
+    }
+   ],
+   "images": [],
+   "links": []
+  },
+  {
+   "index": 23,
+   "nodeId": "139:1666",
+   "frameName": "23 · Encounter + …",
+   "section": "Visual research",
+   "kind": "table",
+   "title": "Encounter + …",
+   "lead": "Combining came next. I paired the verb with five others and drew what each pairing could be. Most of what the builds do began as one of these rows.",
+   "body": [],
+   "labels": [
+    "The pairing",
+    "What I drew",
+    "What it became"
+   ],
+   "items": [
+    {
+     "label": "encounter + explore",
+     "text": "Walking the field: you move through it, and nothing is listed. No sketch for this one.",
+     "cells": {
+      "The pairing": "encounter + explore",
+      "What it became": "Walking the field: you move through it, and nothing is listed.",
+      "What I drew": "No sketch for this one."
+     }
+    },
+    {
+     "label": "encounter + interact",
+     "text": "The field as a place to be in. In the first build, other walkers were in it with you.",
+     "cells": {
+      "The pairing": "encounter + interact",
+      "What it became": "The field as a place to be in. In the first build, other walkers were in it with you."
+     }
+    },
+    {
+     "label": "encounter + deep dive",
+     "text": "Dig: burrow under a thing to what lies beneath it. Planned for the first build, then put on hold.",
+     "cells": {
+      "The pairing": "encounter + deep dive",
+      "What it became": "Dig: burrow under a thing to what lies beneath it. Planned for the first build, then put on hold."
+     }
+    },
+    {
+     "label": "encounter + learn",
+     "text": "Every page says why it is there, in one handwritten line.",
+     "cells": {
+      "The pairing": "encounter + learn",
+      "What it became": "Every page says why it is there, in one handwritten line."
+     }
+    },
+    {
+     "label": "encounter + leave behind",
+     "text": "Lines left for the next walker and paths worn by use in the shared field; faint footsteps between the pages you entered in the final build.",
+     "cells": {
+      "The pairing": "encounter + leave behind",
+      "What it became": "Lines left for the next walker and paths worn by use in the shared field; faint footsteps between the pages you entered in the final build."
+     }
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "140:1527",
+     "name": "image 1414",
+     "x": 666,
+     "y": 436,
+     "w": 185,
+     "h": 104,
+     "imageHash": "e1733e27",
+     "file": "img/slide23-1.jpg"
+    }
+   ],
+   "links": [],
+   "sketchAnnotations": [
+    "wave",
+    "park",
+    "third spaces",
+    "benches",
+    "little library",
+    "literal rabbit hole?",
+    "footsteps / trace of path"
+   ]
+  },
+  {
+   "index": 24,
+   "nodeId": "247:1470",
+   "frameName": "24 · Later references: a print and a window",
+   "section": "Visual research",
+   "kind": "content",
+   "title": "Later references: a print and a window",
+   "lead": "After the rethink on 10 and 11 December the references changed, from fields and maps to a printed tree and garden windows.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "247:1558",
+     "name": "media:ref_natochi",
+     "x": 48,
+     "y": 300,
+     "w": 669,
+     "h": 418,
+     "imageHash": "e3b364a0",
+     "file": "img/slide24-1.jpg",
+     "captionTitle": "natochi.cv",
+     "caption": "A tree whose branches end in short labels. One ink on one paper colour, grainy, growing in when you arrive. The garden’s plants and their labels start here."
+    },
+    {
+     "nodeId": "247:1561",
+     "name": "media:ref_wall",
+     "x": 787,
+     "y": 150,
+     "w": 438,
+     "h": 584,
+     "imageHash": "9a86d4a5",
+     "file": "img/slide24-2.jpg",
+     "captionTitle": "A sheet of garden windows",
+     "caption": "Tall ornate frames set edge to edge, two inks to a plant, light grain over each window. The wall of windows follows it."
+    },
+    {
+     "nodeId": "247:1564",
+     "name": "media:ref_orchid",
+     "x": 1434,
+     "y": 330,
+     "w": 438,
+     "h": 292,
+     "imageHash": "4736cd72",
+     "file": "img/slide24-3.jpg",
+     "captionTitle": "A photograph, not a drawing",
+     "caption": "Orchid and Light, Romain Guy, CC0. The first plant printed from a real photograph, after drawn shapes looked fake."
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 25,
+   "nodeId": "174:1534",
+   "frameName": "25 · 5  Typography",
+   "section": "Typography",
+   "kind": "section",
+   "title": "Typography",
+   "lead": "Finding a typeface for the field’s own voice, and a quieter one for everything small. Then, for the garden, type that looks printed.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1535",
+     "name": "media:div5",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "imageHash": "bc07e9df",
+     "hidden": true,
+     "note": "background art layer, hidden in the deck",
+     "file": "img/slide25-bg.jpg"
+    }
+   ],
+   "links": [],
+   "number": "5."
+  },
+  {
+   "index": 26,
+   "nodeId": "139:1653",
+   "frameName": "26 · Four typefaces considered",
+   "section": "Typography",
+   "kind": "type-specimen",
+   "title": "Four typefaces considered",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "152:1502",
+     "name": "media:type_overview",
+     "x": 48,
+     "y": 110,
+     "w": 1824,
+     "h": 844,
+     "imageHash": "9dfdcaff",
+     "localMatch": "docs/catalog-captures/type/01-overview-four.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 27,
+   "nodeId": "152:1521",
+   "frameName": "27 · Typeface: Aujournuit",
+   "section": "Typography",
+   "kind": "type-specimen",
+   "title": "Typeface: Aujournuit",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "152:1526",
+     "name": "media:type_aujournuit",
+     "x": 48,
+     "y": 110,
+     "w": 1824,
+     "h": 844,
+     "imageHash": "f781ca19",
+     "localMatch": "docs/catalog-captures/type/05-aujournuit.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 28,
+   "nodeId": "152:1539",
+   "frameName": "28 · Typeface: Krikikrak",
+   "section": "Typography",
+   "kind": "type-specimen",
+   "title": "Typeface: Krikikrak",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "152:1544",
+     "name": "media:type_krikikrak",
+     "x": 48,
+     "y": 110,
+     "w": 1824,
+     "h": 844,
+     "imageHash": "1db6f316",
+     "localMatch": "docs/catalog-captures/type/08-krikikrak.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 29,
+   "nodeId": "160:1500",
+   "frameName": "29 · Chosen for the prototype",
+   "section": "Typography",
+   "kind": "content",
+   "title": "Chosen for the prototype",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Larger text",
+     "text": "Krikikrak, in dark grey. Used for the handwritten line under each page that says why it is there, the direction labels and card titles."
+    },
+    {
+     "label": "Small text",
+     "text": "Aujournuit Regular. Used for buttons, small labels and card body text."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "160:1501",
+     "name": "media:chosen_0",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "7841372d",
+     "localMatch": "docs/catalog-captures/hifi/r3.jpg",
+     "caption": "Krikikrak in the line under the page and in the four direction labels; Aujournuit in the small button."
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 30,
+   "nodeId": "253:1470",
+   "frameName": "30 · Typeface: Overprint",
+   "section": "Typography",
+   "kind": "type-specimen",
+   "title": "Typeface: Overprint",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "253:1474",
+     "name": "media:spec_overprint",
+     "x": 48,
+     "y": 110,
+     "w": 1824,
+     "h": 844,
+     "imageHash": "9f86052c",
+     "localMatch": "docs/catalog-captures/garden/spec-overprint.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 31,
+   "nodeId": "253:1478",
+   "frameName": "31 · Typeface: PP Mori",
+   "section": "Typography",
+   "kind": "type-specimen",
+   "title": "Typeface: PP Mori",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "253:1482",
+     "name": "media:spec_pp_mori",
+     "x": 48,
+     "y": 110,
+     "w": 1824,
+     "h": 844,
+     "imageHash": "f6dd9bd6",
+     "localMatch": "docs/catalog-captures/garden/spec-pp-mori.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 32,
+   "nodeId": "253:1486",
+   "frameName": "32 · Typeface: Söhne Mono",
+   "section": "Typography",
+   "kind": "type-specimen",
+   "title": "Typeface: Söhne Mono",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "253:1490",
+     "name": "media:spec_s_hne_mono",
+     "x": 48,
+     "y": 110,
+     "w": 1824,
+     "h": 844,
+     "imageHash": "6495fb5d",
+     "localMatch": "docs/catalog-captures/garden/spec-sohne-mono.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 33,
+   "nodeId": "247:1567",
+   "frameName": "33 · Chosen for the garden",
+   "section": "Typography",
+   "kind": "content",
+   "title": "Chosen for the garden",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "11 December 2026",
+     "text": "The garden got its own type. The three pages before this one show each face; the Krikikrak page still describes the old field."
+    },
+    {
+     "label": "Mark and buttons",
+     "text": "Overprint, inside a pill drawn by hand, with a wobbling, grainy outline. The view switcher and “my plant” are set the same way."
+    },
+    {
+     "label": "Names and labels",
+     "text": "Overprint capitals on a grainy ink bar: names on the wall and the map, the words at the end of each branch, kept passages, and the “keep this” button on a web page."
+    },
+    {
+     "label": "Plant name",
+     "text": "PP Mori Semibold, only for the large name on a plant’s own page."
+    },
+    {
+     "label": "Small text",
+     "text": "Söhne Mono Buch at −3% letter-spacing, for captions, time stamps and hints."
+    },
+    {
+     "label": "Set aside",
+     "text": "Krikikrak looked thin and childlike in the garden. Poppins and Gambetta were tried and passed over."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1591",
+     "name": "media:gtype_mark",
+     "x": 510,
+     "y": 50,
+     "w": 438,
+     "h": 246,
+     "imageHash": "716976a6",
+     "file": "img/slide33-1.jpg",
+     "caption": "The mark in its hand-drawn pill"
+    },
+    {
+     "nodeId": "247:1593",
+     "name": "media:gtype_tabs",
+     "x": 972,
+     "y": 150,
+     "w": 438,
+     "h": 246,
+     "imageHash": "f97ab22d",
+     "file": "img/slide33-2.jpg",
+     "caption": "The view switcher"
+    },
+    {
+     "nodeId": "247:1595",
+     "name": "media:gtype_name",
+     "x": 1434,
+     "y": 50,
+     "w": 438,
+     "h": 246,
+     "imageHash": "edff019c",
+     "file": "img/slide33-3.jpg",
+     "caption": "PP Mori for the plant’s name, Söhne Mono under it"
+    },
+    {
+     "nodeId": "247:1597",
+     "name": "media:gtype_label",
+     "x": 510,
+     "y": 470,
+     "w": 669,
+     "h": 376,
+     "imageHash": "c04b5ab3",
+     "file": "img/slide33-4.jpg",
+     "caption": "A branch’s label and its passage, as ink bars"
+    },
+    {
+     "nodeId": "247:1599",
+     "name": "media:gtype_names",
+     "x": 1203,
+     "y": 520,
+     "w": 669,
+     "h": 376,
+     "imageHash": "c3471d0a",
+     "file": "img/slide33-5.jpg",
+     "caption": "Names as ink bars; captions in Söhne Mono"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 34,
+   "nodeId": "174:1536",
+   "frameName": "34 · 6  Drawings",
+   "section": "Drawings",
+   "kind": "section",
+   "title": "Drawings",
+   "lead": "Sketches where the ideas first took a shape.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1537",
+     "name": "media:div6",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "imageHash": "5b188601",
+     "hidden": true,
+     "note": "background art layer, hidden in the deck",
+     "file": "img/slide34-bg.jpg"
+    }
+   ],
+   "links": [],
+   "number": "6."
+  },
+  {
+   "index": 35,
+   "nodeId": "139:1660",
+   "frameName": "35 · Drawings: first sketches",
+   "section": "Drawings",
+   "kind": "content",
+   "title": "Drawings: first sketches",
+   "lead": "First pencil sketches of what encountering could look like: going down rabbit holes, a personal universe to come back to later, bookshelves and a 3D map, clusters of circles, and a layout built from nodes.\n\nThe clusters and nodes are what carried on. In the first build each thing sat between the strands it belonged to. In the final one each page sits between the directions it belongs to.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1526",
+     "name": "IMG_4038 1",
+     "x": 510,
+     "y": 50,
+     "w": 438,
+     "h": 680,
+     "imageHash": "3a8f9d33",
+     "file": "img/slide35-1.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 36,
+   "nodeId": "139:1672",
+   "frameName": "36 · Drawings: cursor and field",
+   "section": "Drawings",
+   "kind": "content",
+   "title": "Drawings: cursor and field",
+   "lead": "The cursor began as a joystick: a head that leans away from its base. The final build steers the same way. The direction from the middle of the screen is the way you walk, and the further out you point, the faster you go. Near the middle you stand still.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "140:1637",
+     "name": "image 1363",
+     "x": 48,
+     "y": 320,
+     "w": 900,
+     "h": 506,
+     "imageHash": "bd7940f2",
+     "file": "img/slide36-1.png",
+     "caption": "References kept beside the sketch: soft shapes that merge as they come near one another."
+    },
+    {
+     "nodeId": "140:1638",
+     "name": "image 1364",
+     "x": 972,
+     "y": 320,
+     "w": 716,
+     "h": 506,
+     "imageHash": "92e4c4da",
+     "file": "img/slide36-2.png"
+    }
+   ],
+   "links": [],
+   "leadLabel": "From joystick to steering",
+   "sketchAnnotations": [
+    "joystick-inspired cursor"
+   ]
+  },
+  {
+   "index": 37,
+   "nodeId": "174:1538",
+   "frameName": "37 · 7  Builds",
+   "section": "Builds",
+   "kind": "section",
+   "title": "Builds",
+   "lead": "Five builds, from a single HTML file to a garden grown from what people keep.",
+   "body": [],
+   "labels": [],
+   "items": [],
+   "images": [
+    {
+     "nodeId": "174:1539",
+     "name": "media:div7",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "imageHash": "1b76036d",
+     "hidden": true,
+     "note": "background art layer, hidden in the deck",
+     "file": "img/slide37-bg.jpg"
+    }
+   ],
+   "links": [],
+   "number": "7."
+  },
+  {
+   "index": 38,
+   "nodeId": "183:1470",
+   "frameName": "38 · Two sketches in code, before the lo-fi",
+   "section": "Builds",
+   "kind": "content",
+   "title": "two sketches in code",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "A field of your own questions",
+     "tag": "Sketch 1 · 9 November",
+     "text": "A black field drawn like Alexander’s overlapping sets. Each question you once wrote down is a closed curve, and a thing can sit inside several curves at once. Walk toward one note, stop near something on the way, and the questions it touches come out as paper slips."
+    },
+    {
+     "label": "What carried forward",
+     "text": "Overlap as a place you can walk to, the dotted trail of where you went, and the blue handwriting. The private log of questions was left behind when the lo-fi turned the field toward things other people made.",
+     "notes": [
+      "Its questions and notes are invented samples.  Open the build: claude.ai/artifact/WmUxnsddD95rjNhRCbtMMT"
+     ]
+    },
+    {
+     "label": "An extension that waits",
+     "tag": "Sketch 2 · 9 November",
+     "text": "A simulated browser with three tabs. The extension reads only your pace. It stays silent while you rush a deadline, marks one phrase and slides a slip in from the margin once you settle into an essay, and puts your own question in the next slot of a feed."
+    },
+    {
+     "label": "What carried forward",
+     "text": "The browser extension as the form, and the rule that it never interrupts. The final build starts only when you click its icon. Sensing how you read was left behind.",
+     "notes": [
+      "Its pages are invented samples and the extension is simulated.  Open the build: claude.ai/artifact/DYF9CheZMNAQR7m6eWak3P"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "183:1499",
+     "name": "still behind gif",
+     "x": 48,
+     "y": 110,
+     "w": 900,
+     "h": 506,
+     "imageHash": "58e4f266",
+     "stillBehindGif": true,
+     "localMatch": "docs/catalog-captures/early/early-field.jpg"
+    },
+    {
+     "nodeId": "183:1500",
+     "name": "media:early_field",
+     "x": 48,
+     "y": 110,
+     "w": 900,
+     "h": 506,
+     "imageHash": "c7b3c8f0",
+     "localMatch": "docs/catalog-captures/early/early-field.gif",
+     "animated": true
+    },
+    {
+     "nodeId": "183:1504",
+     "name": "still behind gif",
+     "x": 972,
+     "y": 110,
+     "w": 900,
+     "h": 506,
+     "imageHash": "7f754179",
+     "stillBehindGif": true,
+     "localMatch": "docs/catalog-captures/early/early-extension.jpg"
+    },
+    {
+     "nodeId": "183:1505",
+     "name": "media:early_ext",
+     "x": 972,
+     "y": 110,
+     "w": 900,
+     "h": 506,
+     "imageHash": "032bb094",
+     "localMatch": "docs/catalog-captures/early/early-extension.gif",
+     "animated": true
+    }
+   ],
+   "links": [
+    {
+     "text": "claude.ai/artifact/WmUxnsddD95rjNhRCbtMMT",
+     "url": "https://claude.ai/artifact/WmUxnsddD95rjNhRCbtMMT",
+     "context": "Its questions and notes are invented samples.  Open the build: claude.ai/artifact/WmUxnsddD95rjNhRCbtMMT"
+    },
+    {
+     "text": "claude.ai/artifact/DYF9CheZMNAQR7m6eWak3P",
+     "url": "https://claude.ai/artifact/DYF9CheZMNAQR7m6eWak3P",
+     "context": "Its pages are invented samples and the extension is simulated.  Open the build: claude.ai/artifact/DYF9CheZMNAQR7m6eWak3P"
+    }
+   ]
+  },
+  {
+   "index": 39,
+   "nodeId": "139:1679",
+   "frameName": "39 · Four builds, from lo-fi to hi-fi",
+   "section": "Builds",
+   "kind": "steps",
+   "title": "lo-fi to hi-fi builds",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Single-file prototype",
+     "tag": "Lo-fi",
+     "text": "One HTML file. Press E on a short essay and the page dissolves into a pale field.",
+     "parts": [
+      {
+       "label": "What it settled",
+       "text": "The movement, the step off the page and back, and the handwritten line of why."
+      }
+     ]
+    },
+    {
+     "label": "The shared field",
+     "tag": "Mid-fi",
+     "text": "The first idea built out as a web app: curated things placed between strands, a sketch layer, other walkers shown live, lines and worn paths.",
+     "parts": [
+      {
+       "label": "What it settled",
+       "text": "How things are placed, and that every thing says why it is where it is."
+      }
+     ]
+    },
+    {
+     "label": "Movement studies",
+     "tag": "Mid-fi",
+     "text": "Drift, Ring and Stream: three ways to move through pages arranged by perspective, with placeholder articles.",
+     "parts": [
+      {
+       "label": "What it settled",
+       "text": "Moving across one flat field by pointing, after depth was tried and set aside."
+      }
+     ]
+    },
+    {
+     "label": "Chrome extension",
+     "tag": "Hi-fi",
+     "text": "The build before the garden. On any page, step off into a field of four directions named from that page, and meet real pages.",
+     "parts": [
+      {
+       "label": "What it settled",
+       "text": "The rest of this section."
+      }
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "174:1650",
+     "name": "media:ov0",
+     "x": 48,
+     "y": 110,
+     "w": 438,
+     "h": 247,
+     "imageHash": "02b82873",
+     "file": "img/slide39-1.png"
+    },
+    {
+     "nodeId": "174:1656",
+     "name": "media:ov1",
+     "x": 510,
+     "y": 220,
+     "w": 438,
+     "h": 247,
+     "imageHash": "2b750e40",
+     "file": "img/slide39-2.png"
+    },
+    {
+     "nodeId": "174:1662",
+     "name": "media:ov2",
+     "x": 972,
+     "y": 150,
+     "w": 438,
+     "h": 247,
+     "imageHash": "f9351538",
+     "file": "img/slide39-3.png"
+    },
+    {
+     "nodeId": "174:1668",
+     "name": "media:ov3",
+     "x": 1434,
+     "y": 260,
+     "w": 438,
+     "h": 247,
+     "imageHash": "e5eb3741",
+     "localMatch": "docs/catalog-captures/hifi/03-hero.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 40,
+   "nodeId": "139:1705",
+   "frameName": "40 · Lo-fi: single-file prototype",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Lo-fi: single-file prototype",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "text": "One HTML file with no build step. On a short essay about what Cambridgeport used to make, pressing E dissolves the page into a field. Left is toward you, right is toward others.\n\nThis file is still the reference for movement, the transition, meeting a thing, the reading panel and the look."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "176:1500",
+     "name": "still behind gif",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "02b82873",
+     "stillBehindGif": true,
+     "file": "img/slide39-1.png"
+    },
+    {
+     "nodeId": "139:1710",
+     "name": "media:lofi_gif",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "8bd8b281",
+     "localMatch": "docs/catalog-captures/lofi-encounter-space.gif",
+     "animated": true,
+     "caption": "Source: reference/encounter-space.html, a single file with no build step."
+    },
+    {
+     "nodeId": "139:1711",
+     "name": "media:lofi_still",
+     "x": 48,
+     "y": 569,
+     "w": 438,
+     "h": 247,
+     "imageHash": "02b82873",
+     "file": "img/slide39-1.png"
+    }
+   ],
+   "links": [
+    {
+     "text": "claude.ai/artifact/MNTDVYp7fxAroqP2sxzHJw",
+     "url": "https://claude.ai/artifact/MNTDVYp7fxAroqP2sxzHJw",
+     "context": "Open the build: claude.ai/artifact/MNTDVYp7fxAroqP2sxzHJw"
+    }
+   ],
+   "notes": [
+    "Open the build: claude.ai/artifact/MNTDVYp7fxAroqP2sxzHJw"
+   ]
+  },
+  {
+   "index": 41,
+   "nodeId": "139:1714",
+   "frameName": "41 · Mid-fi: the shared field",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Mid-fi: the shared field",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "text": "Version 1 as a web app (milestones 1 to 4): a curated field of Cambridge food history, placed by the strands each thing belongs to; a hand-drawn sketch layer; other walkers shown live; lines left for the next person; paths that wear in with use.\n\nBuilt on the first idea, before the change to perspectives."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "176:1501",
+     "name": "still behind gif",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "2b750e40",
+     "stillBehindGif": true,
+     "file": "img/slide39-2.png"
+    },
+    {
+     "nodeId": "139:1719",
+     "name": "media:mid_gif",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "ab5fdf20",
+     "localMatch": "docs/catalog-captures/midfi-shared-field.gif",
+     "animated": true,
+     "caption": "Source: the web app in src/, run with npm run dev."
+    },
+    {
+     "nodeId": "139:1720",
+     "name": "media:mid_still",
+     "x": 48,
+     "y": 569,
+     "w": 438,
+     "h": 247,
+     "imageHash": "2b750e40",
+     "file": "img/slide39-2.png"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 42,
+   "nodeId": "139:1723",
+   "frameName": "42 · Mid-fi: movement studies",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Mid-fi: movement studies",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Drift",
+     "text": "A flat field with depth. Drag or scroll to drift; pinch to pull back.",
+     "notes": [
+      "Ported to Figma Make from prototypes/figma-make/drift.html",
+      "Open the build: claude.ai/artifact/CbfC4h6SwaCvh85pogDt5u"
+     ]
+    },
+    {
+     "label": "Stream",
+     "text": "One layer at a time. Scroll to go a layer deeper, or back; point to steer.",
+     "notes": [
+      "Ported to Figma Make from prototypes/figma-make/stream.html",
+      "Open the build: claude.ai/artifact/D9dFQAgJd8mVj1XTYynkk9"
+     ]
+    },
+    {
+     "label": "Ring",
+     "text": "Standing inside curved walls. Drag to turn; scroll to walk the way you face.",
+     "notes": [
+      "Ported to Figma Make from prototypes/figma-make/ring.html",
+      "Open the build: claude.ai/artifact/YZMvAmyvZMZqA6Y3cGYDnp"
+     ]
+    },
+    {
+     "label": "All three in one file, with five looks",
+     "text": "The same three layouts behind one switch, entered from a stand-in article, with five looks to compare: basic, pale field, night, fog, paper.\nSource: prototypes/layouts.html",
+     "notes": [
+      "Open the build: claude.ai/artifact/LytxmzvzNCtePdyNH3q8jN"
+     ]
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "176:1503",
+     "name": "still behind gif",
+     "x": 48,
+     "y": 110,
+     "w": 438,
+     "h": 246,
+     "imageHash": "f9351538",
+     "stillBehindGif": true,
+     "file": "img/slide39-3.png"
+    },
+    {
+     "nodeId": "139:1728",
+     "name": "media:study_drift",
+     "x": 48,
+     "y": 110,
+     "w": 438,
+     "h": 246,
+     "imageHash": "b35ec8dd",
+     "localMatch": "docs/catalog-captures/study-drift.gif",
+     "animated": true
+    },
+    {
+     "nodeId": "176:1504",
+     "name": "still behind gif",
+     "x": 510,
+     "y": 220,
+     "w": 438,
+     "h": 246,
+     "imageHash": "711ef673",
+     "stillBehindGif": true,
+     "file": "img/slide42-still2.png"
+    },
+    {
+     "nodeId": "139:1732",
+     "name": "media:study_stream",
+     "x": 510,
+     "y": 220,
+     "w": 438,
+     "h": 246,
+     "imageHash": "fab0c1cf",
+     "localMatch": "docs/catalog-captures/study-stream.gif",
+     "animated": true
+    },
+    {
+     "nodeId": "176:1505",
+     "name": "still behind gif",
+     "x": 972,
+     "y": 150,
+     "w": 438,
+     "h": 246,
+     "imageHash": "675b17e8",
+     "stillBehindGif": true,
+     "file": "img/slide42-still3.png"
+    },
+    {
+     "nodeId": "139:1736",
+     "name": "media:study_ring",
+     "x": 972,
+     "y": 150,
+     "w": 438,
+     "h": 246,
+     "imageHash": "9788c25e",
+     "localMatch": "docs/catalog-captures/study-ring.gif",
+     "animated": true
+    },
+    {
+     "nodeId": "176:1506",
+     "name": "still behind gif",
+     "x": 1434,
+     "y": 260,
+     "w": 438,
+     "h": 247,
+     "imageHash": "2b50b6c6",
+     "stillBehindGif": true,
+     "file": "img/slide42-still4.png"
+    },
+    {
+     "nodeId": "139:1740",
+     "name": "media:study_layouts",
+     "x": 1434,
+     "y": 260,
+     "w": 438,
+     "h": 247,
+     "imageHash": "92869bef",
+     "localMatch": "docs/catalog-captures/study-layouts.gif",
+     "animated": true
+    }
+   ],
+   "links": [
+    {
+     "text": "claude.ai/artifact/CbfC4h6SwaCvh85pogDt5u",
+     "url": "https://claude.ai/artifact/CbfC4h6SwaCvh85pogDt5u",
+     "context": "Open the build: claude.ai/artifact/CbfC4h6SwaCvh85pogDt5u"
+    },
+    {
+     "text": "claude.ai/artifact/D9dFQAgJd8mVj1XTYynkk9",
+     "url": "https://claude.ai/artifact/D9dFQAgJd8mVj1XTYynkk9",
+     "context": "Open the build: claude.ai/artifact/D9dFQAgJd8mVj1XTYynkk9"
+    },
+    {
+     "text": "claude.ai/artifact/YZMvAmyvZMZqA6Y3cGYDnp",
+     "url": "https://claude.ai/artifact/YZMvAmyvZMZqA6Y3cGYDnp",
+     "context": "Open the build: claude.ai/artifact/YZMvAmyvZMZqA6Y3cGYDnp"
+    },
+    {
+     "text": "claude.ai/artifact/LytxmzvzNCtePdyNH3q8jN",
+     "url": "https://claude.ai/artifact/LytxmzvzNCtePdyNH3q8jN",
+     "context": "Open the build: claude.ai/artifact/LytxmzvzNCtePdyNH3q8jN"
+    }
+   ]
+  },
+  {
+   "index": 43,
+   "nodeId": "174:1672",
+   "frameName": "43 · Hi-fi: Encounter for Chrome",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Hi-fi: Encounter for Chrome",
+   "lead": "Step off the page you are reading and steer toward other perspectives on it.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "The final build",
+     "text": "A Chrome extension that works on any page. Click the icon, and the page becomes the middle of a field with four named directions. Lean the cursor one way and you walk that way, toward real pages that take that view."
+    },
+    {
+     "label": "Shown here",
+     "text": "Wikipedia’s article on rent control, with the directions “tenants first”, “supply first”, “what studies measure” and “what renters live”."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "174:1678",
+     "name": "media:h_hero",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "e5eb3741",
+     "localMatch": "docs/catalog-captures/hifi/03-hero.jpg",
+     "caption": "Captures in this section use demonstration answers in place of a live model call. Every page shown is a real page."
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 44,
+   "nodeId": "174:1685",
+   "frameName": "44 · How it works",
+   "section": "Builds",
+   "kind": "steps",
+   "title": "How it works",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Click the icon",
+     "tag": "1",
+     "text": "On any page, click Encounter in the toolbar. There is no search box and no new tab."
+    },
+    {
+     "label": "The page steps back",
+     "tag": "2",
+     "text": "The page itself shrinks into the middle of a field. Its title and text are read to work out what it is about."
+    },
+    {
+     "label": "Four directions appear",
+     "tag": "3",
+     "text": "A language model names two axes on which views of the subject differ. Each end becomes a direction with a label."
+    },
+    {
+     "label": "Walk, and meet real pages",
+     "tag": "4",
+     "text": "Lean the cursor to walk. Pages found by web search lie along each direction, and each says in one line why it is there."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "174:1691",
+     "name": "media:h2_00-page",
+     "x": 48,
+     "y": 110,
+     "w": 438,
+     "h": 247,
+     "imageHash": "6b2fc3e0",
+     "localMatch": "docs/catalog-captures/hifi/00-page.jpg"
+    },
+    {
+     "nodeId": "174:1695",
+     "name": "media:h2_02b",
+     "x": 510,
+     "y": 220,
+     "w": 438,
+     "h": 247,
+     "imageHash": "4275f53c",
+     "localMatch": "docs/catalog-captures/hifi/02b-stepping.jpg"
+    },
+    {
+     "nodeId": "174:1699",
+     "name": "media:h2_h2c",
+     "x": 972,
+     "y": 150,
+     "w": 438,
+     "h": 247,
+     "imageHash": "e5eb3741",
+     "localMatch": "docs/catalog-captures/hifi/03-hero.jpg"
+    },
+    {
+     "nodeId": "174:1703",
+     "name": "media:h2_h2d",
+     "x": 1434,
+     "y": 260,
+     "w": 438,
+     "h": 247,
+     "imageHash": "7841372d",
+     "localMatch": "docs/catalog-captures/hifi/r3.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 45,
+   "nodeId": "174:1707",
+   "frameName": "45 · Step off the page you are on",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Step off the page you are on",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "The page you were reading is not replaced by a picture or a new tab. It shrinks and becomes the middle of the field, and it is still the real page. Press Esc, or click the icon again, and you are back where you were."
+    },
+    {
+     "label": "Why",
+     "text": "Search and feeds start from nothing: an empty box, or the top of a list. An encounter should start from where you already are, so the page you are on is the first landmark."
+    },
+    {
+     "label": "Detail",
+     "text": "The same motion runs in reverse when you click a page you met. It grows to fill the screen, and the tab goes there."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "175:1500",
+     "name": "still behind gif",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "e5eb3741",
+     "stillBehindGif": true,
+     "localMatch": "docs/catalog-captures/hifi/03-hero.jpg"
+    },
+    {
+     "nodeId": "174:1713",
+     "name": "media:h_stepoff",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "42d92736",
+     "localMatch": "docs/catalog-captures/hifi/stepoff.gif",
+     "animated": true
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 46,
+   "nodeId": "174:1720",
+   "frameName": "46 · Four directions, named from the page",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Four directions, named from the page",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "Each page gets its own four directions: two axes, with opposite ends facing each other. Along each lie pages that take that view, and each corner holds pages that share the two views beside it."
+    },
+    {
+     "label": "Why",
+     "text": "Not every subject divides the way politics does. Naming the directions from the page lets each subject disagree in its own terms."
+    },
+    {
+     "label": "You can change them",
+     "text": "Click a label and retype it. That side, and the two corners beside it, are searched again."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "174:1726",
+     "name": "media:h_overview",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "f189111f",
+     "localMatch": "docs/catalog-captures/hifi/04-overview.jpg"
+    },
+    {
+     "nodeId": "174:1733",
+     "name": "media:h_edit",
+     "x": 48,
+     "y": 624,
+     "w": 438,
+     "h": 192,
+     "imageHash": "890edde9",
+     "file": "img/slide46-2.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 47,
+   "nodeId": "174:1734",
+   "frameName": "47 · Real pages, each with a reason",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Real pages, each with a reason",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "What you meet is the page itself, live in a frame, not a card that describes it. Far pages are blurred and come clear as you get near. Under each one, a handwritten line says why it is there."
+    },
+    {
+     "label": "Why",
+     "text": "A summary is someone else’s reading. The real page lets you judge it for yourself, and the line of why keeps the field honest about where it put things."
+    },
+    {
+     "label": "When nothing is found",
+     "text": "A page is placed only if its address came back from a real web search. A corner with nothing in it says so."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "174:1740",
+     "name": "media:h_met",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "7841372d",
+     "localMatch": "docs/catalog-captures/hifi/r3.jpg"
+    },
+    {
+     "nodeId": "174:1747",
+     "name": "media:h_empty",
+     "x": 48,
+     "y": 629,
+     "w": 438,
+     "h": 187,
+     "imageHash": "789545bd",
+     "file": "img/slide47-2.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 48,
+   "nodeId": "174:1748",
+   "frameName": "48 · Design decisions",
+   "section": "Builds",
+   "kind": "table",
+   "title": "Design decisions",
+   "lead": null,
+   "body": [],
+   "labels": [
+    "Decision",
+    "Why",
+    "What it costs"
+   ],
+   "items": [
+    {
+     "label": "The walker steers. The model only finds.",
+     "text": "A feed decides what comes next. Here the model names the directions and finds the pages, and never chooses the next thing for you. The model still decides what counts as a perspective, and it can be wrong or unfair.",
+     "cells": {
+      "Decision": "The walker steers. The model only finds.",
+      "Why": "A feed decides what comes next. Here the model names the directions and finds the pages, and never chooses the next thing for you.",
+      "What it costs": "The model still decides what counts as a perspective, and it can be wrong or unfair."
+     }
+    },
+    {
+     "label": "Real pages, not cards.",
+     "text": "Each thing in the field is the live page with one line of why. An earlier version showed written cards with a summary and a link. Cookie banners and paywalls show up inside the frames, a few sites come up blank, and many live pages at once is heavy.",
+     "cells": {
+      "Decision": "Real pages, not cards.",
+      "Why": "Each thing in the field is the live page with one line of why. An earlier version showed written cards with a summary and a link.",
+      "What it costs": "Cookie banners and paywalls show up inside the frames, a few sites come up blank, and many live pages at once is heavy."
+     }
+    },
+    {
+     "label": "Real links only.",
+     "text": "A page is placed only if its address came back in the model’s web search. Anything written from memory is dropped. Some corners stay empty.",
+     "cells": {
+      "Decision": "Real links only.",
+      "Why": "A page is placed only if its address came back in the model’s web search. Anything written from memory is dropped.",
+      "What it costs": "Some corners stay empty."
+     }
+    },
+    {
+     "label": "The cursor steers.",
+     "text": "Pointing is the only gesture: the direction from the middle is the way you walk, and distance is speed. It replaced dragging and two-finger scrolling. Scrolling now only zooms the field.",
+     "cells": {
+      "Decision": "The cursor steers.",
+      "Why": "Pointing is the only gesture: the direction from the middle is the way you walk, and distance is speed. It replaced dragging and two-finger scrolling.",
+      "What it costs": "Scrolling now only zooms the field."
+     }
+    },
+    {
+     "label": "One flat field.",
+     "text": "Moving in depth by scrolling was built and set aside the same day, in favour of one field with pages scattered along each direction. What distance should mean is still open.",
+     "cells": {
+      "Decision": "One flat field.",
+      "Why": "Moving in depth by scrolling was built and set aside the same day, in favour of one field with pages scattered along each direction.",
+      "What it costs": "What distance should mean is still open."
+     }
+    },
+    {
+     "label": "One world per session.",
+     "text": "Click into a page and step off it again, and you are back in the same field. Earlier pages are where they were, and faint footsteps join the ones you entered. It lasts only until the browser closes, and is stored nowhere else.",
+     "cells": {
+      "Decision": "One world per session.",
+      "Why": "Click into a page and step off it again, and you are back in the same field. Earlier pages are where they were, and faint footsteps join the ones you entered.",
+      "What it costs": "It lasts only until the browser closes, and is stored nowhere else."
+     }
+    }
+   ],
+   "images": [],
+   "links": []
+  },
+  {
+   "index": 49,
+   "nodeId": "174:1782",
+   "frameName": "49 · Under the hood",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Under the hood",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Run it",
+     "text": "1   Build the extension with npm run build:extension.\n2   In Chrome, open chrome://extensions and turn on Developer mode.\n3   Choose Load unpacked and pick the dist-extension folder.\n4   Paste an Anthropic API key into the extension’s settings page."
+    },
+    {
+     "label": "What it sends",
+     "text": "Each time you step off a page, its title, address and text go to Anthropic, where Claude with web search names the directions and finds the pages. Nothing else leaves the browser. The key stays in the browser’s extension storage and never enters a web page."
+    },
+    {
+     "label": "Known limits",
+     "text": "The labels and the pages under them do not always match well, and one source can repeat.\nPages longer than 20,000 characters are cut before they are read.\nThe extension needs permission on all sites, so that pages can be shown inside the field.\nOther people are not in this build."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "176:1502",
+     "name": "still behind gif",
+     "x": 48,
+     "y": 110,
+     "w": 900,
+     "h": 506,
+     "imageHash": "7841372d",
+     "stillBehindGif": true,
+     "localMatch": "docs/catalog-captures/hifi/r3.jpg"
+    },
+    {
+     "nodeId": "174:1788",
+     "name": "media:h_walk",
+     "x": 48,
+     "y": 110,
+     "w": 900,
+     "h": 506,
+     "imageHash": "f3fd84e8",
+     "localMatch": "docs/catalog-captures/hifi/walk.gif",
+     "animated": true,
+     "caption": "A short walk: leaning right from the start page, past two pages that lie toward “supply first”."
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 50,
+   "nodeId": "247:1601",
+   "frameName": "50 · The garden",
+   "section": "Builds",
+   "kind": "content",
+   "title": "The garden",
+   "lead": "One plant per person, grown from what they keep.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "11 December 2026",
+     "text": "The field of four directions is switched off. In its place each person has one plant. It grows a branch for every passage they keep on a web page, and a new tab shows everyone’s plants as a wall of windows."
+    },
+    {
+     "label": "Why",
+     "text": "Steering through perspectives was harder than scrolling, and what it found was weak. A garden is made by other people and not by an algorithm: bottom up, and driven by curiosity."
+    },
+    {
+     "label": "Shown here",
+     "text": "Sample plants with made-up names. Every page they keep is a real page."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1615",
+     "name": "media:g_wall",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "8001a66d",
+     "file": "img/slide01-1.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 51,
+   "nodeId": "247:1623",
+   "frameName": "51 · How the garden works",
+   "section": "Builds",
+   "kind": "steps",
+   "title": "How the garden works",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Keep a passage",
+     "tag": "1",
+     "text": "Select words on any page and press “keep this”."
+    },
+    {
+     "label": "It stays on the page",
+     "tag": "2",
+     "text": "The words are tinted, and a small blob in the margin shows who kept them."
+    },
+    {
+     "label": "Your plant grows a branch",
+     "tag": "3",
+     "text": "Each kept passage is a branch that ends in its first words. Click it to go back to the page."
+    },
+    {
+     "label": "Open a new tab",
+     "tag": "4",
+     "text": "Everyone’s plants as a wall of windows, with the last thing each person kept and when."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1637",
+     "name": "media:g_keepbtn",
+     "x": 48,
+     "y": 247,
+     "w": 438,
+     "h": 110,
+     "imageHash": "910278f0",
+     "file": "img/slide51-1.jpg"
+    },
+    {
+     "nodeId": "247:1641",
+     "name": "media:g_article",
+     "x": 510,
+     "y": 220,
+     "w": 438,
+     "h": 247,
+     "imageHash": "c3f0bad8",
+     "file": "img/slide51-2.jpg"
+    },
+    {
+     "nodeId": "247:1645",
+     "name": "media:g_plant",
+     "x": 972,
+     "y": 150,
+     "w": 438,
+     "h": 247,
+     "imageHash": "43841a0f",
+     "file": "img/slide51-3.jpg"
+    },
+    {
+     "nodeId": "247:1649",
+     "name": "media:g_walldetail",
+     "x": 1434,
+     "y": 260,
+     "w": 438,
+     "h": 247,
+     "imageHash": "709b39e1",
+     "file": "img/slide51-4.jpg"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 52,
+   "nodeId": "248:1480",
+   "frameName": "52 · Keep what you read",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Keep what you read",
+   "lead": "Highlight words on any website and they are saved into your plant.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "Select a passage on the page you are reading. A small ink-bar button, “keep this”, appears above it. Press it and the passage is kept, with its page."
+    },
+    {
+     "label": "Then",
+     "text": "Your plant grows a new branch that ends in the passage’s first words. The branch leads back to the page."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "248:1496",
+     "name": "media:g_selecting",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "9472849f",
+     "file": "img/slide52-1.jpg"
+    },
+    {
+     "nodeId": "248:1502",
+     "name": "media:g_keepbtn2",
+     "x": 48,
+     "y": 560,
+     "w": 438,
+     "h": 110,
+     "imageHash": "910278f0",
+     "file": "img/slide51-1.jpg",
+     "caption": "The button, close up"
+    },
+    {
+     "nodeId": "248:1504",
+     "name": "media:g_plantopened",
+     "x": 48,
+     "y": 716,
+     "w": 438,
+     "h": 246,
+     "imageHash": "b0e3a55b",
+     "file": "img/slide52-3.jpg",
+     "caption": "The plant, opened over the page after a keep"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 53,
+   "nodeId": "247:1773",
+   "frameName": "53 · Other people’s traces on the page",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Other people’s traces on the page",
+   "lead": "You see who else has been here, and what they kept.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "Words someone kept stay tinted on the page in that person’s colour, with their blob in the margin. Here two people kept from the same article."
+    },
+    {
+     "label": "Look in",
+     "text": "Hold on a blob and you look in through their window, at the plant those words grew on."
+    },
+    {
+     "label": "Other readers",
+     "text": "Someone reading the page at the same time is one soft, pale blob. No name and no caption."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "248:1470",
+     "name": "media:g_article2",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "c3f0bad8",
+     "file": "img/slide51-2.jpg"
+    },
+    {
+     "nodeId": "248:1478",
+     "name": "media:g_lookin",
+     "x": 48,
+     "y": 700,
+     "w": 438,
+     "h": 246,
+     "imageHash": "84b0ba8d",
+     "file": "img/slide53-2.jpg",
+     "caption": "Looking in through someone’s window, from the article"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 54,
+   "nodeId": "247:1653",
+   "frameName": "54 · The wall of windows",
+   "section": "Builds",
+   "kind": "content",
+   "title": "The wall of windows",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "Opening a new tab shows the wall. Under each window: the person’s name, what they keep, the last thing they kept and when."
+    },
+    {
+     "label": "Detail",
+     "text": "The frames take their shapes from garden windows. Each has a soft glow and slightly rough edges, and every row comes out the same width."
+    },
+    {
+     "label": "Sample friends",
+     "text": "The names are made up. The pages are real, and many are kept by several people."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1667",
+     "name": "media:g_walldetail2",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "709b39e1",
+     "file": "img/slide51-4.jpg"
+    },
+    {
+     "nodeId": "247:1674",
+     "name": "media:g_captions",
+     "x": 48,
+     "y": 690,
+     "w": 438,
+     "h": 246,
+     "imageHash": "c3471d0a",
+     "file": "img/slide33-5.jpg",
+     "caption": "Name on an ink bar, then what they keep, when, and the last page kept"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 55,
+   "nodeId": "247:1676",
+   "frameName": "55 · Plants printed from photographs",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Plants printed from photographs",
+   "lead": "Every plant starts as a real photograph. It is printed in the browser through a screen, with grain and two inks. The first plants were drawn as flat shapes and looked fake.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "Grain",
+     "text": "Each plant gets grain, photocopy or dots, fixed by whose it is."
+    },
+    {
+     "label": "Photocopy"
+    },
+    {
+     "label": "Dots"
+    },
+    {
+     "label": "Waves",
+     "text": "Only the orchid keeps its wavy lines."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1691",
+     "name": "media:g_tex_grain",
+     "x": 48,
+     "y": 200,
+     "w": 438,
+     "h": 246,
+     "imageHash": "3a9f3cf7",
+     "file": "img/slide55-1.jpg"
+    },
+    {
+     "nodeId": "247:1693",
+     "name": "media:g_tex_photocopy",
+     "x": 510,
+     "y": 200,
+     "w": 438,
+     "h": 246,
+     "imageHash": "d5566339",
+     "file": "img/slide55-2.jpg"
+    },
+    {
+     "nodeId": "247:1695",
+     "name": "media:g_tex_dots",
+     "x": 972,
+     "y": 200,
+     "w": 438,
+     "h": 246,
+     "imageHash": "11723c1d",
+     "file": "img/slide55-3.jpg"
+    },
+    {
+     "nodeId": "247:1697",
+     "name": "media:g_tex_waves",
+     "x": 1434,
+     "y": 200,
+     "w": 438,
+     "h": 246,
+     "imageHash": "dabdf0cc",
+     "file": "img/slide55-4.jpg"
+    },
+    {
+     "nodeId": "247:1701",
+     "name": "media:g_p_aiko",
+     "x": 48,
+     "y": 590,
+     "w": 438,
+     "h": 246,
+     "imageHash": "2b716124",
+     "file": "img/slide55-5.jpg",
+     "caption": "Aiko’s plant page"
+    },
+    {
+     "nodeId": "247:1703",
+     "name": "media:g_p_ines",
+     "x": 510,
+     "y": 590,
+     "w": 438,
+     "h": 246,
+     "imageHash": "f144b873",
+     "file": "img/slide55-6.jpg",
+     "caption": "Inés’s plant page"
+    },
+    {
+     "nodeId": "247:1705",
+     "name": "media:g_p_jun",
+     "x": 972,
+     "y": 590,
+     "w": 438,
+     "h": 246,
+     "imageHash": "43841a0f",
+     "file": "img/slide51-3.jpg",
+     "caption": "Jun’s plant page"
+    },
+    {
+     "nodeId": "247:1707",
+     "name": "media:g_p_noor",
+     "x": 1434,
+     "y": 590,
+     "w": 438,
+     "h": 246,
+     "imageHash": "92ca2545",
+     "file": "img/slide55-8.jpg",
+     "caption": "Noor’s plant page"
+    }
+   ],
+   "links": [],
+   "notes": [
+    "Photographs from Wikimedia Commons: Romain Guy (orchid, CC0), Valerii Tkachenko (tulip, CC BY 2.0), Dominicus Johannes Bergsma (foxglove, CC BY-SA 4.0), APK (pine, CC BY 4.0), Sage Ross (maple, CC BY-SA 3.0), Peter Holmes (oak, CC BY-SA 2.0), Daniel Case (acacia, CC BY-SA 4.0). Larkspur: photographer unknown, public domain."
+   ]
+  },
+  {
+   "index": 56,
+   "nodeId": "247:1710",
+   "frameName": "56 · A plant page",
+   "section": "Builds",
+   "kind": "content",
+   "title": "A plant page",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "A plant’s own page is zoomed in, and you scroll or drag around it. Each branch ends in the first words of a kept passage, on an ink bar. Point at one to read the passage and where it is from. Click, and the page opens."
+    },
+    {
+     "label": "Grafted twigs",
+     "text": "Where someone else kept from the same page, their words hang under the branch in their own colours, beside their blob. Click one and you are in their plant."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1724",
+     "name": "media:g_passage",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "4bd02b70",
+     "file": "img/slide56-1.jpg"
+    },
+    {
+     "nodeId": "247:1729",
+     "name": "media:g_grafts",
+     "x": 48,
+     "y": 690,
+     "w": 438,
+     "h": 246,
+     "imageHash": "6585c051",
+     "file": "img/slide56-2.jpg",
+     "caption": "Two other people kept from “How to Do Great Work”"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 57,
+   "nodeId": "247:1731",
+   "frameName": "57 · Leaves",
+   "section": "Builds",
+   "kind": "content",
+   "title": "Leaves",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "What other people have kept since you last looked falls as leaves, friends and strangers alike. One leaf is one passage, and it is a whole leaf or petal of that person’s kind of plant. Catch a leaf to read it."
+    },
+    {
+     "label": "The passage",
+     "text": "Shown as ink bars in the keeper’s colours. No card, no rounded corners, no outlines. From there you can open the page or keep it yourself."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1745",
+     "name": "media:g_leafpassage",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "1318fea3",
+     "file": "img/slide57-1.jpg"
+    },
+    {
+     "nodeId": "247:1750",
+     "name": "media:g_leaves",
+     "x": 48,
+     "y": 690,
+     "w": 438,
+     "h": 246,
+     "imageHash": "67436886",
+     "file": "img/slide57-2.jpg",
+     "caption": "Leaves falling and piling up"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 58,
+   "nodeId": "247:1752",
+   "frameName": "58 · The map",
+   "section": "Builds",
+   "kind": "content",
+   "title": "The map",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "What it does",
+     "text": "Every kept page stands as a small plant on moss, in beds joined by sand paths. A page that several people kept has one spot, and their plants for it grow there together."
+    },
+    {
+     "label": "Benches",
+     "text": "Sit on a bench and the plants round you show what they hold. Your blob sits there, where others on the map can see it."
+    }
+   ],
+   "images": [
+    {
+     "nodeId": "247:1766",
+     "name": "media:g_mapbench",
+     "x": 510,
+     "y": 0,
+     "w": 1410,
+     "h": 793,
+     "imageHash": "52009643",
+     "file": "img/slide58-1.jpg"
+    },
+    {
+     "nodeId": "247:1771",
+     "name": "media:g_map",
+     "x": 48,
+     "y": 690,
+     "w": 438,
+     "h": 246,
+     "imageHash": "591d8252",
+     "file": "img/slide58-2.jpg",
+     "caption": "The map before you sit down"
+    }
+   ],
+   "links": []
+  },
+  {
+   "index": 59,
+   "nodeId": "247:1796",
+   "frameName": "59 · Colour sets",
+   "section": "Builds",
+   "kind": "colour-sets",
+   "title": "Colour sets",
+   "lead": "Nine sets. Each is a sky that fades and one print ink, and a person’s window and plant page share one set. Fan, dusk, sky and olive follow windows in the reference sheet.",
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "peony",
+     "text": "sky #ff8fd6 to #fff1fa\nink #0b5a2a",
+     "sky": [
+      "#ff8fd6",
+      "#fff1fa"
+     ],
+     "ink": "#0b5a2a"
+    },
+    {
+     "label": "playground",
+     "text": "sky #cfd6da to #ffe234\nink #e02a18",
+     "sky": [
+      "#cfd6da",
+      "#ffe234"
+     ],
+     "ink": "#e02a18"
+    },
+    {
+     "label": "fan",
+     "text": "sky #ff66b3 to #ff7cc0\nink #e2ff5c",
+     "sky": [
+      "#ff66b3",
+      "#ff7cc0"
+     ],
+     "ink": "#e2ff5c"
+    },
+    {
+     "label": "dusk",
+     "text": "sky #ff8ab4 to #8aa4ff\nink #fff04a",
+     "sky": [
+      "#ff8ab4",
+      "#8aa4ff"
+     ],
+     "ink": "#fff04a"
+    },
+    {
+     "label": "sky",
+     "text": "sky #4db5ff to #d4f3ff\nink #e8185a",
+     "sky": [
+      "#4db5ff",
+      "#d4f3ff"
+     ],
+     "ink": "#e8185a"
+    },
+    {
+     "label": "night",
+     "text": "sky #201e23 to #2d2b31\nink #c9c7cf",
+     "sky": [
+      "#201e23",
+      "#2d2b31"
+     ],
+     "ink": "#c9c7cf"
+    },
+    {
+     "label": "mint",
+     "text": "sky #8fecc8 to #f2fff9\nink #2140c8",
+     "sky": [
+      "#8fecc8",
+      "#f2fff9"
+     ],
+     "ink": "#2140c8"
+    },
+    {
+     "label": "lime",
+     "text": "sky #d6f08f to #fbfde9\nink #5a25c9",
+     "sky": [
+      "#d6f08f",
+      "#fbfde9"
+     ],
+     "ink": "#5a25c9"
+    },
+    {
+     "label": "olive",
+     "text": "sky #c9f02c to #fff8ae\nink #c4108a",
+     "sky": [
+      "#c9f02c",
+      "#fff8ae"
+     ],
+     "ink": "#c4108a"
+    }
+   ],
+   "images": [],
+   "links": []
+  },
+  {
+   "index": 60,
+   "nodeId": "247:1847",
+   "frameName": "60 · Design decisions: the garden",
+   "section": "Builds",
+   "kind": "table",
+   "title": "Design decisions: the garden",
+   "lead": null,
+   "body": [],
+   "labels": [
+    "Decision",
+    "Why"
+   ],
+   "items": [
+    {
+     "label": "One plant per person.",
+     "text": "You could not tell what a landmark held, and cards felt less like a place. On a plant, every kept passage is a branch with its own label.",
+     "cells": {
+      "Decision": "One plant per person.",
+      "Why": "You could not tell what a landmark held, and cards felt less like a place. On a plant, every kept passage is a branch with its own label."
+     }
+    },
+    {
+     "label": "Kept by people, not found by a model.",
+     "text": "No language model for now. What is in the garden is what people chose to keep: bottom up, and driven by curiosity.",
+     "cells": {
+      "Decision": "Kept by people, not found by a model.",
+      "Why": "No language model for now. What is in the garden is what people chose to keep: bottom up, and driven by curiosity."
+     }
+    },
+    {
+     "label": "Printed, not drawn.",
+     "text": "Flat vector plants looked like clip art. Each plant is a real photograph printed through a screen, with grain and two inks.",
+     "cells": {
+      "Decision": "Printed, not drawn.",
+      "Why": "Flat vector plants looked like clip art. Each plant is a real photograph printed through a screen, with grain and two inks."
+     }
+    },
+    {
+     "label": "A person is one blob.",
+     "text": "No figures and no names on a page. One person is one soft pale blob, and the blob speaks for itself.",
+     "cells": {
+      "Decision": "A person is one blob.",
+      "Why": "No figures and no names on a page. One person is one soft pale blob, and the blob speaks for itself."
+     }
+    },
+    {
+     "label": "A new tab is the way in.",
+     "text": "Pressing a key to enter every time was a chore. The wall is there whenever a tab opens, and keeping is just highlighting.",
+     "cells": {
+      "Decision": "A new tab is the way in.",
+      "Why": "Pressing a key to enter every time was a chore. The wall is there whenever a tab opens, and keeping is just highlighting."
+     }
+    },
+    {
+     "label": "Plants grow from the ground up.",
+     "text": "A plant starts as a bare sprout and gets bigger with each kept passage. Nothing sways and nothing opens in pieces.",
+     "cells": {
+      "Decision": "Plants grow from the ground up.",
+      "Why": "A plant starts as a bare sprout and gets bigger with each kept passage. Nothing sways and nothing opens in pieces."
+     }
+    },
+    {
+     "label": "An extension, not a public site.",
+     "text": "It does not need a public link. It lives in the browser, where the reading already happens.",
+     "cells": {
+      "Decision": "An extension, not a public site.",
+      "Why": "It does not need a public link. It lives in the browser, where the reading already happens."
+     }
+    }
+   ],
+   "images": [],
+   "links": []
+  },
+  {
+   "index": 61,
+   "nodeId": "174:1796",
+   "frameName": "61 · Lessons learned",
+   "section": "Lessons learned",
+   "kind": "lessons",
+   "title": "Lessons learned",
+   "lead": null,
+   "body": [],
+   "labels": [],
+   "items": [
+    {
+     "label": "A verb needs a direction.",
+     "tag": "01",
+     "text": "The first build was a field to wander, with no reason to go one way and not another. The project found its point when each direction came to mean something: a perspective on the page you had just been reading."
+    },
+    {
+     "label": "Write the rules down, so you know which one you are breaking.",
+     "tag": "02",
+     "text": "The first version had eight rules, and one of them was no AI in the loop. The final build breaks that rule on purpose and keeps another: the walker decides which way. Seeing them side by side showed what the project was really about, which is who decides."
+    },
+    {
+     "label": "Test the movement apart from the content.",
+     "tag": "03",
+     "text": "Drift, Ring and Stream used placeholder articles, so the only thing being judged was how it felt to move. That made it cheap to try depth, and to let it go."
+    }
+   ],
+   "images": [],
+   "links": []
+  }
+ ]
+}

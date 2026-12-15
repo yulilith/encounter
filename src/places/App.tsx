@@ -9,8 +9,9 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   KEEP_MIN_CHARS, PLANT_FADE_DAYS, PLANT_FADE_MIN, PLANT_GROW_MS, PLANT_LABEL_CHARS, PLANT_LABEL_GAP_PX, PLANT_LABEL_WORDS, PLANT_LABEL_ROOM_PX, COMPOSE_THUMB_SPREAD, COMPOSE_THUMB_ZOOM, COMPOSE_THUMB_SINK, ORCHID_ZOOM_MARGIN_PX, PLANT_SCROLL_ZOOM, PLANT_SCROLL_MAX_PX, PLANT_SCROLL_LABEL_PX, WALL_WIN_VW, WALL_WIN_MIN_PX, WALL_WIN_MAX_PX, WALL_GAP_PX, WALL_ROW_OVERFILL, WALL_LAST_ROW_STRETCH, TYPE_STAGGER_MS, TYPE_MS_PER_CHAR, WINDOW_EDGE_FREQ, WINDOW_EDGE_ROUGH, WINDOW_EDGE_SOFT, WINDOW_LAST_WORDS, RING_WINDOW_VH, RING_WINDOW_VW, RING_GAP_PX, RING_MIN_SLOTS, RING_PERSPECTIVE_PX, RING_DRIFT_PER_S, RING_IDLE_MS, RING_WHEEL_PX, RING_TILT_DEG, RING_BACK_DIM, RING_BACK_BLUR_PX, WALL_GRAIN_DARK, WALL_GRAIN_LIGHT, WALL_GRAIN_FREQ, PRINT_TEXTURE, PRINT_TEXTURES, PRINT_TEXTURE_VARY, ORCHID_THUMB_FILL, PLANT_MAX_SCALE,
-  PLANT_LABELS, PLANT_SHOT_ASPECT, PLANT_SLIP_GAP_PX, PLANT_SLIP_EXTRA_PX, PLANT_SLIP_LINE_CHARS, PLANT_SLIP_LINGER_MS, PLANT_SLIP_W_PX, PLANT_PIC_PX, PLANT_PIC_SCREEN_PX, PRINT_LEAF, PRINT_LEAF_MIN_PX, PRINT_THUMB_PX, PRINT_WIND,
+  PLANT_LABELS, PLANT_SHOT_ASPECT, PLANT_SLIP_GAP_PX, PLANT_SLIP_EXTRA_PX, PLANT_SLIP_LINE_CHARS, PLANT_SLIP_LINGER_MS, KEEP_IMAGE_TALLEST, PLANT_SLIP_W_PX, PLANT_PIC_PX, PLANT_PIC_SCREEN_PX, PRINT_LEAF, PRINT_LEAF_MIN_PX, PRINT_THUMB_PX, PRINT_WIND,
 } from "../config";
+import { CATALOG_URL, EXTENSION_URL } from "../config";
 import { Ink } from "./ink";
 import { isFriend, useFriends } from "./friends";
 import { firstWords, goHome, Home, WallButton } from "./home";
@@ -19,13 +20,16 @@ import { blobFor } from "./blob";
 import { BLOB_RADIUS, PLANT_BAR_PAD_PX, PLANT_GRAFT_BLOB_PX, PLANT_GRAFT_GAP_PX, PLANT_GRAFTS_MAX, PLANT_LABEL_PX } from "../config";
 import { alsoKept } from "./store";
 import { Riso } from "./Riso";
-import { shotOf } from "./shots";
+import { imageOf, shotOf } from "./shots";
 import { Blob, BlobDefs, blobTint, paletteOf, secondInk, Typed, windowOf, type Palette } from "./kit";
 import { compose, span, spin, photosReady, whenPhoto, LABEL_FONT, PLANTS, grow, grownAt, labelAt, paint, plantNo, type Label, type Tree, type Stand } from "./plant";
 import {
   ago, allPlaces, grewAt, hash, iAmAt, isMine, keep, keptOf, lastKeptAt, markSeen, nameOf, nextColours, nextPlant, nextWindow, peopleIn, placeById, removeThing, rename,
   seenAt, setOpen, usePlaces, type Place, type Thing,
 } from "./store";
+
+/* Whether this page is the extension's own (its new tab page) or the public web page. */
+const inExtension = (() => { try { return typeof chrome !== "undefined" && !!chrome.runtime?.id; } catch { return false; } })();
 
 /* ---------- Where you are: kept in the address, so a reload lands in the same view ---------- */
 type View = { name: "garden" } | { name: "sync" } | { name: "mine" } | { name: "plant"; id: string; peek: boolean };
@@ -50,6 +54,8 @@ function useGrown(place: Place) {
     a short name of its own, so a sample's twigs carry those names.) */
 function label(t: Thing, named: boolean) {
   if (named && t.title) return t.title.length > PLANT_LABEL_CHARS + 6 ? t.title.slice(0, PLANT_LABEL_CHARS + 5).trimEnd() + "…" : t.title;
+  /* A page kept as a link, or an image, has no passage: its twig carries the page's title, which is not a quotation. */
+  if (!t.text) { const name = t.title || t.site || "a page"; return name.length > PLANT_LABEL_CHARS + 6 ? name.slice(0, PLANT_LABEL_CHARS + 5).trimEnd() + "…" : name; }
   const all = t.text ?? "", words = all.split(/\s+/).slice(0, PLANT_LABEL_WORDS).join(" ").replace(/[.,;:!?"'’”)\]]+$/, "");
   const short = words.length > PLANT_LABEL_CHARS ? words.slice(0, PLANT_LABEL_CHARS - 1).trimEnd() : words;
   /* They are someone else's words, so they are set in quotation marks. */
@@ -295,8 +301,8 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
   const show = (t: Thing, side: number, el: Element) => {
     clearTimeout(timer.current);
     const r = (el.querySelector(".bar") ?? el).getBoundingClientRect(), gap = PLANT_SLIP_GAP_PX, tag = 18;
-    const wide = Math.min(PLANT_SLIP_W_PX, innerWidth - 28), shot = shotOf(t.url);
-    const tall = tag + PLANT_SLIP_EXTRA_PX + Math.ceil((t.text ?? "").length / PLANT_SLIP_LINE_CHARS) * 21;
+    const wide = Math.min(PLANT_SLIP_W_PX, innerWidth - 28), held = imageOf(t), shot = held ? null : shotOf(t.url);
+    const tall = tag + PLANT_SLIP_EXTRA_PX + Math.ceil((t.text ?? t.title ?? "").length / PLANT_SLIP_LINE_CHARS) * 21 + (held ? wide * Math.min(held.aspect, KEEP_IMAGE_TALLEST) + 8 : 0);
     const lo = 76, hi = innerHeight - (mine && !peek ? 70 : 14);
     type Box = { l: number; t: number; r: number; b: number };
     const over = (a: Box, b: Box) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
@@ -337,7 +343,9 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
   live.current = { tree, labels, hid: open?.hid ?? [], ink: p.print, ink2: secondInk(p), seed: hash(place.id), foot, stand, stale: true, big: live.current.big };
   const [lay, setLay] = useState<Fit | null>(null), refit = useRef<() => void>(() => {});
   /* A grown plant's page is larger than the screen: you scroll or drag to see the rest of it. */
-  const zoom = tree.photo && !peek ? PLANT_SCROLL_ZOOM : 1, big = zoom > 1.02;
+  /* ?zoom=N in the address overrides how close the page is (for framing pictures of it, as ?tex and ?labels do for the print). */
+  const askedZoom = Number(new URLSearchParams(location.search).get("zoom")) || 0;
+  const zoom = tree.photo && !peek ? (askedZoom >= 1 && askedZoom <= 4 ? askedZoom : PLANT_SCROLL_ZOOM) : 1, big = zoom > 1.02;
   const pan = useRef<HTMLDivElement>(null), drag = useRef<{ x: number; y: number; l: number; t: number; moved: boolean } | null>(null);
   live.current.big = big;
   useEffect(() => {
@@ -449,7 +457,8 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
         /* The passage opens as an inset beside its label, tied by a line to a tiny picture of the page it is from. The
            picture sits where the passage's twig leaves the plant, printed in the plant's two inks like the plant itself. */
         const wide = Math.min(PLANT_SLIP_W_PX, innerWidth - 28), left = open.side < 0 ? clamp(open.x, wide + 14, innerWidth - 14) : clamp(open.x, 14, innerWidth - 14 - wide);
-        const shot = shotOf(thing.url), tw = tree.twigs[twigs.indexOf(thing)], box = stage.current?.getBoundingClientRect();
+        /* An image kept from a page is shown whole in the inset, printed the same way; it takes the place of the page's picture. */
+        const held = imageOf(thing), shot = held ? null : shotOf(thing.url), tw = tree.twigs[twigs.indexOf(thing)], box = stage.current?.getBoundingClientRect();
         const root = tw && lay && box ? (() => { const r = spin(tw.root, lay.tilt); return { x: box.left + lay.ox + r[0] * lay.k, y: box.top + lay.oy + r[1] * lay.k }; })() : null;
         const hw = shot ? PLANT_PIC_PX / 2 : 0, hh = hw * PLANT_SHOT_ASPECT;
         return (<>
@@ -470,10 +479,13 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
               {thing.site && <span className="tag">{thing.site}</span>}
             </div>
             <p className="site">{[thing.at ? `kept ${ago(thing.at)}` : "", thing.from ? `first kept by ${thing.from}` : ""].filter(Boolean).join(" · ")}</p>
-            <blockquote><span className="bar" data-keepable>{thing.text}</span></blockquote>
+            {held && <div className="held"><Riso src={held.src} ink={p.print} second={secondInk(p)} paper={p.sky[1]} aspect={Math.min(held.aspect, KEEP_IMAGE_TALLEST)} alt={`an image kept from ${thing.title || thing.site || "a page"}`} /></div>}
+            {thing.text
+              ? <blockquote><span className="bar" data-keepable>{thing.text}</span></blockquote>
+              : <blockquote className="named"><span className="bar">{thing.title || thing.site || thing.url}</span></blockquote>}
             <div className="row">
               {thing.url && <a href={thing.url} target="_blank" rel="noopener noreferrer">open the page ↗</a>}
-              {!mine && <button type="button" onClick={() => keep({ text: thing.text ?? "", title: thing.title, url: thing.url, site: thing.site, from: nameOf(place) })}>keep it</button>}
+              {!mine && <button type="button" onClick={() => keep({ kind: thing.text ? undefined : "link", text: thing.text ?? "", title: thing.title, url: thing.url, site: thing.site, from: nameOf(place) })}>keep it</button>}
               {mine && !peek && <button type="button" onClick={() => { removeThing(thing.id); setOpen_(null); }}>prune</button>}
             </div>
           </aside>
@@ -482,7 +494,7 @@ function PlantView({ place, peek }: { place: Place; peek: boolean }) {
 
       {mine && !peek && (
         <footer>
-          {!twigs.length && <p className="tip">highlight words on any page you are reading, and your plant grows a twig that holds them</p>}
+          {!twigs.length && <p className="tip">highlight words on any page you are reading, and your plant grows a twig that holds them. right-click a page to keep the page itself; rest on an image to keep the image</p>}
           <button type="button" onClick={nextPlant}>shape: {PLANTS[plantNo(place.plant)]}</button>
           <button type="button" onClick={nextWindow}>window: {windowOf(place.shape).name}</button>
           <button type="button" onClick={nextColours}>colours: {p.name}</button>
@@ -518,7 +530,7 @@ function KeepBubble() {
         e.preventDefault();
         keep({ text: at.text, title: from?.dataset.keepTitle || undefined, url: from?.dataset.keepUrl || undefined, site: from?.dataset.keepSite || undefined, from: from?.dataset.keepFrom || undefined });
         getSelection()?.removeAllRanges(); setAt(null);
-      }}>keep this</button>
+      }}>add to my plant</button>
   );
 }
 
@@ -534,7 +546,11 @@ export function App() {
       {!peek && (
         <nav>
           <button type="button" className="mark" onClick={goHome}>encounter</button>
-          <button type="button" className={"home" + (place && isMine(place) ? " on" : "")} onClick={() => go({ name: "plant", id: s.mine.id, peek: false })}>my plant</button>
+          <span className="nav-right">
+            <a className="home" href={inExtension ? CATALOG_URL : "./catalog.html"} target={inExtension ? "_blank" : undefined} rel="noreferrer">catalog</a>
+            {!inExtension && <a className="home ext" href={EXTENSION_URL} target="_blank" rel="noreferrer">get the extension</a>}
+            <button type="button" className={"home" + (place && isMine(place) ? " on" : "")} onClick={() => go({ name: "plant", id: s.mine.id, peek: false })}>my plant</button>
+          </span>
         </nav>
       )}
       {view.name === "garden" && <Home wall={<Garden />} />}

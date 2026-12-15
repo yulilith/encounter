@@ -106,6 +106,7 @@ main.garden, main.leaves, main.plant-map { background: var(--depth) fixed; }
 .leaf-slip blockquote { margin: 0 0 8px; font: 400 12.5px/1.66 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .01em; user-select: text; max-height: 46vh; }
 .leaf-slip blockquote .bar::before { content: "“"; }
 .leaf-slip blockquote .bar::after { content: "”"; }
+.leaf-slip blockquote.named .bar::before, .leaf-slip blockquote.named .bar::after { content: none; }   /* a page's title, not someone's words */
 .leaf-slip .why { margin: 0 0 9px; opacity: 1; font: 400 10.5px/1.75 "Overprint TM", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .leaf-slip .why, .leaf-slip .why .whose { color: var(--paper); }
 .leaf-slip .why { display: block; width: fit-content; background: var(--ink); padding: 2px 5px 1.5px; margin: 0 0 6px; }

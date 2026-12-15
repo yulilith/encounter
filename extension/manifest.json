@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Encounter",
-  "version": "0.8.0",
-  "description": "Highlight words on any page and your plant grows a branch. See who else is reading the page, and open a new tab to walk the garden.",
+  "version": "0.9.0",
+  "description": "Keep words, a page or an image from anywhere on the web and your plant grows a branch. See who else is reading the page, and open a new tab to walk the garden.",
   "action": {
     "default_title": "Encounter: open the garden",
     "default_icon": {
@@ -23,6 +23,7 @@
     "activeTab",
     "scripting",
     "storage",
+    "contextMenus",
     "declarativeNetRequest"
   ],
   "web_accessible_resources": [
