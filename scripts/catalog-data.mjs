@@ -25,7 +25,8 @@ function media(img) {
   return name;
 }
 const pics = s => (s.images ?? []).filter(i => !i.hidden && !i.stillBehindGif).map(i => ({ src: media(i), caption: [i.captionTitle, i.caption].filter(Boolean).join(" · ") || undefined }));
-const cover = s => { const bg = (s.images ?? []).find(i => i.hidden); return bg ? media(bg) : undefined; };
+/* A section page's background in Figma is only a backdrop, so the web page has none (Lilith, 14 December 2026). */
+const cover = () => undefined;
 
 /* One slide, kept close to the deck: its kind decides how the page lays it out. */
 const slide = s => ({

@@ -67,7 +67,6 @@
    "number": "2",
    "heading": "Proposal",
    "intro": "Why search and the feed leave no room to meet anything, and what a new verb could do about it.",
-   "cover": "img--slide03-bg.webp",
    "blocks": [
     {
      "kind": "slide",
@@ -170,7 +169,6 @@
    "number": "4",
    "heading": "Visual research",
    "intro": "Inspired by the benefits of unexpected encounters in lived physical experiences, encounter is a new philosophy of a way of browsing the internet that allows for encounters rather than merely top-down search retrievals.",
-   "cover": "img--slide12-bg.webp",
    "blocks": [
     {
      "kind": "slide",
@@ -705,7 +703,6 @@
    "number": "5",
    "heading": "Typography",
    "intro": "Finding a typeface for the field’s own voice, and a quieter one for everything small. Then, for the garden, type that looks printed.",
-   "cover": "img--slide25-bg.webp",
    "blocks": [
     {
      "kind": "slide",
@@ -849,7 +846,6 @@
    "number": "6",
    "heading": "Drawings",
    "intro": "Sketches where the ideas first took a shape.",
-   "cover": "img--slide34-bg.webp",
    "blocks": [
     {
      "kind": "slide",
@@ -889,7 +885,6 @@
    "number": "7",
    "heading": "Builds",
    "intro": "Five builds, from a single HTML file to a garden grown from what people keep.",
-   "cover": "img--slide37-bg.webp",
    "blocks": [
     {
      "kind": "slide",

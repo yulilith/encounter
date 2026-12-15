@@ -8,6 +8,7 @@ import { BOOKS, TABS } from "./data";
 import type { Block, Book, Fig, Item, Slide } from "./types";
 import SIZES from "./sizes.json";
 import { SCROLL_GLIDE_SCREENS } from "../config";
+import { DEMOS, SPECIMENS, Specimen } from "./specimens";
 import "./catalog.css";
 
 /* Pictures and films are found by file name in src/catalog/media and built into the site. */
@@ -109,7 +110,6 @@ function App() {
           <button type="button" onClick={() => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" })}>back to the top ↑</button>
         </footer>
       </main>
-      <Reveal />
       {fig && <Lightbox f={fig} close={() => transition(() => setFig(null), "fig")} />}
       {book !== null && <OpenBook i={book} close={() => transition(() => setBook(null), "book")} step={d => transition(() => setBook((book + d + BOOKS.length) % BOOKS.length), "book-step")} />}
       <div className="grain" aria-hidden="true" />
@@ -138,25 +138,6 @@ function Tabs({ tab, go }: { tab: string; go: (id: string) => void }) {
       ))}
     </nav>
   );
-}
-
-/* ---------- Things come up softly as they scroll into view, one after another ---------- */
-function Reveal() {
-  useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>(".reveal:not(.in)")];
-    if (still()) { els.forEach(e => e.classList.add("in")); return; }
-    let queue = 0, last = 0;
-    const io = new IntersectionObserver(entries => {
-      const now = performance.now(); if (now - last > 200) queue = 0; last = now;
-      for (const e of entries) if (e.isIntersecting) {
-        const el = e.target as HTMLElement; el.style.transitionDelay = Math.min(queue++ * 70, 420) + "ms";
-        el.classList.add("in"); io.unobserve(el);
-      }
-    }, { rootMargin: "0px 0px -8% 0px" });
-    els.forEach(e => io.observe(e));
-    return () => io.disconnect();
-  }, []);
-  return null;
 }
 
 function BlockView({ b, open, openBook }: { b: Block; open: (f: Fig) => void; openBook: (i: number) => void }) {
@@ -214,7 +195,8 @@ function SlideView({ s, open }: { s: Slide; open: (f: Fig) => void }) {
         {s.links && <p className="links reveal">{s.links.map((l, i) => <a key={i} href={l.url} target="_blank" rel="noreferrer">{l.text} ↗</a>)}</p>}
         {s.notes?.map((n, i) => <p key={i} className="note reveal">{n}</p>)}
       </div>
-      {!paired && figs.length > 0 && (
+      {SPECIMENS[s.title ?? ""] && <div className="sp-wrap"><Specimen spec={SPECIMENS[s.title ?? ""]} /></div>}
+      {!paired && figs.length > 0 && !SPECIMENS[s.title ?? ""] && (
         <div className={"grid figs-" + s.type} style={{ "--cols": s.type === "keyword-moodboard" ? 4 : Math.min(figs.length, figs.length === 4 ? 2 : 3) } as CSSProperties}>
           {figs.map((f, i) => <Picture key={i} f={f} open={open} className={"reveal" + (figs.length === 1 ? " wide" : "")} />)}
         </div>
@@ -262,6 +244,8 @@ function Screens({ open }: { open: (f: Fig) => void }) {
 /* ---------- Pictures: click one and it grows to fill the screen ---------- */
 function Picture({ f, open, className = "" }: { f: Fig; open: (f: Fig) => void; className?: string }) {
   const [busy, setBusy] = useState(false);
+  /* A piece of the garden is drawn in code rather than shown as a picture. */
+  if (DEMOS[f.src]) return <figure className={"pic demo-fig " + className}>{DEMOS[f.src]}{f.caption && <figcaption>{f.caption}</figcaption>}</figure>;
   return (
     <figure className={"pic " + className}>
       <button type="button" aria-label={"Enlarge" + (f.caption ? ": " + f.caption : "")}
